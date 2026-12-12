@@ -14,6 +14,7 @@ function revealAllowed(n){
  return line.produced>0&&S.playTime-(line.created.machine||0)>=rule.equipmentDelay;
 }
 function progressionHint(){
+ if(S.areas.original.pending && S.built.checkout)return tr('Quite o aluguel para investir.');
  const n=nextNode();
  if(!n){
   const pack=nextPackingNode();
@@ -83,7 +84,7 @@ function expansionAvailable(area) {
 
 function updateExpansion(dt) {
  const area = WorldAreas.expansions.find(a => !S.areas[a.id].unlocked);
- if (!area || !expansionAvailable(area))return;
+ if (!area || S.areas.original.pending || !expansionAvailable(area))return;
  if(area===WorldAreas.definitions[1] && !S.revealed[area.id]){
   S.revealed[area.id]=true;
   burst(S.player.x,S.player.y-70,'#ffdb53');
@@ -101,6 +102,7 @@ function updateExpansion(dt) {
   S.paid[area.id] = area.price;
  }
  Object.assign(S.areas[area.id], {unlocked:true, ownership:'purchased', passageOpen:true, unlockEvent:true});
+ S.finance.stats.properties++;
  save();
  GameEvents.emit('areaUnlocked', {id:area.id, price:area.price});
  stopInputs();

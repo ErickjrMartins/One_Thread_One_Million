@@ -12,9 +12,9 @@ function completeDelivery(d){
 function failDelivery(d){
  if(d.paid||d.failed)return;
  const amount=d.orders.reduce((sum,o)=>sum+o.want*ProductCatalog.get(o.type).salePrice,0);
- d.failed=true;d.penalty=amount;d.waitRemaining=0;d.mode='leave';d.reachedFoyer=false;d.pathStamp=null;
- Economy.post(S,'deliveryPenalty',-amount,'online',{allowDebt:true});S.deliveryNext=S.playTime+CONFIG.deliveryInterval;
- floatLabel('− '+I18n.money(amount),d.x,d.y-110,'#d13535');toast('Prazo da loja online esgotado: − {money}',{money:()=>I18n.money(amount)});save();
+ d.failed=true;d.penalty=Math.min(S.money,amount);d.waitRemaining=0;d.mode='leave';d.reachedFoyer=false;d.pathStamp=null;
+ Economy.post(S,'deliveryPenalty',-d.penalty,'online');S.deliveryNext=S.playTime+CONFIG.deliveryInterval;
+ floatLabel('− '+I18n.money(d.penalty),d.x,d.y-110,'#d13535');toast('Prazo da loja online esgotado: − {money}',{money:()=>I18n.money(d.penalty)});save();
 }
 function updateDelivery(dt){
  if(!S.built.checkout)return;

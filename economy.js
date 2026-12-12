@@ -14,17 +14,20 @@ const TRANSACTION_TYPES = {
 const Economy = {
  historyLimit: 128,
  initialState() {
-  return {sequence: 1, recent: [], claims: {}, cycle: {interval: null, lastAt: 0}};
+  return {sequence: 1, recent: [], claims: {}, ...Finance.initial()};
  },
- post(state, type, amount, origin, {allowDebt = false, claim = null} = {}) {
+ post(state, type, amount, origin, {claim = null} = {}) {
   if (!Object.hasOwn(TRANSACTION_TYPES, type) || !Number.isFinite(amount) || amount === 0) return false;
   const finance = state.finance;
   if (claim !== null && (typeof claim !== 'string' || !claim || amount < 0 || Object.hasOwn(finance.claims, claim))) return false;
-  const balance = state.money + amount;
-  if (!Number.isFinite(balance) || (amount < 0 && !allowDebt && balance < 0)) return false;
+  if(amount<0 && state.areas.original.pending>0 && Finance.restricted(type,origin))return false;
+  const raw = state.money + amount;
+  const balance = Math.abs(raw)<1e-8 ? 0 : raw;
+  if (!Number.isFinite(balance) || (balance < 0)) return false;
   if (claim !== null) Object.defineProperty(finance.claims, claim, {value: true, enumerable: true});
   const recent = finance.recent;
-  recent.push({id: finance.sequence++, type, amount, origin, time: state.playTime, description: TRANSACTION_TYPES[type], claim});
+  Finance.record(state,type,amount,origin);
+  recent.push({month:finance.cycle.month,id: finance.sequence++, type, amount, origin, time: state.playTime, description: TRANSACTION_TYPES[type], claim});
   if (recent.length > this.historyLimit) recent.shift();
   state.money = balance;
   return true;
@@ -35,11 +38,6 @@ const Economy = {
   return this.post(S, type, amount, id, {claim: type + ':' + id});
  },
  updateCycle(state) {
-  const cycle = state.finance.cycle;
-  if (!(Number.isFinite(cycle.interval) && cycle.interval > 0)) return;
-  const elapsed = Math.floor((state.playTime - cycle.lastAt) / cycle.interval);
-  if (elapsed < 1) return;
-  cycle.lastAt += elapsed * cycle.interval;
-  GameEvents.emit('financeCycle', {cycles: elapsed, through: cycle.lastAt});
+  Finance.update(state);
  }
 };

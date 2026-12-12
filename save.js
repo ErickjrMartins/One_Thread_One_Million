@@ -1,6 +1,6 @@
 'use strict';
 
-const SAVE_VERSION=22;
+const SAVE_VERSION=23;
 const SAVE_KEY='fashionFactorySave01';
 function fresh(){return {version:SAVE_VERSION,commerce:freshCommerce(),packing:freshPacking(),areas:WorldAreas.initialState(),finance:Economy.initialState(),sex:null,money:CONFIG.initialMoney,playTime:0,player:actor(null,735,430),helper:null,helper2:null,extraDisplays:{},extraOffer:null,extraSeen:[],extraNext:CONFIG.extraOfferFirst,cashier:null,counterCash:0,cashIncoming:[],cashOutgoing:[],cashCollection:null,cashSequence:1,delivery:null,deliveryNext:CONFIG.deliveryFirst,sellerSelectionPending:false,skills:{male:{speed:0,carry:0},female:{speed:0,carry:0},helper2:{speed:0,carry:0}},built:{},paid:{},revealed:{'skirt_rack':true},bootsNext:0,lines:Object.fromEntries([...ProductCatalog.values()].map(p=>[p.id,freshLine()])),customers:[],customerReturnAt:{},nextCustomerModel:0,customerTimer:0,nextId:1,served:0,adNext:CONFIG.adFirst,adPad:null,adNextKind:'speed',adCashBag:[],bootsRemaining:0,skinState:freshStyleState()};}
 
@@ -59,7 +59,11 @@ function migrate(old) {
  const defaultAreas = WorldAreas.initialState();
  state.areas = {...defaultAreas, ...state.areas};
  for (const id of Object.keys(defaultAreas)) state.areas[id] = {...defaultAreas[id], ...state.areas[id]};
- state.areas.original = defaultAreas.original;
+ const previous=old.version<23;
+ const owned=state.areas.original.ownership==='purchased';
+ if(previous)state.areas.original=defaultAreas.original;
+ if(owned)state.areas.original.ownership='purchased';
+ state.money=Math.max(0,state.money);
  let accessible = true;
  for (const area of WorldAreas.expansions) {
   accessible = accessible && old.version >= 19 && state.areas[area.id].unlocked === true;
@@ -73,10 +77,12 @@ function migrate(old) {
   sequence: Number.isSafeInteger(finance.sequence) && finance.sequence > 0 ? finance.sequence : initialFinance.sequence,
   recent: Array.isArray(finance.recent) ? finance.recent.slice(-Economy.historyLimit) : [],
   claims: finance.claims && typeof finance.claims === 'object' && !Array.isArray(finance.claims) ? finance.claims : {},
-  cycle: {...initialFinance.cycle, ...finance.cycle}
+  ...Finance.restore(state,finance,previous)
  };
  for (const id of Object.keys(EmployeeRoles)) {
-  if (state[id]) state[id] = employeeState(id, state[id]);
+  if (state[id]) state[id] = employeeState(id, state[id],state);
+  if(previous && state[id])Object.assign(state[id],{active:true,paymentStatus:'current',hiredAt:state.playTime,
+   workFrom:state.playTime,salary:EmployeeRoles[id].salary,nextDue:Finance.due(state)});
  }
  return state;
 }

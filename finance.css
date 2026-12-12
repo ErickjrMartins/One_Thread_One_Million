@@ -1,0 +1,28 @@
+#wallet,#bank button{
+ border:2px solid #80363b;border-radius:13px;background:linear-gradient(#fff3ae,#ffb542);
+ color:#502642;font:800 14px system-ui;padding:8px 11px;box-shadow:0 3px #853c34;cursor:pointer
+}
+#wallet{position:fixed;z-index:3;left:10px;top:36%;display:flex;align-items:center;gap:5px;padding:6px 9px}
+#wallet[hidden]{display:none}
+#wallet::before{content:"";height:28px;width:30px;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 31'%3E%3Cg stroke='%23753132' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M3 12V6L27 2v11' fill='%23bc5835'/%3E%3Cpath d='M8 12V6l20-4v13' fill='%237bdd88'/%3E%3Crect x='2' y='9' width='29' height='20' rx='4' fill='%23fb8038'/%3E%3Crect x='19' y='14' width='14' height='10' rx='4' fill='%23ffd544'/%3E%3Ccircle cx='24' cy='19' r='1.5'/%3E%3C/g%3E%3C/svg%3E")}
+#wallet.late{background:linear-gradient(#ffb477,#ff7261)}
+#monthTime{white-space:pre-line;font-size:12px;line-height:1.18}
+#bank{z-index:15;background:#452055ad}
+#bank .tradePanel{width:min(610px,94vw);max-height:89dvh;box-sizing:border-box}
+#bankTabs{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;padding:7px 0 12px}
+#bankTabs button{font-size:13px;padding:8px 6px;flex:auto}
+#bank button[aria-selected=true],#bank button.pay{background:linear-gradient(#60d997,#138062);color:white;text-shadow:0 1px #16493f}
+#bank button:disabled{opacity:.56;cursor:default}
+#bankBody{overflow:auto;touch-action:pan-y;padding:0 4px 4px;overscroll-behavior:contain}
+#bankBody article,#bankBody details{background:#fffcf3;padding:12px;border:2px solid #efb472;border-radius:16px;margin:6px 0}
+#bankBody summary{cursor:pointer}
+#bankBody h3{margin:0 0 7px;font-size:17px}
+#bankBody button{margin-top:8px}
+.bankRow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 0;font-size:14px}
+.bankRow b{text-align:right}
+#bankBody .good{color:#126b50}
+#bankBody .bad{color:#a82b31}
+#bankBody .balance{background:#285e55;color:white;border-color:#faba50}
+#bankBody .balance b{color:#ffeb94;font-size:19px}
+#bankBody small{display:block;color:#714759;font-weight:650}
+@media(max-width:600px){#wallet{top:33%;flex-direction:column;padding:4px;gap:1px}#bankTabs button{padding:6px;font-size:12px}.bankRow{font-size:13px}}
