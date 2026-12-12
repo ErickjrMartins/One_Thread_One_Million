@@ -8,7 +8,7 @@ O projeto usa HTML, CSS, JavaScript e Canvas 2D. Preserve a ordem dos scripts cl
 - Use `catalog.js` para produtos, `equipment.js` para equipamentos, `world.js` para áreas e `progression.js` para desbloqueios. Preserve identificadores gravados em saves.
 - Preserve as posições, áreas físicas e pontos de interação. `movement.js` usa o registro de equipamentos para colisões, e `scene.js`, `depth.js` e `render.js` desenham o cenário 2.5D.
 - Posicione equipamentos pela base e personagens pelos pés. Preserve os encaixes em `boot-fit.js`, `accessories.js` e `carrying.js`, e verifique `camera.js` e `zoom.js` nos extremos do mapa e no caixa.
-- Solicite débitos e créditos com `Economy.post()`. Confira saldo antes de desbloquear objetos. Grave o prêmio, seu identificador de resgate e o progresso no mesmo snapshot. Use minutos de jogo ativo para ciclos financeiros.
+- Solicite débitos e créditos com `Economy.post()`. Confira saldo antes de desbloquear objetos. Grave o prêmio, seu identificador de resgate e o progresso no mesmo snapshot. Use o tempo de jogo ativo para ciclos financeiros.
 - Preserve `fashionFactorySave01` e `fashionFactoryLanguage01`. Faça migrações em `save.js` e guarde o JSON original antes de gravar um formato novo.
 - Passe caminhos de imagem e áudio pelo `AssetURL()`. Acrescente traduções aos sete idiomas usando `I18n.addTranslations()` para novos conjuntos de textos.
 

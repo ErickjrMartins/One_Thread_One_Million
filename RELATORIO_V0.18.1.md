@@ -30,7 +30,7 @@ A migração cria uma cópia do JSON anterior antes de persistir o formato 18. O
 | Controles e visual | WASD e setas, zoom, câmera, colisões, ordem de desenho e joystick em viewport de Pixel 7 com toque emulado. O Canvas da loja produziu a mesma imagem da v0.18.0 com o mesmo estado de teste. |
 | Personalização e idiomas | Desenho dos dois personagens nas quatro direções com carga e tênis, equipamento de acessório e seleção dos sete idiomas sem exceções no Chromium. |
 | Assets | Pasta versionada preservada. 84 arquivos WEBP e os SVGs existentes foram verificados. |
-| Desempenho | Em 90 quadros de renderização no Chromium do ambiente, mediana e percentil 95 de 16,7 ms. São medições de desktop, sem inferência para Android físico. |
+| Desempenho | Em 90 quadros de renderização no Chromium do ambiente, mediana de 16,7 ms e percentil 95 de 16,8 ms. São medições de desktop, sem inferência para Android físico. |
 | PC offline | ZIP validado. O HTML abriu em Chromium e iniciou a partida com rede desativada após receber o documento inicial, sem requisitar arquivos externos. |
 
 A validação usou Chromium em Linux e toque emulado. A abertura pelo atalho em Windows e o desempenho em um aparelho Android físico seguem pendentes. A construção visual das duas áreas fica para o Prompt 02/12.
