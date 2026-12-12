@@ -80,7 +80,7 @@ function progressionHint(){
  const n=nextNode();if(!n)return tr('Todas as linhas abertas! Produza, abasteça e atenda no balcão.');
  if(S.revealed[n.id])return tr('Disponível: {label}',{label:I18n.nodeLabel(n)});
  const index=PRODUCTS.findIndex(p=>p.id===n.type);
- if(n.kind==='rack'&&index>0){const prev=S.lines[PRODUCTS[index-1].id],sec=Math.max(0,Math.ceil(CONFIG.nextLineSeconds-(S.playTime-(prev.created.display||0))));return tr('Próxima linha: {sold}/{goal} vendas • {seconds}s',{sold:Math.min(prev.sold,CONFIG.nextLineSales),goal:CONFIG.nextLineSales,seconds:sec});} 
+ if(n.kind==='rack'&&index>0){const prev=S.lines[PRODUCTS[index-1].id],sec=Math.max(0,Math.ceil(CONFIG.nextLineSeconds-(S.playTime-(prev.created.display||0))));return tr('Próxima linha: {sold}/{goal} vendas • {seconds}s',{sold:Math.min(prev.sold,CONFIG.nextLineSales),goal:CONFIG.nextLineSales,seconds:sec});}
  if(n.kind==='machine')return tr('Pegue tecido e aguarde a liberação da máquina.');
  if(n.kind==='display')return tr('Produza a primeira peça para liberar o expositor.');
  return tr('Abasteça o expositor para liberar o balcão.');
@@ -118,7 +118,7 @@ function payNode(n,dt){
 function updateProduction(dt){
  for(const p of PRODUCTS){const l=S.lines[p.id];
   if(isBuilt(p.id,'rack')&&l.stock<CONFIG.rollCapacity){if(l.wait>0)l.wait=Math.max(0,l.wait-dt);else{l.stockTick+=dt;while(l.stockTick>=1&&l.stock<CONFIG.rollCapacity){l.stock++;l.stockTick-=1;}}}else l.stockTick=0;
-  if(isBuilt(p.id,'machine')&&l.rawUnits>0&&l.ready<machineCapacity(p.id)){l.sewTick+=dt;while(l.sewTick>=machineSeconds(p.id)&&l.rawUnits>0&&l.ready<machineCapacity(p.id)){l.sewTick-=machineSeconds(p.id);l.rawUnits--;l.ready++;l.produced++;}} 
+  if(isBuilt(p.id,'machine')&&l.rawUnits>0&&l.ready<machineCapacity(p.id)){l.sewTick+=dt;while(l.sewTick>=machineSeconds(p.id)&&l.rawUnits>0&&l.ready<machineCapacity(p.id)){l.sewTick-=machineSeconds(p.id);l.rawUnits--;l.ready++;l.produced++;}}
  }
 }
 // Clothing quantities are stored per product; the cargo array keeps collection order.
