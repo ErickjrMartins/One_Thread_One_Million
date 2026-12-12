@@ -35,3 +35,25 @@ I18n.addTranslations({
  'Atendimento':['Reception','Empfang','Accueil','接待','受付','Recepción'],
  'Expedição':['Shipping','Versand','Expédition','发货','出荷','Expedición']
 });
+
+I18n.addTranslations({
+ 'Produção avançada':['Advanced production','Erweiterte Produktion','Production avancée','高级生产','高度生産','Producción avanzada'],
+ 'Distribuição':['Distribution','Vertrieb','Distribution','配送','配送','Distribución'],
+ 'Prensa':['Heat press','Transferpresse','Presse textile','热压机','熱プレス','Prensa'],
+ 'Estampadas':['Printed shirts','Druckshirts','Hauts imprimés','印花上衣','プリントシャツ','Estampadas'],
+ 'Blusa estampada':['Printed shirt','Druckshirt','Haut imprimé','印花上衣','プリントシャツ','Blusa estampada'],
+ 'Tênis':['Sneakers','Sneaker','Baskets','运动鞋','スニーカー','Zapatillas'],
+ 'Sapatos':['Dress shoes','Halbschuhe','Chaussures de ville','皮鞋','革靴','Zapatos'],
+ 'Chinelos':['Sandals','Sandalen','Sandales','凉鞋','サンダル','Sandalias'],
+ 'Bolsa':['Handbag','Handtasche','Sac à main','手提包','ハンドバッグ','Bolso'],
+ 'Bolsas':['Handbags','Handtaschen','Sacs à main','手提包','ハンドバッグ','Bolsos'],
+ 'Mochila':['Backpack','Rucksack','Sac à dos','背包','リュック','Mochila'],
+ 'Mochilas':['Backpacks','Rucksäcke','Sacs à dos','背包','リュック','Mochilas'],
+ 'Couro':['Leather','Leder','Cuir','皮革','革','Cuero'],
+ 'Solados':['Soles','Sohlen','Semelles','鞋底','靴底','Suelas'],
+ 'Couro e solas':['Leather & soles','Leder & Sohlen','Cuir et semelles','皮革和鞋底','革と靴底','Cuero y suelas'],
+ 'Tecido resistente':['Heavy fabric','Robuster Stoff','Toile épaisse','厚布','厚手の布','Tela resistente'],
+ 'Expositor de calçados':['Shoe display','Schuhregal','Présentoir à chaussures','鞋架','靴売り場','Expositor de calzado'],
+ 'Próxima receita':['Next recipe','Nächstes Rezept','Prochaine recette','下个配方','次のレシピ','Próxima receta'],
+ 'Entrada':['Input storage','Materiallager','Stock entrant','原料容量','材料保管','Entrada']
+});

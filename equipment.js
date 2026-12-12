@@ -56,6 +56,7 @@ for (const [index, p] of PRODUCTS.entries()) {
 }
 
 function equipmentFor(product, kind) {
+ if(product.group)return EquipmentCatalog.get(kind==="display"?product.displayId:kind==="rack"?product.group.rack:product.machineId);
  return EquipmentCatalog.get(kind === 'machine' ? product.machineId : product.id + '_' + kind);
 }
 function isBuilt(type, kind) {
@@ -95,3 +96,21 @@ function upgradeMachine(id, kind = 'quantity') {
  renderUpgrades();
  return true;
 }
+
+const workshopSlots=WorldAreas.definitions[1].sectors.flatMap(s=>s.slots);
+const workshopNodes=CONFIG.workshop.order.map(([id,kind,type,price,label])=>{
+ const slot=workshopSlots.find(s=>s.id===id),group=ProductCatalog.get(type).group;
+ const equipment=defineEquipment({id,kind,type,price,box:slot.box,area:'advanced-production',
+  capacity:CONFIG.workshop.storage,sprites:{body:kind==='rack'?'material-rack':id},
+  upgrades:{
+   speed:{values:group.times,prices:CONFIG.machineSpeedPrices,key:'speedLevel'},
+   quantity:{values:CONFIG.machineCapacity,prices:CONFIG.machineQuantityPrices,key:'quantityLevel'},
+   storage:{values:CONFIG.workshop.storage,prices:CONFIG.workshop.storagePrices,key:'storageLevel'},
+   capacity:{prices:CONFIG.displayUpgradePrices}
+  }});
+ equipment.interaction=slot.interaction;
+ if(kind==="machine")equipment.pickup={x:slot.interaction.x+110,y:slot.interaction.y,radius:48};
+ equipment.group=group;
+ equipment.label=label;
+ return {...slot.interaction,id,label,kind:'workshop',price,box:slot.box};
+});

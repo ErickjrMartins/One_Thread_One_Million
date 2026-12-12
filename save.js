@@ -1,8 +1,8 @@
 'use strict';
 
-const SAVE_VERSION=19;
+const SAVE_VERSION=20;
 const SAVE_KEY='fashionFactorySave01';
-function fresh(){return {version:SAVE_VERSION,areas:WorldAreas.initialState(),finance:Economy.initialState(),sex:null,money:CONFIG.initialMoney,playTime:0,player:actor(null,735,430),helper:null,helper2:null,extraDisplays:{},extraOffer:null,extraSeen:[],extraNext:CONFIG.extraOfferFirst,cashier:null,counterCash:0,cashIncoming:[],cashOutgoing:[],cashCollection:null,cashSequence:1,delivery:null,deliveryNext:CONFIG.deliveryFirst,sellerSelectionPending:false,skills:{male:{speed:0,carry:0},female:{speed:0,carry:0},helper2:{speed:0,carry:0}},built:{},paid:{},revealed:{'skirt_rack':true},lines:Object.fromEntries(PRODUCTS.map(p=>[p.id,freshLine()])),customers:[],customerReturnAt:{},nextCustomerModel:0,customerTimer:0,nextId:1,served:0,adNext:CONFIG.adFirst,adPad:null,adNextKind:'speed',adCashBag:[],bootsRemaining:0,skinState:freshStyleState()};}
+function fresh(){return {version:SAVE_VERSION,areas:WorldAreas.initialState(),finance:Economy.initialState(),sex:null,money:CONFIG.initialMoney,playTime:0,player:actor(null,735,430),helper:null,helper2:null,extraDisplays:{},extraOffer:null,extraSeen:[],extraNext:CONFIG.extraOfferFirst,cashier:null,counterCash:0,cashIncoming:[],cashOutgoing:[],cashCollection:null,cashSequence:1,delivery:null,deliveryNext:CONFIG.deliveryFirst,sellerSelectionPending:false,skills:{male:{speed:0,carry:0},female:{speed:0,carry:0},helper2:{speed:0,carry:0}},built:{},paid:{},revealed:{'skirt_rack':true},bootsNext:0,lines:Object.fromEntries([...ProductCatalog.values()].map(p=>[p.id,freshLine()])),customers:[],customerReturnAt:{},nextCustomerModel:0,customerTimer:0,nextId:1,served:0,adNext:CONFIG.adFirst,adPad:null,adNextKind:'speed',adCashBag:[],bootsRemaining:0,skinState:freshStyleState()};}
 
 function migrateLegacy(old){
  if(old.version>=4&&old.lines&&old.player){
@@ -51,6 +51,8 @@ function migrateLegacy(old){
 
 function migrate(old) {
  const state = migrateLegacy(old);
+ for(const p of ProductCatalog.values())state.lines[p.id]??=freshLine();
+ if(old.version<20)for(const n of NODES)if(state.built[n.id] && state.paid[n.id]==null)state.paid[n.id]=n.price;
  state.version = SAVE_VERSION;
  const defaultAreas = WorldAreas.initialState();
  state.areas = {...defaultAreas, ...state.areas};

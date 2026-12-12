@@ -44,3 +44,25 @@ for (const [index, product] of PRODUCTS.entries()) {
  I18n.name(product);
  ProductCatalog.set(id, product);
 }
+
+const WorkshopMaterials = {leather:'Couro',soles:'Solados',canvas:'Tecido resistente'};
+const Workshops = [
+ {id:'printed_shirt', machine:'printer', inputs:{shirt:1}, times:[3,2.5,2,1.5],
+  products:[['printed_shirt','Blusa estampada',25,'print-display']]},
+ {id:'sneakers', machine:'shoe-machine', rack:'shoe-material', kit:'shoe-kit',
+  inputs:{leather:1,soles:1}, times:[4,3,2.5,2],
+  products:[['sneakers','Tênis',40,'shoe-display'],['dress_shoes','Sapatos',35,'shoe-display'],['sandals','Chinelos',20,'shoe-display']]},
+ {id:'handbag', machine:'bag-machine', rack:'bag-material', kit:'strong-fabric',
+  inputs:{canvas:1}, times:[5,4,3,2.5],
+  products:[['handbag','Bolsa',45,'bag-display'],['backpack','Mochila',50,'backpack-display']]}
+];
+for(const group of Workshops){
+ for(const [id,name,salePrice,displayId] of group.products){
+  const p={id,name,salePrice,displayId,group,area:'advanced-production',machineId:group.machine,
+   assets:{item:'item_'+id,display:displayId},materials:group.inputs,
+   recipe:{id:'make:'+id,inputs:group.inputs,outputs:{[id]:1},seconds:group.times[0],
+    requirements:['advanced-production',group.machine],capacity:{output:{[id]:3}}}};
+  I18n.name(p);
+  ProductCatalog.set(id,p);
+ }
+}

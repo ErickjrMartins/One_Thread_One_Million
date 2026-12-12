@@ -50,3 +50,11 @@ A migração preserva o saldo, compras, atores, inventários, aparências, pedid
 Cada sala usa CONFIG.width como módulo. WorldAreas.width(S) limita a câmera à parte adquirida. A faixa entre dois pisos só aceita os pés do personagem dentro de passage. A navegação divide caminhos longos nos pontos de acesso e inclui as áreas abertas na chave do cache. Os pisos e paredes são preparados sob demanda e os pilares laterais participam da fila de profundidade.
 
 WorldAreas.definitions contém setores e reservas com box, floor e interaction em coordenadas globais. As reservas são transitáveis. A rota buyers é exclusiva da distribuição e continua inativa. CONFIG.expansions centraliza custos e taxa de pagamento. updateExpansion usa Economy.post com areaPurchase e salva S.paid e S.areas antes de emitir areaUnlocked. Na versão 19, unlocked determina ownership, passageOpen e unlockEvent ao restaurar. O carregamento não reproduz eventos.
+
+## Produção e save 20
+
+Workshops em catalog.js agrupa os produtos por máquina. O primeiro ID identifica a linha que guarda inputs, stock, job, selection, sewTick e níveis da máquina. Cada produto tem ready, shop, sold e produced próprios. Os estoques fornecem conjuntos de materiais e a máquina mantém os componentes separados. RecipeSystem.complete valida a receita antes de consumir. A saída total é verificada antes de iniciar ou avançar o trabalho.
+
+CONFIG.workshop.order define sequência, preços e referências às reservas de WorldAreas. Os registros em EquipmentCatalog têm colisão, interação, contato com o chão e ponto pickup para coleta. displaySites associa o tipo solicitado ao expositor físico compartilhado de calçados. orderSupply limita novos pedidos ao estoque exposto ou aos artigos prontos e carregados para o entregador.
+
+O save 20 acrescenta as linhas ausentes na migração, mantém as áreas adquiridas e reconhece instalações antigas sem registro de parcela. originalProgress ignora extras e instalações em curso. O prazo bootsNext usa playTime e independe de adNext. A fila de ofertas continua limitada a uma marcação.

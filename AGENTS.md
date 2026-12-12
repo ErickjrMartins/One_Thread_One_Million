@@ -18,4 +18,11 @@ Sirva a raiz com `python3 -m http.server 8000`. Rode `node --test tests/architec
 
 Consulte [ARQUITETURA.md](ARQUITETURA.md) para os pontos de extensão e [GAME_DESIGN.md](GAME_DESIGN.md) para as regras do jogo.
 
-Na v0.18.2, preserve os IDs das áreas e reservas de world.js, os corredores entre setores e o formato de save 19. Use CONFIG.width apenas para a sala individual e WorldAreas.width(S) para o limite horizontal da câmera. Verifique uma compra parcial retomada e a coleta no caixa após abrir as duas expansões.
+Na v0.18.3, preserve os IDs das áreas e reservas de world.js, os corredores entre setores e o formato de save 20. Use CONFIG.width apenas para a sala individual e WorldAreas.width(S) para o limite horizontal da câmera. Verifique uma compra parcial retomada e a coleta no caixa após abrir as duas expansões.
+
+## Regras permanentes da produção avançada
+
+- Mantenha NODES restrito aos 16 equipamentos originais. Exija cinco estoques, cinco máquinas, cinco expositores e caixa integralmente pagos, instalados e com a animação concluída. Não conte funcionários, melhorias ou extras. O marco libera a compra por R$ 5.000. Preserve áreas adquiridas, inclusive em saves anteriores à regra.
+- Preserve o marcador compacto, o cadeado com contagem e o raio de pagamento de 58 unidades. Não debite parcelas enquanto houver requisito pendente.
+- Mantenha PRODUCTS para as cinco linhas originais. Use ProductCatalog para comércio e inventário. Não reinicie job ao selecionar outra receita. Preserve os limites compartilhados, o consumo atômico e a cobrança no caixa.
+- Separe o produto sneakers do bônus. Ao expirar o bônus, inicie o prazo de publicidade com tempo ativo e persista bootsNext. Teste a recarga antes e depois da expiração.

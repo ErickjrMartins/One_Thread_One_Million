@@ -7,7 +7,7 @@ const vm = require('node:vm');
 function loadGame(storage = new Map()) {
   const context = vm.createContext({
     I18n: {name() {}},
-    queueMicrotask,
+    InstallationFX:{active:new Map()},burst(){},toast(){},queueMicrotask,
     freshStyleState: () => ({}),
     normalizeStyleState: state => state,
     localStorage: {
@@ -19,7 +19,7 @@ function loadGame(storage = new Map()) {
   const run = source => vm.runInContext(source, context);
   const modules = [
     'config', 'world', 'catalog', 'events', 'economy', 'equipment', 'production', 'inventory',
-    'movement', 'employees', 'customers', 'player', 'extras', 'progression', 'save'
+    'movement', 'employees', 'customers', 'player', 'extras', 'progression', 'save', 'ads', 'delivery'
   ];
   for (const name of modules) {
     const file = path.join(__dirname, '..', name + '.js');
@@ -31,8 +31,8 @@ function loadGame(storage = new Map()) {
 
 test('original equipment registry shares coordinates with the map and progression', () => {
   const {run} = loadGame();
-  assert.equal(run('ProductCatalog.size'), 5);
-  assert.equal(run('EquipmentCatalog.size'), 21);
+  assert.equal(run('ProductCatalog.size'), 11);
+  assert.equal(run('EquipmentCatalog.size'), 30);
   assert.equal(run('NODES.length'), 16);
   assert.equal(run('NODES[3].id'), 'checkout');
   assert.equal(run("point(ProductCatalog.get('skirt'), 'rack').y"), 386);
@@ -115,7 +115,7 @@ test('migration creates an exact version 17 backup and preserves pending balance
   ({run} = loadGame(storage));
   run('S=SaveSystem.load();');
   assert.equal(storage.get('fashionFactorySave01.backup.v17'), raw);
-  assert.equal(run('S.version'), 19);
+  assert.equal(run('S.version'), 20);
   assert.equal(run('S.money'), 720);
   assert.equal(run('S.paid.skirt_rack'), 27);
   assert.equal(run('S.counterCash'), 20);
@@ -148,7 +148,7 @@ test('progressive purchases survive reload, unlock once and connect the three ro
  assert.equal(run('S.player.x<=2025 && !valid(2050,960)'),true);
  run('Object.assign(S.player,first.marker);updateExpansion(1)');
  assert.equal(run('S.money'),550);
- run('for(const n of NODES)S.built[n.id]=true;delete S.built.checkout');
+ run('for(const n of NODES){S.built[n.id]=true;S.paid[n.id]=n.price}delete S.built.checkout');
  assert.equal(run('expansionAvailable(first)'),false);
  run('S.built.checkout=true;updateExpansion(2);save();S=SaveSystem.load()');
  assert.equal(run('S.money'),0);
@@ -192,4 +192,104 @@ test('passages update NPC paths and reserved interactions are reachable',()=>{
  assert.ok(run('distance(npc,target)<5'));
  assert.ok(run('WorldAreas.expansions.every(a=>a.sectors.every(s=>s.slots.every(({interaction:p})=>valid(p.x,p.y))))'));
  assert.ok(run('WorldAreas.expansions.every(a=>!valid(a.bounds.x,810)&&!valid(a.bounds.x,1070))'));
+});
+
+test('16 paid original installations required, owned v19 areas survive missing prerequisites',()=>{
+ const {run}=loadGame();
+ run(`const area=WorldAreas.definitions[1]; Object.assign(S.player,area.marker);
+ for(const n of NODES){S.built[n.id]=true;S.paid[n.id]=n.price}
+ S.paid.checkout--;updateExpansion(1)`);
+ assert.equal(run('originalProgress()'),15);
+ assert.equal(run('S.money'),550);
+ run('S.paid.checkout++;InstallationFX.active.set("checkout",{});updateExpansion(1)');
+ assert.equal(run('S.money'),550);
+ run('InstallationFX.active.clear();S.player.x=1700;updateExpansion(1)');
+ assert.ok(run('expansionAvailable(area)&&S.revealed[area.id]&&!S.areas[area.id].unlocked'));
+ run('S.version=19;S.built={};S.areas[area.id].unlocked=true;save();S=SaveSystem.load()');
+ assert.ok(run('S.areas[area.id].passageOpen && S.money===550'));
+});
+
+function workshopGame(){
+ const game=loadGame();
+ Object.assign(game.context,{GameAudio:{payment(){},register(){}},sound(){},fly(){},renderUpgrades(){},
+  I18n:{nodeLabel(){},money(){}},InstallationFX:{active:new Map(),start(){return true}}});
+ game.run(`S.money=10000;payNode(workshopNodes[0],10);
+ if(S.money!==10000)throw Error('locked');
+ Object.assign(S.areas['advanced-production'],{unlocked:true,passageOpen:true});
+ payNode(workshopNodes[1],10);payNode(workshopNodes[0],1);save();S=SaveSystem.load();
+ if(S.paid.printer!==90||S.money!==9910)throw Error('sequence');
+ for(const n of workshopNodes)payNode(n,20);
+ function visit(id){Object.assign(S.player,EquipmentCatalog.get(id).interaction);interactWorkshop(S.player)}
+ `);
+ return game;
+}
+
+test('nine stations, one shirt per print, shared recipes, storage and save',()=>{
+ const {run}=workshopGame();
+ assert.equal(run('S.money'),5300);
+ run(`addGarment(S.player,'shirt');visit('printer');updateProduction(1);save();S=SaveSystem.load();
+ updateProduction(2);visit('printer');visit('print-display');updateProduction(5)`);
+ assert.ok(run('S.lines.printed_shirt.shop===1 && S.lines.printed_shirt.produced===1 && !carryCount(S.player)'));
+ run(`for(const g of Workshops.slice(1)){
+  for(const [id] of g.products){
+   visit(g.rack);visit(g.machine);S.lines[g.id].selection=id;
+   updateProduction(1);S.lines[g.id].selection=g.id;save();S=SaveSystem.load();
+   updateProduction(g.times[0]-1);visit(g.machine);visit(ProductCatalog.get(id).displayId);
+  }
+ }`);
+ assert.ok(run('Workshops.every(g=>g.products.every(([id])=>S.lines[id].shop===1))'));
+ assert.ok(run('S.bootsRemaining===0 && !carryCount(S.player)'));
+ run('S.lines.sneakers.inputs={leather:1,soles:0};updateProduction(10)');
+ assert.equal(run('S.lines.sneakers.inputs.leather'),1);
+ run(`for(const k of ['speed','quantity','storage'])for(let i=0;i<3;i++)upgradeMachine('sneakers',k)`);
+ assert.ok(run('machineCapacity("sneakers")===11 && machineSeconds("sneakers")===2 && S.lines.sneakers.storageLevel===3'));
+ assert.ok(run('workshopNodes.every(n=>valid(n.x,n.y)&&!valid(n.x,n.y-60))'));
+});
+
+test('boost expires before a fresh active-time delay, including after reload',()=>{
+ const {run,context}=loadGame();
+ Object.assign(context,{keys:new Set(),joy:{x:0,y:0}});
+ run(`S.built.checkout=true;S.bootsRemaining=90;S.adNext=0;Ads.visibleSpot=()=>({x:100,y:500});
+ S.adPad={kind:'speed'};updatePlayer(45);Ads.update(1);save();S=SaveSystem.load()`);
+ assert.ok(run('!S.adPad && speed(S.player)===225'));
+ run('S.playTime=90;updatePlayer(45);Ads.update(1);save();S=SaveSystem.load()');
+ assert.ok(run('!S.adPad && speed(S.player)===150 && S.bootsNext>=130 && S.bootsNext<=140'));
+ run('S.playTime=S.bootsNext-.1;Ads.update(.1)');
+ assert.ok(run('!S.adPad'));
+ run('S.playTime+=.1;Ads.update(.1)');
+ assert.equal(run('S.adPad.kind'),'speed');
+});
+
+test('catalog prices reach counter and online orders settle once',()=>{
+ const {run,context}=workshopGame();
+ const cash=[];
+ Object.assign(context,{CashFlow:{sale(c,n){cash.push(n)},direct(n){cash.push(n)}}});
+ run(`for(const g of Workshops)for(const [id] of g.products){
+  S.lines[id].ready=1;S.lines[id].shop=1;
+  scanCustomer(normalizeCustomer({orders:[{type:id,want:1,taken:1,scanned:0}]}));
+ }
+ const d={orders:createOrders(BuyerProfiles.online),y:200,x:100};
+ completeDelivery(d);completeDelivery(d)`);
+ assert.deepEqual(cash.slice(0,6),[25,40,35,20,45,50]);
+ assert.equal(cash.length,7);
+ assert.ok(run('d.orders.length && d.orders.every(o=>o.want===1)'));
+});
+
+test('full outputs hold ingredients and shared footwear shelf is capped',()=>{
+ const {run}=workshopGame();
+ run(`S.lines.sneakers.ready=3;S.lines.sneakers.inputs={leather:1,soles:1};
+ updateProduction(10);S.lines.sandals.shop=3;addGarment(S.player,'dress_shoes');visit('shoe-display')`);
+ assert.ok(run('S.lines.sneakers.inputs.soles===1 && S.lines.sneakers.ready===3'));
+ assert.ok(run('garmentCount(S.player,"dress_shoes")===1 && S.lines.dress_shoes.shop===0'));
+ run('S.lines.sandals.shop--;visit("shoe-display");save();S=SaveSystem.load()');
+ assert.ok(run('S.lines.dress_shoes.shop===1 && S.lines.sandals.shop===2 && !carryCount(S.player)'));
+});
+
+test('cash ads remain available during boost, no speed pad can stack',()=>{
+ const {run}=loadGame();
+ run(`S.built.checkout=true;S.bootsRemaining=80;S.adNext=0;S.adNextKind='cash';
+ Ads.visibleSpot=()=>({x:100,y:500});Ads.update(.1);const pad=S.adPad;Ads.update(.1)`);
+ assert.ok(run('S.adPad===pad && pad.kind==="cash" && pad.reward>0'));
+ run('S.playTime=51;Ads.update(.1);Ads.update(.1)');
+ assert.ok(run('!S.adPad && S.adNextKind==="speed"'));
 });
