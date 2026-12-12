@@ -1,0 +1,77 @@
+'use strict';
+function uiElement(tag,className,text){const e=document.createElement(tag);if(className)e.className=className;if(text!==undefined)e.textContent=text;return e;}
+function panelOpen(id){if(!S.sex)return;paused=true;stopInputs();document.getElementById(id).classList.remove('hidden');}
+function panelClose(id){document.getElementById(id).classList.add('hidden');paused=false;stopInputs();}
+function upgradeRow({id,label,description,level,cost,locked,action,icon}){
+ const row=uiElement('div','upgradeRow'),symbol=uiElement('span','upgradeSymbol',icon),body=uiElement('div','upgradeWords');
+ body.append(uiElement('strong','',label),uiElement('span','upgradeDescription',description));
+ const progress=uiElement('span','levelDots');progress.setAttribute('aria-label',tr('Nível {level} de 3',{level}));for(let i=1;i<=3;i++)progress.append(uiElement('i',i<=level?'filled':''));progress.append(uiElement('span','levelText',tr('Nível {level} / 3',{level})));body.append(progress);
+ const button=uiElement('button','priceButton',level>=3?tr('Máximo'):I18n.money(cost));button.id=id;button.disabled=!!locked||level>=3||S.money<cost;button.title=locked?tr('Contrate o ajudante no cenário'):level>=3?tr('Melhoria completa'):tr('Comprar {label}',{label});button.onclick=action;
+ row.append(symbol,body,button);return row;
+}
+function upgradeCard(title,src,subtitle,color){
+ const card=uiElement('section','upgradeCard '+color),head=uiElement('div','upgradeHead'),portrait=uiElement('img','upgradePortrait');portrait.src=AssetURL(src);portrait.alt='';const label=uiElement('div');label.append(uiElement('h3','',title));if(subtitle)label.append(uiElement('p','',subtitle));head.append(portrait,label);card.append(head);return card;
+}
+function renderUpgrades(){
+ const content=document.getElementById('upgradeContent'),scroll=content.scrollTop,focus=document.activeElement?.id;content.replaceChildren();document.getElementById('upgradeWallet').textContent=I18n.money(S.money);
+ for(const key of [S.sex,S.sex==='male'?'female':'male','helper2']){
+  const helper=key!==S.sex,skills=S.skills[key],locked=key==='helper2'?!S.helper2:helper&&!S.helper,portraitSex=key==='helper2'?'male':key,src=key==='helper2'?MotionSprites.portrait():portraitSex==='male'?'assets/characters/F1.webp':'assets/characters/BF5.webp',card=upgradeCard(helper?(key==='helper2'?tr('Ajudante 2'):tr('Ajudante 1')):tr('Você'),src,locked?tr('Disponível após contratar'):helper?tr('Seu parceiro na fábrica'):tr('Vamos deixar tudo mais rápido!'),helper?'cardGreen':'cardBlue');
+  const sp=skills.speed,cp=skills.carry,speeds=helper?CONFIG.helperSpeed:CONFIG.speed;
+  card.append(upgradeRow({id:'upgrade-'+key+'-speed',label:tr('Velocidade'),description:sp>=3?tr('Passos na velocidade máxima'):tr('Anda {percent}% mais rápido',{percent:Math.round((speeds[sp+1]/speeds[sp]-1)*100)}),level:sp,cost:CONFIG.speedPrice[sp],locked,action:()=>buySkill(key,'speed'),icon:'➜'}));
+  card.append(upgradeRow({id:'upgrade-'+key+'-carry',label:tr('Capacidade de carga'),description:cp>=3?tr('Carrega até {n} itens',{n:CONFIG.capacity[cp]}):tr('{from} → {to} itens na pilha',{from:CONFIG.capacity[cp],to:CONFIG.capacity[cp+1]}),level:cp,cost:CONFIG.carryPrice[cp],locked,action:()=>buySkill(key,'carry'),icon:'▣'}));content.append(card);
+ }
+ for(const p of PRODUCTS)if(isBuilt(p.id,'machine')){
+  const line=S.lines[p.id],sl=line.speedLevel,ql=line.quantityLevel,card=upgradeCard(tr('Máquina de costura'),ASSET_MANIFEST.sewing.src,p.name,'cardOrange'),number=n=>I18n.number(n,{maximumFractionDigits:1});
+  card.append(upgradeRow({id:'upgrade-'+p.id+'-speed',label:tr('Velocidade'),description:sl>=3?tr('{n}s por peça',{n:number(CONFIG.machineSeconds[sl])}):tr('{from}s → {to}s por peça',{from:number(CONFIG.machineSeconds[sl]),to:number(CONFIG.machineSeconds[sl+1])}),level:sl,cost:CONFIG.machineSpeedPrices[sl],action:()=>upgradeMachine(p.id,'speed'),icon:'◷'}));
+  card.append(upgradeRow({id:'upgrade-'+p.id+'-quantity',label:tr('Quantidade de produção'),description:ql>=3?tr('Guarda {n} peças prontas',{n:CONFIG.machineCapacity[ql]}):tr('{from} → {to} peças prontas',{from:CONFIG.machineCapacity[ql],to:CONFIG.machineCapacity[ql+1]}),level:ql,cost:CONFIG.machineQuantityPrices[ql],action:()=>upgradeMachine(p.id,'quantity'),icon:'▤'}));content.append(card);
+ }
+ for(const p of PRODUCTS)for(const site of displaySites(p)){
+  const level=displayLevel(site),card=upgradeCard(site.extra?tr('Expositor extra'):tr('Expositor'),ASSET_MANIFEST['display_'+p.id].src,p.name,'cardTeal');
+  card.append(upgradeRow({id:'upgrade-'+site.id+'-capacity',label:tr('Capacidade de peças'),description:level>=3?tr('Guarda {n} peças',{n:displayCapacity(site)}):tr('{from} → {to} peças',{from:displayCapacity(site),to:CONFIG.displayCapacity[level+1]}),level,cost:CONFIG.displayUpgradePrices[level],action:()=>upgradeDisplay(site.id),icon:'▤'}));content.append(card);
+ }
+ content.scrollTop=scroll;const active=document.getElementById(focus);if(active&&!active.disabled)active.focus({preventScroll:true});
+}
+
+const Skins={sex:null,direction:'down',walking:true,filter:'all',
+ init(){
+  document.querySelectorAll('[data-style-sex]').forEach(b=>b.onclick=()=>{this.sex=b.dataset.styleSex;this.render();});
+  document.querySelectorAll('[data-style-direction]').forEach(b=>b.onclick=()=>{this.direction=b.dataset.styleDirection;this.refreshControls();});
+  document.querySelectorAll('[data-style-filter]').forEach(b=>b.onclick=()=>{this.filter=b.dataset.styleFilter;this.render();});
+  document.getElementById('styleWalk').onchange=e=>{this.walking=e.target.checked;};
+  document.getElementById('styleOriginal').onclick=()=>this.clear();
+ },
+ open(){if(!S.sex)return;this.sex=S.sex;this.direction='down';S.skinState=normalizeStyleState(S.skinState);this.render();panelOpen('skinScreen');StyleAccessories.ready.then(()=>{if(!document.getElementById('skinScreen').classList.contains('hidden'))this.render();});},
+ equip(id,sex=this.sex||S.sex){
+  const item=ACCESSORY_INDEX.get(id);if(!item||!['male','female'].includes(sex))return false;
+  if(!S.skinState.owned.includes(id))S.skinState.owned.push(id);
+  const slots=S.skinState.equipped[sex];slots[item.slot]=slots[item.slot]===id?null:id;
+  save();this.render();return true;
+ },
+ clear(){const sex=this.sex||S.sex;S.skinState.equipped[sex]={head:null,beard:null,eyes:null};save();this.render();},
+ refreshControls(){
+  document.querySelectorAll('[data-style-sex]').forEach(b=>{const active=b.dataset.styleSex===this.sex;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});
+  document.querySelectorAll('[data-style-direction]').forEach(b=>{const active=b.dataset.styleDirection===this.direction;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});
+  document.querySelectorAll('[data-style-filter]').forEach(b=>b.classList.toggle('active',b.dataset.styleFilter===this.filter));
+  const equipped=Object.values(S.skinState.equipped[this.sex||S.sex]||{}).map(id=>ACCESSORY_INDEX.get(id)?.name).filter(Boolean);document.getElementById('styleEquipped').textContent=equipped.length?equipped.join(' · '):tr('Visual original');
+ },
+ render(){
+  this.sex||=S.sex;const list=document.getElementById('skinContent'),scroll=list.scrollTop;list.replaceChildren();
+  for(const item of ACCESSORY_ITEMS){if(this.filter==='head'&&item.slot!=='head'||this.filter==='face'&&item.slot==='head')continue;
+   const selected=S.skinState.equipped[this.sex][item.slot]===item.id,owned=S.skinState.owned.includes(item.id),card=uiElement('button','skinCard'+(selected?' selected':''));card.id='accessory-'+item.id;card.setAttribute('aria-pressed',String(selected));
+   card.append(StyleAccessories.thumbnail(item),uiElement('strong','',item.name),uiElement('span','skinFreeBadge',selected?tr('✓ USANDO'):owned?tr('GRÁTIS · USAR'):tr('GRÁTIS · PEGAR')));card.title=selected?tr('Retirar {item}',{item:item.name}):tr('Usar {item} gratuitamente',{item:item.name});card.onclick=()=>this.equip(item.id);list.append(card);
+  }
+  list.scrollTop=scroll;this.refreshControls();
+ },
+ preview(now){
+  if(document.getElementById('skinScreen').classList.contains('hidden')||!this.sex)return;
+  const canvas=document.getElementById('styleAvatar'),context=canvas.getContext('2d');context.clearRect(0,0,canvas.width,canvas.height);
+  const glow=context.createRadialGradient(180,220,10,180,220,170);glow.addColorStop(0,'#fff9cadd');glow.addColorStop(1,'#fff9ca00');context.fillStyle=glow;context.fillRect(0,0,360,420);
+  context.save();context.translate(180,384);context.scale(2.65,2.65);Character.draw(context,0,0,this.sex,false,{direction:this.direction,moving:this.walking,distance:this.walking?now*.16:0},{boots:this.sex===S.sex&&S.bootsRemaining>0,accessories:S.skinState.equipped[this.sex]});context.restore();
+ }
+};
+
+function bindExtraPanels(){
+ Skins.init();document.getElementById('skins').onclick=()=>Skins.open();document.getElementById('closeSkins').onclick=()=>panelClose('skinScreen');
+ document.getElementById('buyMoney').onclick=()=>panelOpen('coinScreen');document.getElementById('closeCoins').onclick=()=>panelClose('coinScreen');
+ document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;for(const id of ['upgradeScreen','skinScreen','coinScreen'])if(!document.getElementById(id).classList.contains('hidden')){panelClose(id);break;}});
+}

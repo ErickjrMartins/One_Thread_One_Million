@@ -1,0 +1,11 @@
+ARTE E SPRITES — v0.13
+motion-data.js: contém os JPGs originais fornecidos, codificados em base64, e
+seus retângulos. presentation.js remove o fundo verde no carregamento e conserva
+cada pose. Usa bf1–bf5, bc1–bc5, bl2–bl7, df1–df5, dc1–dc4 e dc6.
+gear-data.js: retângulos da arte e posições dos pés dos jogadores em cada pose.
+boot-pair.png: par de botas inspirado na BOTA.png fornecida.
+boot-views.png: vistas de frente, costas e dois perfis para vestir nos jogadores.
+ad-video-3d.png: novo ícone de vídeo colorido e arredondado.
+background-open.png: cenário com a porta permanentemente aberta.
+As novas artes foram geradas para este jogo; os sprites fornecidos do ajudante
+e delivery mantêm suas poses e roupas, sem troca por outro personagem.

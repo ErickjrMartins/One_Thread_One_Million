@@ -1,0 +1,33 @@
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#f89b31;font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#472a42}canvas{display:block;width:100%;height:100%;touch-action:none}#hud{position:fixed;top:max(10px,env(safe-area-inset-top));left:12px;right:12px;display:flex;align-items:flex-start;gap:12px;pointer-events:none}.money{font-size:22px;font-weight:900;background:#fffbe8;border:3px solid #6c3c53;border-radius:18px;padding:8px 14px;box-shadow:0 4px #ad7b4f;white-space:nowrap}#hint{margin:auto;background:#fffae9ee;border:2px solid #7a4f68;border-radius:14px;font-size:14px;font-weight:800;padding:9px 12px;text-align:center;max-width:360px}.hudbuttons{display:flex;gap:6px;pointer-events:auto}button{cursor:pointer;font:inherit}.hudbuttons button{background:#fff7e8;border:2px solid #704b5a;border-radius:12px;padding:10px 11px;font-size:13px;font-weight:800;color:#59354b}.overlay{position:fixed;inset:0;display:grid;place-items:center;background:#3c285dcc;z-index:5;padding:16px}.overlay.hidden{display:none}.modal{background:#fff5d9;border:6px solid #8e4b72;border-radius:24px;padding:22px;max-width:540px;width:100%;text-align:center;box-shadow:0 13px 0 #42243b}.modal h1{margin:4px 0;font-weight:1000;color:#f36562;text-shadow:2px 3px #772e4c}.modal p{font-weight:700}.options{display:flex;gap:12px;justify-content:center}.options button{flex:1;background:#ffdd8a;border:3px solid #8e4b72;border-radius:16px;min-height:170px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:#4b304b}.options button:hover{background:#ffca57}.avatar{font-size:64px}.options small{font-size:11px}.tiny{font-size:12px;color:#765d65}#joystick{display:none;position:fixed;left:25px;bottom:28px;width:132px;height:132px;border-radius:50%;background:#fff8e088;border:4px solid #643d7d88;touch-action:none}#stick{position:absolute;left:39px;top:39px;width:48px;height:48px;background:#8d5fe1cc;border:3px solid white;border-radius:50%;box-shadow:0 2px 5px #0005}#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#fffae6;border:3px solid #865a6b;border-radius:16px;font-weight:800;padding:9px 16px;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap;z-index:8}@media(pointer:coarse){#joystick{display:block}#hint{font-size:11px;padding:8px 6px}.hudbuttons button{font-size:11px;padding:8px}.money{font-size:16px;padding:7px}}@media(max-width:640px){#hud{gap:5px;left:5px;right:5px}.money{font-size:14px}#hint{position:fixed;left:20%;right:20%;top:64px;font-size:12px}.hudbuttons button{font-size:10px;padding:6px}.modal{padding:12px}.options button{min-height:140px}.avatar{font-size:50px}}
+
+.options img.avatar{height:100px;width:72px;object-fit:contain}
+/* Bright original character selection, generous rounded corners and clear focus. */
+.overlay{background:radial-gradient(ellipse at 15% 15%,#ffdc64aa,transparent 55%),linear-gradient(145deg,#7245e9ed,#ec56a7e8)}
+.modal{position:relative;border:5px solid #fff4c6;border-radius:42px;padding:28px;max-width:590px;background:linear-gradient(160deg,#fff3b8,#ffd46f);box-shadow:0 12px 0 #7f3caa,0 24px 60px #361b6580}
+.modal h1{color:#ff647f;letter-spacing:1px;font-size:clamp(24px,5vw,37px);text-shadow:2px 3px #a2368b;margin:8px 0 16px}
+.modal .eyebrow{font-size:11px;letter-spacing:2px;color:#8350b0;margin:0}
+.options{gap:18px;margin:24px 0}
+.options button{border:4px solid #fff5d0;border-radius:30px;min-height:225px;background:linear-gradient(160deg,#4ae3ef,#6985ff);box-shadow:0 7px 0 #435ab8;color:#fff;text-shadow:0 1px 2px #383485;font-size:20px;transition:transform .15s,box-shadow .15s}
+.options button:nth-child(2){background:linear-gradient(160deg,#ff9acc,#f05fa2);box-shadow:0 7px 0 #b33f91}
+.options button:hover{transform:translateY(-5px);filter:brightness(1.06)}
+.options button:active{transform:translateY(4px);box-shadow:0 2px 0 #7650b6}
+button:focus-visible{outline:4px solid #7843e0;outline-offset:5px}
+.options img.avatar{height:135px;width:90px;filter:drop-shadow(0 5px 2px #37256344)}
+.options small{font-size:12px;text-shadow:none;color:#fff}
+.modal .tiny{line-height:1.7;color:#7a4778}
+@media(max-width:640px){.modal{padding:20px 14px;border-radius:32px}.options{gap:12px;margin:16px 0}.options button{min-height:195px;font-size:17px;border-radius:25px}.options img.avatar{height:110px}}
+@media(prefers-reduced-motion:reduce){.options button{transition:none}}
+
+#inventory{position:fixed;bottom:max(14px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);padding:8px 16px;border:2px solid #8f5d9e;border-radius:18px;background:#fff6dded;font-size:13px;font-weight:800;white-space:nowrap;pointer-events:none}
+#toast{bottom:66px;max-width:90vw;white-space:normal;text-align:center}
+button:disabled{opacity:.5;cursor:default}.upgradeModal{max-width:740px;max-height:88vh;overflow:auto;padding:20px}#upgradeContent{display:grid;grid-template-columns:1fr 1fr;gap:12px}.upgradeCard{background:#fff4d0;border:2px solid #ba6bd0;border-radius:20px;padding:12px}.upgradeCard h3{font-size:15px;margin:0 0 10px}.upgradeCard button{display:block;margin:8px 0;width:100%;padding:10px;border:2px solid #8a4fb0;border-radius:14px;background:#f6d9ff;color:#573477;font-weight:800;font-size:12px}.upgradeCard small{display:block;font-size:11px}.closeButton,.adButton{border:3px solid #9052bf;border-radius:18px;background:#fff4d6;color:#693794;font-weight:800;padding:12px 18px;margin:12px 6px}.adButton{background:#c9abff}.adButton:disabled{opacity:.5}#adMessage{line-height:1.5}#closeAd{background:#fff4d6}
+@media(max-width:640px){#returnRolls{font-size:0}.hudbuttons #returnRolls:after{content:'↩';font-size:16px}.hudbuttons{gap:3px}#upgradeContent{grid-template-columns:1fr}.upgradeModal{max-height:85vh}.hudbuttons button{padding:7px 5px}#inventory{left:auto;right:8px;transform:none;font-size:11px;padding:8px 10px}#hint{left:10%;right:10%;top:61px}#toast{bottom:63px;font-size:12px}}
+
+.upgradeModal{display:flex;flex-direction:column;overflow:hidden}.upgradeModal h2{margin:0 0 14px}.upgradeModal #upgradeContent{overflow-y:auto;min-height:0;padding:3px}.upgradeModal .closeButton{flex-shrink:0;margin:14px 0 0}
+
+@media (pointer: coarse) {
+  #toast {
+    bottom: calc(175px + env(safe-area-inset-bottom, 0px));
+    max-width: min(420px, 90vw);
+  }
+}

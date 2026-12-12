@@ -1,0 +1,45 @@
+FASHION FACTORY v0.18.0 — APRESENTAÇÃO 2.5D
+
+PARA PUBLICAR
+1. Entre na sua conta e abra https://app.netlify.com/drop
+2. Envie a pasta do projeto web que contém index.html e a pasta assets/.
+3. Aguarde terminar e compartilhe o endereço .netlify.app gerado.
+
+Para atualizar um site existente mantendo o link, envie este pacote pela
+área de publicação manual na página Deploys desse mesmo site.
+Não há instalação de dependências nem comando de build.
+netlify.toml usa . como diretório de publicação.
+
+IDIOMAS
+English, Português, Deutsch, Français, 简体中文, 日本語 e Español.
+Escolha o idioma na tela de personagens ou no seletor com o globo ao lado
+do dinheiro. A escolha é salva no navegador. Trocar o idioma não reinicia
+a partida nem altera dinheiro, preços, níveis ou progresso.
+O primeiro acesso usa o idioma do navegador quando disponível.
+
+ABERTURA
+Abertura de cerca de 3 segundos: EK Developers e depois a imagem do jogo.
+A logo EK está sem o fundo branco externo. É possível pular a abertura.
+A animação é reduzida quando o sistema prefere menos movimento.
+
+JOGO
+Computador: WASD / setas. R devolve rolos.
+Scroll para baixo afasta a câmera suavemente até 20%. Para cima volta ao
+zoom normal. A câmera não aproxima além do enquadramento original.
+Use o scroll sobre o cenário. Dentro dos menus, ele continua rolando a lista.
+Celular: joystick na tela, tanto na vertical quanto na horizontal.
+Menus, melhorias, acessórios, avisos e textos no cenário foram traduzidos.
+As correções dos personagens e a aparência original dos estoques foram
+preservadas. A regra do segundo ajudante continua: contratar o primeiro e
+montar os três expositores iniciais.
+
+Cada navegador guarda seu próprio progresso. Compartilhar o link não
+compartilha uma mesma partida. Os anúncios desta edição são simulados
+para testes; a publicidade real depende de integração com uma plataforma.
+
+Guia oficial: https://docs.netlify.com/start/quickstarts/netlify-drop-quickstart/
+
+TÊNIS DE VELOCIDADE
+Encaixe no tornozelo por quadro de animação, com a calça dentro da abertura
+e a borda frontal do tênis por cima. Os pés levantados acompanham a inclinação
+do passo. Inclui homem e mulher, andando e carregando peças ou rolos.

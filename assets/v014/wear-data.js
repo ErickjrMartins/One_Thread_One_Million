@@ -1,0 +1,19 @@
+// Wearing geometry is separate from the intact shop illustrations.
+window.ACCESSORY_WEAR={
+ palha_faixa:{front:{anchor:[.50,.76],mount:.30,curve:[.82,.59,.82]},side:{anchor:[.54,.74],mount:.34,width:1.18,offsetX:.055,rotation:-18,join:.33,female:{offsetX:-.035}},back:{anchor:[.5,.82],mount:.28,curve:[.94,.89,.94]}},
+ bone_vermelho:{front:{mount:.27},side:{mount:.27},back:{mount:.27,curve:[1,.98,1]}},
+ gorro_natal:{front:{anchor:[.46,.80],mount:.29,curve:[.90,.76,.90]},side:{anchor:[.47,.77],mount:.29,rotation:-6,curve:[.87,.82,.93]},back:{anchor:[.5,.80],mount:.28,curve:[1,.94,1]}},
+ boina_verde:{front:{anchor:[.52,.90],mount:.28,curve:[1,.93,1]},side:{anchor:[.51,.91],mount:.27,rotation:-4,curve:[1,.94,1]},back:{anchor:[.5,.92],mount:.27}},
+ coroa_real:{front:{anchor:[.5,.88],mount:.36,width:1.20,cavity:[.50,.95,.38,.064,0],trimRear:true,female:{width:1.08,offsetX:-.065,mount:.34}},side:{anchor:[.40,.90],mount:.37,width:1.16,offsetX:.025,rotation:-13,trimRear:true,cavity:[.38,.87,.35,.052,13],female:{offsetX:-.025,width:1.18}},back:{anchor:[.5,.93],mount:.28,curve:[1,.98,1]}},
+ tiara_real:{front:{mount:.24},side:{mount:.25,rotation:-7},back:{mount:.24}},
+ cowboy:{front:{anchor:[.5,.81],mount:.29,curve:[.9,.68,.9]},side:{anchor:[.54,.79],mount:.28,rotation:-9,curve:[.91,.72,.94]},back:{anchor:[.5,.86],mount:.28,curve:[1,.93,1]}},
+ viking:{front:{anchor:[.5,.86],mount:.29,curve:[.95,.79,.95]},side:{anchor:[.50,.94],mount:.36,width:1.03,offsetX:.055,rotation:-14,curve:[1,.98,1],female:{offsetX:-.03,width:1.08}},back:{anchor:[.5,.90],mount:.27,curve:[1,.96,1]}},
+ flores:{front:{mount:.22},side:{mount:.24,rotation:-5},back:{mount:.22}},
+ abobora:{front:{anchor:[.5,1],mount:1.04,replaceHead:true,height:1.10,eraseTo:.90},side:{anchor:[.5,1],mount:1.07,replaceHead:true,height:1.10,offsetX:.025,eraseTo:.94},back:{anchor:[.5,1],mount:1.12,replaceHead:true,helmet:true,eraseTo:.96}},
+ bruxa:{front:{anchor:[.5,.83],mount:.29,curve:[.94,.78,.94]},side:{anchor:[.43,.84],mount:.32,width:1.20,offsetX:.045,rotation:-13,join:.32,female:{offsetX:-.025}},back:{anchor:[.5,.90],mount:.28,curve:[1,.94,1]}},
+ pirata:{front:{anchor:[.49,.72],mount:.30,curve:[.81,.74,.82]},side:{anchor:[.52,.63],mount:.35,width:1.13,offsetX:.055,rotation:-18,female:{offsetX:-.035}},back:{anchor:[.5,.73],mount:.29,curve:[.84,.77,.86]}},
+ chef:{front:{anchor:[.5,.89],mount:.35,width:1.40,scaleY:.9,trimRear:true,cavity:[.50,.95,.31,.070,0],female:{width:1.30,offsetX:-.065,mount:.34}},side:{anchor:[.42,.88],mount:.35,width:1.38,scaleY:.9,offsetX:.045,rotation:-13,trimRear:true,cavity:[.44,.90,.35,.066,13],female:{offsetX:-.025,width:1.30}},back:{anchor:[.5,.95],mount:.33,width:1.38,scaleY:.9}},
+ palha_desfiada:{front:{anchor:[.5,.78],mount:.29,curve:[.9,.64,.90]},side:{anchor:[.38,.72],mount:.33,width:1.30,offsetX:-.11,rotation:-19,join:.33,female:{offsetX:-.16}},back:{anchor:[.5,.86],mount:.28,curve:[1,.94,1]}},
+ barba_branca:{front:{rear:false,width:.74,anchor:[.5,.47],mount:.76,mouth:[.5,.48,.13,.065],female:{width:.47,mount:.74}},side:{rear:false,width:.86,anchor:[.19,.40],offsetX:-.30,mount:.76,beardSide:true,female:{width:.53,offsetX:-.40,mount:.72}},back:{hide:true}},
+ tapa_olho:{front:{onlyLower:.24},side:{width:.84,scaleY:.68,anchor:[.135,.50],offsetX:-.25,mount:.49,patchSide:true,female:{width:.78,offsetX:-.35,mount:.52}},back:{onlyLower:.36}}
+};

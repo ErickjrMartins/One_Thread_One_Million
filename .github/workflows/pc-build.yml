@@ -1,0 +1,24 @@
+name: Pacote para PC
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Gerar e verificar o ZIP offline
+        run: |
+          mkdir -p dist
+          python3 tools/build_pc.py dist/Fashion_Factory_v0.18.0_PC.zip
+          python3 -m zipfile -t dist/Fashion_Factory_v0.18.0_PC.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Fashion_Factory_v0.18.0_PC
+          path: dist/Fashion_Factory_v0.18.0_PC.zip
+          if-no-files-found: error
