@@ -24,3 +24,10 @@ button:disabled{opacity:.5;cursor:default}.upgradeModal{max-width:740px;max-heig
 @media(max-width:640px){#returnRolls{font-size:0}.hudbuttons #returnRolls:after{content:'↩';font-size:16px}.hudbuttons{gap:3px}#upgradeContent{grid-template-columns:1fr}.upgradeModal{max-height:85vh}.hudbuttons button{padding:7px 5px}#inventory{left:auto;right:8px;transform:none;font-size:11px;padding:8px 10px}#hint{left:10%;right:10%;top:61px}#toast{bottom:63px;font-size:12px}}
 
 .upgradeModal{display:flex;flex-direction:column;overflow:hidden}.upgradeModal h2{margin:0 0 14px}.upgradeModal #upgradeContent{overflow-y:auto;min-height:0;padding:3px}.upgradeModal .closeButton{flex-shrink:0;margin:14px 0 0}
+
+@media (pointer: coarse) {
+  #toast {
+    bottom: calc(175px + env(safe-area-inset-bottom, 0px));
+    max-width: min(420px, 90vw);
+  }
+}

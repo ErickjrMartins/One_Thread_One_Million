@@ -31,7 +31,7 @@ function updateDelivery(dt){
   if(distance(a,d)<62&&a.clothes.qty>0&&d.tick<=0){
    const o=d.orders.find(o=>garmentCount(a,o.type)>0&&o.delivered<o.want);
    if(o){takeGarment(a,o.type);o.delivered++;d.tick=CONFIG.deliveryHandoff;
-    effects.push({kind:'item',type:o.type,x:a.x,y:a.y-45,tx:d.x,ty:d.y-40,life:0,duration:.4});
+    fly('item',a.x,a.y-45,d.x,d.y-40,o.type);
     if(d.orders.every(o=>o.delivered>=o.want))completeDelivery(d);else save();
    }
   }

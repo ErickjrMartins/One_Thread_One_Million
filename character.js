@@ -29,7 +29,7 @@ const Character = (() => {
    const row=pose.direction==='up'?1:side?2:0,count=row===2?8:7;
    const frame=pose.moving?Math.floor(pose.distance/20)%count:0;
    const sw=woman.naturalWidth/8,sh=woman.naturalHeight/3;
-   ctx.save();ctx.translate(x,y);ctx.fillStyle='#0003';ctx.beginPath();ctx.ellipse(0,2,20,7,0,0,7);ctx.fill();
+   ctx.save();ctx.translate(x,y);
    if(pose.direction==='right')ctx.scale(-1,1);
    const originalBody=(target=ctx)=>target.drawImage(woman,frame*sw,row*sh,sw,sh,-29,-106,58,106);
    const drawBody=(target=ctx)=>carrying?CarryVisuals.body(target,'female',pose.direction,originalBody,row+':'+frame):originalBody(target);
@@ -40,7 +40,7 @@ const Character = (() => {
   }
   const frame=pose.moving?Math.floor(pose.distance/20)%frames[group].length:0;
   const im=frames[group][frame];
-  ctx.save();ctx.translate(x,y);ctx.fillStyle='#0003';ctx.beginPath();ctx.ellipse(0,1,22,8,0,0,Math.PI*2);ctx.fill();
+  ctx.save();ctx.translate(x,y);
   if(im.complete&&im.naturalWidth){
    if(pose.direction==='right')ctx.scale(-1,1);
    const bob=female&&pose.moving?Math.sin(pose.distance/10)*2:0;

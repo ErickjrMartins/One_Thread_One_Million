@@ -168,13 +168,13 @@ function interactActor(a,dt){
  for(const p of PRODUCTS){for(const kind of ['rack','machine'])if(isBuilt(p.id,kind))consider(p,kind,point(p,kind));for(const site of displaySites(p))consider(p,'display',displayPoint(site),site);}
  if(!best)return;const {p,kind,site}=best,l=S.lines[p.id],cap=capacity(a);let changed=false;
  if(kind==='rack'&&a!==S.player&&a.workTarget?.returningRoll){if(takeRoll(a,p.id)){l.stock++;a.cooldown=.32;}return;}
- if(kind==='rack'&&carryCount(a)<cap&&l.stock>0){addRoll(a,p.id);l.stock--;l.collected++;changed=true;}
+ if(kind==='rack'&&carryCount(a)<cap&&l.stock>0){addRoll(a,p.id);l.stock--;l.collected++;changed=true;if(a===S.player)burst(p.rack.x+p.rack.w/2,p.rack.y+p.rack.h-24,p.color);}
  if(kind==='machine'){
   if(a!==S.player&&a.workTarget?.returning){if(garmentCount(a,p.id)>0&&l.ready<machineCapacity(p.id)){takeGarment(a,p.id);l.ready++;a.cooldown=.32;}return;}
   if(rollCount(a,p.id)>0&&l.rawUnits+3<=CONFIG.machineUnits){takeRoll(a,p.id);l.rawUnits+=3;changed=true;}
   if(l.ready>0&&a.clothes.qty<cap&&(a===S.player||garmentDemand(p.id)>0)){
    if(carryCount(a)>=cap&&a.rolls.qty){const type=a.cargo.find(e=>e.kind==='roll').type;S.lines[type].stock++;takeRoll(a,type);}
-   if(carryCount(a)<cap){addGarment(a,p.id);l.ready--;changed=true;}
+   if(carryCount(a)<cap){addGarment(a,p.id);l.ready--;changed=true;if(a===S.player)fly('item',p.machine.x+p.machine.w*.65,p.machine.y+p.machine.h*.63,a.x,a.y-50,p.id);}
   }
  }
  if(kind==='display'&&garmentCount(a,p.id)>0&&displayStock(site)<displayCapacity(site)){takeGarment(a,p.id);setDisplayStock(site,displayStock(site)+1);changed=true;}

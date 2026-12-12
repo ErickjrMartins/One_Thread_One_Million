@@ -2,9 +2,10 @@
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
 const moneyEl=document.getElementById('money'),hintEl=document.getElementById('hint'),overlay=document.getElementById('selectScreen');
 const W=CONFIG.width,H=CONFIG.height,images={},effects=[];
+const MAX_EFFECTS=96;
 let S=fresh(),last=performance.now(),keys=new Set(),joy={x:0,y:0},audioOn=true,audioCtx,paused=false,toastTimer=0;
-let CW=innerWidth,CH=innerHeight,DPR=1,zoom=1.5,camX=0,camY=0;
-for(const [key,a]of Object.entries(ASSET_MANIFEST)){const im=new Image();im.src=AssetURL(a.src);images[key]=im;}
+let CW=innerWidth,CH=innerHeight,DPR=1,zoom=1.5;
+for(const [key,a]of Object.entries(ASSET_MANIFEST)){if(key==='background')continue;const im=new Image();im.src=AssetURL(a.src);images[key]=im;}
 const customerAtlas=new Image();customerAtlas.src=AssetURL('assets/v04/customer-directions.webp');
 const SAVE_KEY='fashionFactorySave01';
 function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(S));}catch{}}
@@ -33,7 +34,7 @@ function drawGoods(p,count,b=p.display){
 function drawEquipment(p,kind){const b=p[kind],l=S.lines[p.id];
  InstallationFX.draw(p.id+'_'+kind,b,()=>{
  if(kind==='rack'){img('roll_'+p.id+'_'+Math.min(4,l.stock),b.x,b.y,b.w,b.h);if(l.stock>4)text('×'+l.stock,b.x+b.w/2,b.y+b.h+15,13);}
- if(kind==='machine'){img('sewing',b.x,b.y,b.w,b.h);for(let i=0;i<l.ready;i++)img('item_'+p.id,b.x+78+(i%4)*12,b.y+76+Math.floor(i/4)*12,29,33);}
+ if(kind==='machine'){img('sewing',b.x,b.y,b.w,b.h);if(l.ready<machineCapacity(p.id))FactoryScene.machineMotion(ctx,b,l,machineSeconds(p.id));for(let i=0;i<l.ready;i++)img('item_'+p.id,b.x+78+(i%4)*12,b.y+76+Math.floor(i/4)*12,29,33);}
  if(kind==='display'){img('display_'+p.id,b.x,b.y,b.w,b.h);drawGoods(p,l.shop);}
  });
 }
@@ -58,20 +59,27 @@ function drawCustomerContents(c){
  const pose=c.pose||{direction:'down',moving:false,distance:0};let direction=pose.direction==='up'?2:pose.direction==='left'||pose.direction==='right'?1:0;
  if(!CustomerSprites.draw(ctx,c)){
   const f=CUSTOMER_FRAMES[(c.model??c.id%5)*3+direction],h=CONFIG.customerHeight,w=f.w/f.h*h;
-  ctx.save();ctx.translate(c.x,c.y);ctx.fillStyle='#0002';ctx.beginPath();ctx.ellipse(0,2,22,7,0,0,Math.PI*2);ctx.fill();if(pose.direction==='left')ctx.scale(-1,1);if(customerAtlas.complete&&customerAtlas.naturalWidth)ctx.drawImage(customerAtlas,f.x,f.y,f.w,f.h,-w/2,-h,w,h);ctx.restore();
+  ctx.save();ctx.translate(c.x,c.y);if(pose.direction==='left')ctx.scale(-1,1);if(customerAtlas.complete&&customerAtlas.naturalWidth)ctx.drawImage(customerAtlas,f.x,f.y,f.w,f.h,-w/2,-h,w,h);ctx.restore();
  }
+ if(c.mode==='leave'&&c.paid)drawShoppingBag(c.x+23,c.y-35);
+ if(c.mode==='shop'){
+  c.orders.filter(o=>o.taken>o.scanned).forEach((o,i)=>img('item_'+o.type,c.x+14,c.y-42-i*9,27,31));
+ }
+}
+function drawCustomerStatus(c){
  if(c.mode==='enter')return;
+ ctx.save();
+ ctx.globalAlpha*=doorOpacity(c);
  if(c.mode==='leave'){
-  if(c.paid)drawShoppingBag(c.x+23,c.y-35);
-  speechBox(c.x+56,c.y-125,49,43);text(c.paid?'😊':'😕',c.x+56,c.y-135,27);return;
+  speechBox(c.x+56,c.y-125,49,43);text(c.paid?'😊':'😕',c.x+56,c.y-135,27);ctx.restore();return;
  }
  if(c.mode==='queue'){
-  speechBox(c.x+88,c.y-116);drawRegisterIcon(c.x+88,c.y-119);return;
+  speechBox(c.x+88,c.y-116);drawRegisterIcon(c.x+88,c.y-119);ctx.restore();return;
  }
  const orders=c.orders||[{type:c.type,want:c.want,taken:c.taken,scanned:c.scanned}];
- const held=orders.filter(o=>o.taken>o.scanned);held.forEach((o,i)=>img('item_'+o.type,c.x+14,c.y-42-i*9,27,31));
  const bx=c.x,width=orders.length*43+14,by=c.y-126;speechBox(bx,by,width,54);
  orders.forEach((o,i)=>{const x=bx-width/2+8+i*43;img('item_'+o.type,x,by-48,31,31);text('×'+Math.max(0,o.want-o.taken),x+16,by-5,11,o.taken>=o.want?'#188d59':'#653e71');});
+ ctx.restore();
 }
 function drawCashier(){
  if(!S.cashier?.variant)return;const a=S.cashier;
@@ -136,18 +144,55 @@ function actorDepth(a){
  // The staff aisle is beside the angled counter, regardless of its bottom Y.
  return a.x>rightEdge?Math.max(a.y,q.y+q.h+1+(a.y-q.y)*.001):a.y;
 }
-function draw(){ctx.clearRect(0,0,CW,CH);ctx.save();zoom=ViewZoom.effective();const player=S.player;camX=Math.max(CW/zoom/2,Math.min(W-CW/zoom/2,player.x));camY=Math.max(CH/zoom/2,Math.min(H-CH/zoom/2,atCheckout()?CHECKOUT.y+135:player.y));if(Camera.center){const focus=Camera.bound(Camera.center);camX=focus.x;camY=focus.y;}ctx.translate(CW/2,CH/2);ctx.scale(zoom,zoom);ctx.translate(-camX,-camY);img('background',0,0,W,H);
+function sceneEntries() {
+ const entries = [];
+ for (const p of PRODUCTS) {
+  for (const kind of ['rack','machine','display']) {
+   if (isBuilt(p.id,kind)) entries.push(SceneDepth.equipment(p.id+'_'+kind,p[kind],()=>drawEquipment(p,kind)));
+  }
+  const display = S.extraDisplays[p.id];
+  if (display) {
+   const box = EXTRA_DISPLAYS[p.id], id = p.id+'_display_extra';
+   entries.push(SceneDepth.equipment(id,box,()=>InstallationFX.draw(id,box,()=>{
+    img('display_'+p.id,box.x,box.y,box.w,box.h);
+    drawGoods(p,display.stock,box);
+   })));
+  }
+ }
+ if (S.built.checkout) entries.push(SceneDepth.equipment('checkout',CHECKOUT,()=>InstallationFX.draw('checkout',CHECKOUT,()=>{
+  img('checkout',CHECKOUT.x,CHECKOUT.y,CHECKOUT.w,CHECKOUT.h);
+  drawCounterMoney();
+ })));
+ if (S.sex) entries.push(SceneDepth.actor(S.player,()=>drawActor(S.player)));
+ for (const h of helpers()) entries.push(SceneDepth.actor(h,()=>drawActor(h)));
+ if (S.cashier?.variant) entries.push(SceneDepth.actor(S.cashier,drawCashier));
+ if (S.delivery) entries.push(SceneDepth.actor(S.delivery,drawDelivery,doorOpacity(S.delivery)));
+ for (const c of S.customers) entries.push(SceneDepth.actor(c,()=>drawCustomer(c),doorOpacity(c)));
+ return entries;
+}
+
+function draw(){
+ ctx.clearRect(0,0,CW,CH);
+ ctx.save();
+ zoom=ViewZoom.effective();
+ const center=Camera.bound(Camera.center??Camera.follow());
+ const hx=CW/zoom/2,hy=CH/zoom/2;
+ const view={left:center.x-hx,top:center.y-hy,right:center.x+hx,bottom:center.y+hy};
+ ctx.translate(CW/2,CH/2);
+ ctx.scale(zoom,zoom);
+ ctx.translate(-center.x,-center.y);
+ FactoryScene.draw(ctx,view);
+
  const node=nextNode();if(node&&S.revealed[node.id])marker(node);
- if(!S.helper&&S.revealed.helper)marker(helperNode());if(!S.helper2&&helper2Available()&&S.revealed.helper2)marker(helper2Node());
- if(S.extraOffer){marker(S.extraOffer);text(tr('OFERTA · {seconds}s',{seconds:Math.ceil(S.extraOffer.expiresAt-S.playTime)}),S.extraOffer.x,S.extraOffer.y+56,14,'#c54f32');}if(!S.cashier&&S.revealed.cashier)marker(cashierNode());
- drawAdPad();const layers=[];
- for(const p of PRODUCTS)for(const kind of ['rack','machine','display'])if(isBuilt(p.id,kind))layers.push({y:p[kind].y+p[kind].h,draw:()=>drawEquipment(p,kind)});
- for(const p of PRODUCTS)if(S.extraDisplays[p.id]){const b=EXTRA_DISPLAYS[p.id];layers.push({y:b.y+b.h,draw:()=>InstallationFX.draw(p.id+'_display_extra',b,()=>{img('display_'+p.id,b.x,b.y,b.w,b.h);drawGoods(p,S.extraDisplays[p.id].stock,b);})});}
- if(S.built.checkout)layers.push({y:CHECKOUT.y+CHECKOUT.h,draw:()=>InstallationFX.draw('checkout',CHECKOUT,()=>{img('checkout',CHECKOUT.x,CHECKOUT.y,CHECKOUT.w,CHECKOUT.h);drawCounterMoney();})});
- if(S.sex)layers.push({y:actorDepth(player),draw:()=>drawActor(player)});for(const h of helpers())layers.push({y:actorDepth(h),draw:()=>drawActor(h)});
- if(S.cashier)layers.push({y:actorDepth(S.cashier),draw:drawCashier});if(S.delivery)layers.push({y:actorDepth(S.delivery),draw:drawDelivery});
- for(const c of S.customers)layers.push({y:actorDepth(c),draw:()=>drawCustomer(c)});layers.sort((a,b)=>a.y-b.y).forEach(l=>l.draw());
+ if(!S.helper&&S.revealed.helper)marker(helperNode());
+ if(!S.helper2&&helper2Available()&&S.revealed.helper2)marker(helper2Node());
+ if(S.extraOffer){marker(S.extraOffer);text(tr('OFERTA · {seconds}s',{seconds:Math.ceil(S.extraOffer.expiresAt-S.playTime)}),S.extraOffer.x,S.extraOffer.y+56,14,'#c54f32');}
+ if(!S.cashier&&S.revealed.cashier)marker(cashierNode());
+ drawAdPad();
+ SceneDepth.paint(ctx,sceneEntries(),view);
+
  for(const p of PRODUCTS)if(isBuilt(p.id,'machine')&&(!InstallationFX.active.has(p.id+'_machine')||InstallationFX.active.get(p.id+'_machine').time>=.84)){const b=p.machine,l=S.lines[p.id];bubble(p.id,b.x+b.w/2,b.y-9,tr('{ready}/{capacity} • tecido {raw}',{ready:l.ready,capacity:machineCapacity(p.id),raw:l.rawUnits}));}
+ for(const c of S.customers) drawCustomerStatus(c);
  const head=S.customers.filter(c=>c.mode==='queue').sort((a,b)=>a.ticket-b.ticket)[0];if(head?.scan){ctx.fillStyle='#fff7da';ctx.fillRect(CHECKOUT.x+20,CHECKOUT.y-12,84,8);ctx.fillStyle='#4de293';ctx.fillRect(CHECKOUT.x+20,CHECKOUT.y-12,84*head.scan/CONFIG.scanSeconds,8);}
  CashFlow.draw();drawEffects();ctx.restore();
 }
@@ -157,9 +202,11 @@ function update(dt){if(!S.sex||paused)return;S.playTime+=dt;S.bootsRemaining=Mat
  refreshHUD();
 }
 function tick(now){const dt=Math.min(.05,(now-last)/1000||0);last=now;if(!paused){ViewZoom.update(dt);zoom=ViewZoom.effective();Camera.update(dt);if(!Camera.active)update(dt);}GameAudio.update(dt);draw();Skins.preview(now);requestAnimationFrame(tick);}
-function burst(x,y,color){for(let i=0;i<14;i++){const a=i*7/14;effects.push({kind:'spark',x,y,vx:Math.cos(a)*80,vy:Math.sin(a)*60-40,color,life:0,duration:.65});}}
-function fly(kind,x,y,tx,ty){effects.push({kind,x,y,tx,ty,life:0,duration:.55});}
-function floatLabel(label,x,y,color){effects.push({kind:'label',label,x,y,color,life:0,duration:1.2});}
+function burst(x,y,color){for(let i=0;i<14&&effects.length<MAX_EFFECTS;i++){const a=i*7/14;effects.push({kind:'spark',x,y,vx:Math.cos(a)*80,vy:Math.sin(a)*60-40,color,life:0,duration:.65});}}
+function fly(kind,x,y,tx,ty,type){
+ if(effects.length<MAX_EFFECTS)effects.push({kind,x,y,tx,ty,type,life:0,duration:kind==='cash'?.55:.4});
+}
+function floatLabel(label,x,y,color){if(effects.length<MAX_EFFECTS)effects.push({kind:'label',label,x,y,color,life:0,duration:1.2});}
 function updateEffects(dt){InstallationFX.update(dt);for(const e of effects)e.life+=dt;for(let i=effects.length-1;i>=0;i--)if(effects[i].life>=effects[i].duration)effects.splice(i,1);}
 function drawEffects(){for(const e of effects){const t=e.life/e.duration;ctx.save();ctx.globalAlpha=1-t;if(e.kind==='cash'){const u=1-(1-t)**3;CashFlow.drawBundle(e.x+(e.tx-e.x)*u,e.y+(e.ty-e.y)*u-Math.sin(t*Math.PI)*30,CONFIG.itemPrice,Math.sin(t*Math.PI)*.12,.85);}else if(e.kind==='spark'){ctx.fillStyle=e.color;ctx.fillRect(e.x+e.vx*e.life,e.y+e.vy*e.life+60*e.life**2,5,5);}else if(e.kind==='item'){const u=1-(1-t)**3;img('item_'+e.type,e.x+(e.tx-e.x)*u-15,e.y+(e.ty-e.y)*u-20-Math.sin(t*Math.PI)*20,30,32);}else text(e.label,e.x,e.y-t*45,19,e.color);ctx.restore();}}
 

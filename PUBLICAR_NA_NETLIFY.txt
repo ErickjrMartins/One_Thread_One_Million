@@ -1,9 +1,8 @@
-FASHION FACTORY v0.17.5 — AJUSTE DOS TÊNIS DE VELOCIDADE
+FASHION FACTORY v0.18.0 — APRESENTAÇÃO 2.5D
 
 PARA PUBLICAR
 1. Entre na sua conta e abra https://app.netlify.com/drop
-2. Envie Fashion_Factory_v0.17.5_Netlify_Ajuste_Tenis.zip.
-   Alternativa: extraia o ZIP e envie a pasta que contém index.html na raiz.
+2. Envie a pasta do projeto web que contém index.html e a pasta assets/.
 3. Aguarde terminar e compartilhe o endereço .netlify.app gerado.
 
 Para atualizar um site existente mantendo o link, envie este pacote pela

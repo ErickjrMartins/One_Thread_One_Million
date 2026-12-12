@@ -18,6 +18,12 @@ const InstallationFX={
   }
   return {sx:1,sy:1,y:0,alpha:1};
  },
+ groundShadow(id){
+  const effect=this.active.get(id);
+  if(!effect)return 1;
+  const pose=this.pose(effect.time);
+  return pose.alpha*Math.max(.25,1+pose.y/55);
+ },
  draw(id,box,drawObject){
   const e=this.active.get(id);if(!e){drawObject();return;}
   const cx=box.x+box.w/2,foot=box.y+box.h,pose=this.pose(e.time);

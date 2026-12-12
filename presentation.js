@@ -13,14 +13,14 @@ const MotionSprites=(()=>{
      for(let i=0;i<d.length;i+=4){const r=d[i],g=d[i+1],b=d[i+2],dominance=g-Math.max(r,b);if(g>25&&g>r*1.15&&g>b*1.2){d[i+3]=Math.round(d[i+3]*Math.max(0,Math.min(1,(35-dominance)/15)));d[i+1]=Math.min(g,Math.max(r,b)+8);}}
      context.putImageData(pixels,0,0);frame.canvas=canvas;
      const skin=(x,y)=>{const pos=((y-item.box.y)*canvas.width+x-item.box.x)*4;return `rgb(${d[pos]},${d[pos+1]},${d[pos+2]})`;};frame.skinLeft=skin(196,247);frame.skinRight=skin(338,247);resolve(frame);
-    }catch(e){reject(e);}image.src='';};image.onerror=reject;image.src=item.src;});pending.push(promise);return frame;});
+    }catch(e){reject(e);}image.src='';};image.onerror=reject;image.src=AssetURL(item.src);});pending.push(promise);return frame;});
  }
  const ready=Promise.all(pending);
  function helperFrame(a){const pose=a.pose||{direction:'down',moving:false,distance:0},group=pose.direction==='up'?'helperBack':pose.direction==='left'||pose.direction==='right'?'helperSide':'helperFront',list=groups[group],index=pose.moving?Math.floor(pose.distance/26)%list.length:group==='helperFront'?2:0;return {frame:list[index],flip:pose.direction==='right',group,index};}
  function deliveryFrame(d){const group=d.mode==='leave'?'deliveryBack':'deliveryFront',list=groups[group],index=d.mode==='wait'?2:d.pose?.moving?Math.floor(d.pose.distance/24)%list.length:2;return {frame:list[index],group,index};}
  function draw(context,a,frame,{flip=false,breathing=false,blink=false,carrying=false}={}){
   if(!frame.canvas)return false;const height=104,scale=height/frame.box.h,width=frame.box.w*scale;
-  context.save();context.translate(a.x,a.y);context.fillStyle='#0002';context.beginPath();context.ellipse(0,2,20,7,0,0,Math.PI*2);context.fill();if(flip)context.scale(-1,1);if(breathing)context.scale(1,1+Math.sin((a.idleTime||0)*2.2)*.011);
+  context.save();context.translate(a.x,a.y);if(flip)context.scale(-1,1);if(breathing)context.scale(1,1+Math.sin((a.idleTime||0)*2.2)*.011);
   const originalBody=(target=context)=>target.drawImage(frame.canvas,-width/2,-height,width,height);
   if(carrying)CarryVisuals.body(context,'helper',a.pose?.direction,originalBody,frame.name);else originalBody();
   if(blink){context.save();context.translate(-width/2,-height);context.scale(scale,scale);for(const [x,y,skin]of [[226,214,frame.skinLeft],[314,212,frame.skinRight]]){const cx=x-frame.box.x,cy=y-frame.box.y;context.fillStyle=skin;context.beginPath();context.ellipse(cx,cy,27,26,0,0,Math.PI*2);context.fill();context.strokeStyle='#4b3427';context.lineWidth=4;context.lineCap='round';context.beginPath();context.moveTo(cx-19,cy+1);context.quadraticCurveTo(cx,cy+8,cx+19,cy+1);context.stroke();}context.restore();}

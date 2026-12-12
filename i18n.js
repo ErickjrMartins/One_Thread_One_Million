@@ -24,7 +24,6 @@ const I18n=(()=>{
  }
  function refreshDOM(){
   document.documentElement.lang=lang==='pt'?'pt-BR':lang==='zh'?'zh-Hans':lang;
-  document.title='Fashion Factory · v0.17.5';
   for(const r of records){if(!r.node.isConnected)continue;if(r.attr)r.node.setAttribute(r.attr,t(r.source));else r.node.nodeValue=t(r.source);}
   document.querySelectorAll('[data-language-select]').forEach(el=>{el.value=lang;el.setAttribute('aria-label',t('Idioma'));});
  }

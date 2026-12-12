@@ -14,7 +14,6 @@ const CustomerSprites=(()=>{
   const state=sample(customer),image=images[state.index];if(!image.complete||!image.naturalWidth)return false;
   const frame=state.frame,r=frame.rect,scale=state.scale;
   context.save();context.translate(customer.x,customer.y);
-  context.fillStyle='#0002';context.beginPath();context.ellipse(0,2,22,7,0,0,Math.PI*2);context.fill();
   context.drawImage(image,r.x,r.y,r.w,r.h,-frame.pivotPixels.x*scale,-frame.pivotPixels.y*scale,r.w*scale,r.h*scale);
   context.restore();return true;
  }
