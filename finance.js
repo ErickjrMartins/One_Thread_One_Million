@@ -108,7 +108,7 @@ const Finance={
   const home=S.areas.original,price=CONFIG.finance.purchase;
   if(home.ownership==='purchased'||home.pending||!Economy.post(S,'factoryPurchase',-price,home.id))return false;
   Object.assign(home,{ownership:'purchased',nextDue:null,purchasedAt:S.playTime,purchasePrice:price});
-  save();GameEvents.emit('propertyPurchased',{id:home.id,price});
+  GameEvents.emit('propertyPurchased',{id:home.id,price});save();
   this.notify('A fábrica é sua!');
   return true;
  },

@@ -1,5 +1,10 @@
 # Mudanças da Fashion Factory
 
+## v0.18.7
+
+- Prancheta com 32 missões principais, quatro recorrentes por mês, sete especiais e 45 conquistas.
+- Resgate individual e coletivo, avisos compactos, sete idiomas e save 24. [Relatório e capturas](RELATORIO_V0.18.7.md).
+
 ## v0.18.6
 
 - Carteira com resumo, funcionários, propriedades, histórico e pendências. Meses de 15 minutos ativos e 12 relatórios.

@@ -17,10 +17,10 @@ jobs:
       - name: Gerar e verificar o ZIP offline
         run: |
           mkdir -p dist
-          python3 tools/build_pc.py dist/Fashion_Factory_v0.18.6_PC.zip
-          python3 -m zipfile -t dist/Fashion_Factory_v0.18.6_PC.zip
+          python3 tools/build_pc.py dist/Fashion_Factory_v0.18.7_PC.zip
+          python3 -m zipfile -t dist/Fashion_Factory_v0.18.7_PC.zip
       - uses: actions/upload-artifact@v4
         with:
-          name: Fashion_Factory_v0.18.6_PC
-          path: dist/Fashion_Factory_v0.18.6_PC.zip
+          name: Fashion_Factory_v0.18.7_PC
+          path: dist/Fashion_Factory_v0.18.7_PC.zip
           if-no-files-found: error

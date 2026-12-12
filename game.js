@@ -24,9 +24,12 @@ window.addEventListener('pagehide',suspendGame);
 window.addEventListener('pageshow',resumeGame);
 function update(dt){
  if(!S.sex||paused||suspended||Ads.busy||document.hidden)return;
+ MissionSystem.start();
  S.playTime+=dt;
  Economy.updateCycle(S);
+ const px=S.player.x,py=S.player.y;
  updatePlayer(dt);
+ MissionSystem.walk(Math.hypot(S.player.x-px,S.player.y-py));
  updatePurchases(dt);
  Extras.update(dt);
  updateProduction(dt);
@@ -39,6 +42,7 @@ function update(dt){
  CashFlow.update(dt);
  Ads.update(dt);
  updateEffects(dt);
+ MissionSystem.sync();
  if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)document.getElementById('toast').style.opacity=0;}
  refreshHUD();
 }
@@ -63,14 +67,14 @@ function openSellerChoice(){
 document.querySelectorAll('[data-seller]').forEach(el=>el.onclick=()=>{
  if(!S.cashier)return;S.cashier.variant=el.dataset.seller;S.sellerSelectionPending=false;document.getElementById('sellerScreen').classList.add('hidden');paused=false;stopInputs();save();toast('Atendente escolhido!');
 });
-const loaded=SaveSystem.load();if(loaded){S=loaded;move(S.player,0,0);for(const h of helpers())move(h,0,0);overlay.classList.add('hidden');save();if(S.sellerSelectionPending)openSellerChoice();}
+const loaded=SaveSystem.load();if(loaded){S=loaded;MissionSystem.start();MissionSystem.dirty=true;MissionSystem.sync(true);move(S.player,0,0);for(const h of helpers())move(h,0,0);overlay.classList.add('hidden');save();if(S.sellerSelectionPending)openSellerChoice();}
 bindExtraPanels();GameAudio.init();audioOn=GameAudio.enabled;updateAudioButton();CashFlow.resetVisual();
 for(const name of ['pointerdown','keydown'])document.addEventListener(name,e=>{if(S.sex||e.target.closest?.('[data-sex]'))GameAudio.unlock();},{capture:true,passive:true});
 
 setInterval(()=>{if(S.sex&&!Ads.busy)save();},5000);Ads.init();Intro.start();requestAnimationFrame(tick);
 
 function refreshHUD(){
- updateTradeButton();refreshWallet();
+ updateTradeButton();refreshWallet();GoalUI.refresh();
  refreshPackButton();
  const a=S.player;moneyEl.textContent=I18n.number(Math.round(CashFlow.shownMoney*100)/100,{maximumFractionDigits:2});
  hintEl.textContent=Camera.active?tr('Novo espaço: {label}',{label:I18n.nodeLabel(Camera.active)}):S.sex?progressionHint():tr('Use WASD / setas para andar');
@@ -79,6 +83,8 @@ function refreshHUD(){
  document.getElementById('boostSeconds').textContent=tr('{n}s',{n:Math.ceil(S.bootsRemaining)});
 }
 I18n.onChange=()=>{
+ GoalUI.button.title=goalLabel('title');
+ if(!GoalUI.panel.classList.contains("hidden"))GoalUI.draw();
  if(!bank.classList.contains("hidden"))renderBank();
  if(!document.getElementById("tradeScreen").classList.contains("hidden"))renderTrade();
  if(!document.getElementById("packScreen").classList.contains("hidden"))renderPacking();

@@ -1,0 +1,50 @@
+#goalOpen,#goalBook button{color:#58213b;background:linear-gradient(#fff7b9,#ffc05c);border:2px solid #8a3c35;border-radius:13px;box-shadow:0 3px #81333b;padding:8px 11px;font:bold 14px system-ui;cursor:pointer;min-height:39px}
+#goalOpen{position:fixed;left:10px;top:calc(36% + 62px);padding:3px;z-index:3}
+#goalOpen.ready:after{content:"";position:absolute;right:-4px;top:-5px;background:#e62355;border:2px solid white;border-radius:50%;width:13px;height:13px}
+#goalOpen img,#goalBook img,#goalNotice img{display:block;object-fit:contain;width:40px;height:40px}
+#goalScreen{z-index:15;background:#35213ba8;padding:0}
+#goalBook,#goalNotice{border:4px solid #913740;background:#fff0cb;color:#54213c;box-shadow:inset 0 0 0 3px #ffb14c,0 6px #692736;border-radius:23px;font:700 15px system-ui;text-align:left}
+#goalBook{display:flex;flex-direction:column;width:min(615px,96vw);max-height:93dvh;padding:10px;gap:9px;box-sizing:border-box}
+#goalBook header,#goalBook footer,#goalBook nav,#goalBook article,#goalNotice:not([hidden]){display:flex;align-items:center;gap:8px}
+#goalBook header{font-size:21px}
+#goalBook header button,#goalBook footer button{margin-left:auto}
+#goalBook header button{font-size:22px;padding:1px 12px;background:#ff886a}
+#goalBook nav{overflow:auto;padding:0 0 5px;touch-action:pan-x}
+#goalBook nav button{flex:auto}
+#goalBook button.selected,#goalBook article button,#goalBook footer button{background:linear-gradient(#4ec4ac,#138579);color:white;text-shadow:0 1px #275263}
+#goalBook button:disabled{filter:grayscale(.9);opacity:.65}
+#goalBook .filters button{font-size:12px;padding:5px}
+#goalList{overflow:auto;touch-action:pan-y;overscroll-behavior:contain;min-height:60px;scrollbar-width:thin}
+#goalBook article{padding:9px;background:#fffaf0;border:2px solid #edb875;border-radius:16px;margin-bottom:6px}
+#goalBook article.done{background:#fff9bb;border-color:#efa121}
+#goalBook article.locked,#goalBook article.claimed{filter:saturate(.45);opacity:.8}
+#goalBook article img{width:54px;height:54px}
+#goalBook article div{flex:1;min-width:0}
+#goalBook small,#goalBook article strong{display:block;overflow-wrap:anywhere}
+#goalBook small{color:#88514b;font-size:12px}
+#goalBook progress{width:58%;accent-color:#14a386;vertical-align:middle;margin-right:5px}
+#goalBook article span{font-size:12px;white-space:nowrap}
+#goalBook aside{text-align:center;color:#984410;max-width:31%;overflow-wrap:anywhere}
+#goalBook aside button{display:block;margin:4px auto;max-width:100%}
+#goalNotice{position:fixed;top:17%;left:50%;translate:-50%;width:max-content;max-width:76vw;pointer-events:none;padding:5px 12px;z-index:5;font-size:14px}
+@media(max-width:550px),(max-height:530px){
+ #goalBook{font-size:13px;padding:7px;gap:5px}
+ #goalBook header{font-size:16px}
+ #goalBook button{font-size:12px;padding:6px}
+ #goalBook nav{gap:4px}
+ #goalBook article{padding:6px;gap:5px}
+ #goalBook article img{width:38px;height:38px}
+ #goalBook progress{width:40%}
+ #goalBook small{font-size:11px}
+ #goalOpen img{width:32px;height:32px}
+}
+#goalBook nav,#goalBook header,#goalBook footer{flex:none}
+#goalBook nav button{white-space:nowrap}
+#goalBook nav{overflow-y:hidden}
+@media(max-height:450px){
+ #goalOpen{top:36%;left:115px}
+ #goalBook{max-height:97dvh}
+}
+#goalBook article .goalBadge{flex:none;position:relative}
+#goalBook .goalBadge img+img{position:absolute;width:48%;height:48%;bottom:-3px;right:-3px}
+#goalList p{text-align:center}

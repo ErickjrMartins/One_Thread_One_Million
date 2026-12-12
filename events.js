@@ -13,6 +13,8 @@ const GameEvents = (() => {
    };
   },
   emit(type, fields = {}) {
+   // Update persistent counters before a caller can save. UI subscribers stay asynchronous.
+   MissionSystem.observe(type,fields);
    const group = subscribers.get(type);
    if (!group?.size) return;
    const event = Object.freeze({...fields, type, time: S.playTime});

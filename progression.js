@@ -66,8 +66,9 @@ function payNode(n,dt){
   else if(n.kind==='extraDisplay'){S.extraDisplays[n.type]={stock:0,level:0};Extras.finish();}
   else if(n.kind==='cashier'){S.cashier=employeeState(n.id,{...cashierPosition(),variant:null});S.sellerSelectionPending=true;openSellerChoice();}
   else if(n.type)S.lines[n.type].created[n.kind]=S.playTime;
+  if(!InstallationFX.start(n)){burst(n.x,n.y,'#5effa0');sound(900,.15);}
   GameEvents.emit(hire?'employeeHired':'equipmentBought',{id:n.id,product:n.type??null,price:n.price});
-  if(!InstallationFX.start(n)){burst(n.x,n.y,'#5effa0');sound(900,.15);}toast('Comprado: {label}',{label:()=>I18n.nodeLabel(n)});save();
+  toast('Comprado: {label}',{label:()=>I18n.nodeLabel(n)});save();
  }
 }
 
@@ -103,8 +104,8 @@ function updateExpansion(dt) {
  }
  Object.assign(S.areas[area.id], {unlocked:true, ownership:'purchased', passageOpen:true, unlockEvent:true});
  S.finance.stats.properties++;
- save();
  GameEvents.emit('areaUnlocked', {id:area.id, price:area.price});
+ save();
  stopInputs();
  Camera.show({id:area.id, label:area.label, x:area.bounds.x+750, y:300});
  toast('Novo espaço: {label}', {label:()=>tr(area.label)});

@@ -55,7 +55,7 @@ function interactActor(a,dt){
  for(const p of PRODUCTS){for(const kind of ['rack','machine'])if(isBuilt(p.id,kind))consider(p,kind,point(p,kind));for(const site of displaySites(p))consider(p,'display',displayPoint(site),site);}
  if(!best)return;const {p,kind,site}=best,l=S.lines[p.id],cap=capacity(a);let changed=false;
  if(kind==='rack'&&a!==S.player&&a.workTarget?.returningRoll){if(takeRoll(a,p.id)){l.stock++;a.cooldown=.32;}return;}
- if(kind==='rack'&&carryCount(a)<cap&&l.stock>0){addRoll(a,p.id);l.stock--;l.collected++;changed=true;if(a===S.player)burst(p.rack.x+p.rack.w/2,p.rack.y+p.rack.h-24,p.color);}
+ if(kind==='rack'&&carryCount(a)<cap&&l.stock>0){addRoll(a,p.id);l.stock--;l.collected++;GameEvents.emit("rollCollected");changed=true;if(a===S.player)burst(p.rack.x+p.rack.w/2,p.rack.y+p.rack.h-24,p.color);}
  if(kind==='machine'){
   if(a!==S.player&&a.workTarget?.returning){if(garmentCount(a,p.id)>0&&l.ready<machineCapacity(p.id)){takeGarment(a,p.id);l.ready++;a.cooldown=.32;}return;}
   const material = Object.keys(p.materials)[0], units = p.transport.rollUnits;
@@ -65,7 +65,7 @@ function interactActor(a,dt){
    if(carryCount(a)<cap){addGarment(a,p.id);l.ready--;changed=true;if(a===S.player)fly('item',p.machine.x+p.machine.w*.65,p.machine.y+p.machine.h*.63,a.x,a.y-50,p.id);}
   }
  }
- if(kind==='display'&&garmentCount(a,p.id)>0&&displayStock(site)<displayCapacity(site)){takeGarment(a,p.id);setDisplayStock(site,displayStock(site)+1);changed=true;}
+ if(kind==='display'&&garmentCount(a,p.id)>0&&displayStock(site)<displayCapacity(site)){takeGarment(a,p.id);setDisplayStock(site,displayStock(site)+1);GameEvents.emit("restocked");changed=true;}
  if(changed){a.cooldown=.32;if(a===S.player)sound(560,.04);}
 }
 function returnRolls(a=S.player){if(!a.rolls.qty)return;for(const [type,n]of Object.entries(rollCounts(a)))S.lines[type].stock+=n;clearBag(a.rolls);a.cargo=cargoItems(a);toast('Rolos devolvidos aos seus estoques');save();}
@@ -95,7 +95,7 @@ function interactWorkshop(a){
    const types=g.products.filter(([, , ,display])=>display===site.id).map(([id])=>id);
    const used=types.reduce((sum,id)=>sum+S.lines[id].shop,0);
    const id=types.find(id=>garmentCount(a,id));
-   if(id && used<displayCapacity(site) && takeGarment(a,id)){S.lines[id].shop++;item='item_'+id;}
+   if(id && used<displayCapacity(site) && takeGarment(a,id)){S.lines[id].shop++;GameEvents.emit("restocked");item='item_'+id;}
   }
   if(item){a.cooldown=.32;sound(560,.04);burst(n.x,n.y-36,'#ffed83');}
   return;

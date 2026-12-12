@@ -30,6 +30,7 @@ const Economy = {
   recent.push({month:finance.cycle.month,id: finance.sequence++, type, amount, origin, time: state.playTime, description: TRANSACTION_TYPES[type], claim});
   if (recent.length > this.historyLimit) recent.shift();
   state.money = balance;
+  if(state===S && amount>0 && commercialCredits.includes(type))GameEvents.emit("revenueCollected",{id:finance.sequence-1,amount,type});
   return true;
  },
  // A caller must save after recording the complete action and its award.

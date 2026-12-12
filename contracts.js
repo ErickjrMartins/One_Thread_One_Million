@@ -159,11 +159,11 @@ const ContractSystem={
   c.status=last?'completed':'pickup';
   if(last){
    c.paid=true;b.phase='leave';s.stats.completed++;s.stats.revenue+=c.total;
+   GameEvents.emit('contractCompleted',{id:c.id,quantity:c.delivered});
   }
   save();
   burst(b.x,b.y-40,'#ffd241');
   if(last){
-   GameEvents.emit('contractCompleted',{id:c.id,quantity:c.delivered});
    GameEvents.emit('commercialRevenueReceived',{id:c.id,value:c.total,paymentId:c.paymentId});
    toast('Contrato pago · {sum}',{sum:tradeMoney(c.total)});
    sound(900,.15);

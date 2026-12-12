@@ -8,7 +8,7 @@ const InstallationFX={
   this.active.set(node.id,{time:0,box});GameAudio.puff();return true;
  },
  reset(){this.active.clear();},
- update(dt){for(const [id,e]of this.active){e.time+=dt;if(e.time>=this.duration)this.active.delete(id);}},
+ update(dt){for(const [id,e]of this.active){e.time+=dt;if(e.time>=this.duration){this.active.delete(id);GameEvents.emit("installed",{id});}}},
  pose(time){
   // Fall, squash on landing, then two increasingly small rebounds.
   const frames=[[0,.76,1.16,-45,0],[.10,.82,1.18,-33,1],[.25,.87,1.12,0,1],[.33,1.15,.82,0,1],[.46,.93,1.09,-11,1],[.59,1.05,.95,0,1],[.71,.985,1.025,-2,1],[.84,1,1,0,1]];

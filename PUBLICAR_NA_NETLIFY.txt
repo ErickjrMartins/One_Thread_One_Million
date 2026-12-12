@@ -1,4 +1,4 @@
-FASHION FACTORY v0.18.6 — APRESENTAÇÃO 2.5D
+FASHION FACTORY v0.18.7 — APRESENTAÇÃO 2.5D
 
 PARA PUBLICAR
 1. Entre na sua conta e abra https://app.netlify.com/drop

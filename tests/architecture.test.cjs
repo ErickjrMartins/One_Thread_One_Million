@@ -19,7 +19,7 @@ function loadGame(storage = new Map()) {
   const run = source => vm.runInContext(source, context);
   const modules = [
     'config', 'world', 'catalog', 'events', 'economy','finance', 'equipment', 'production', 'packaging', 'contracts', 'inventory',
-    'movement', 'employees', 'customers', 'player', 'extras', 'progression', 'save', 'ads', 'delivery'
+    'movement', 'employees', 'customers', 'player', 'extras', 'progression', 'missions', 'save', 'ads', 'delivery'
   ];
   for (const name of modules) {
     const file = path.join(__dirname, '..', name + '.js');
@@ -115,7 +115,7 @@ test('migration creates an exact version 17 backup and preserves pending balance
   ({run} = loadGame(storage));
   run('S=SaveSystem.load();');
   assert.equal(storage.get('fashionFactorySave01.backup.v17'), raw);
-  assert.equal(run('S.version'), 23);
+  assert.equal(run('S.version'), 24);
   assert.equal(run('S.money'), 720);
   assert.equal(run('S.paid.skirt_rack'), 27);
   assert.equal(run('S.counterCash'), 20);
@@ -364,7 +364,7 @@ test('v20 migration retains stock, active recipe and expansions without inventin
  const {run}=packingGame();
  run(`S.version=20;delete S.packing;delete S.player.packages;delete S.player.emptyBoxes;
  S.lines.sneakers.job="sandals";S.lines.backpack.shop=2;reload()`);
- assert.ok(run('S.version===23 && S.lines.sneakers.job==="sandals" && S.lines.backpack.shop===2 && !S.player.packages.length && S.packing.empty===0 && S.areas[distribution.id].unlocked'));
+ assert.ok(run('S.version===24 && S.lines.sneakers.job==="sandals" && S.lines.backpack.shop===2 && !S.player.packages.length && S.packing.empty===0 && S.areas[distribution.id].unlocked'));
 });
 
 test('recipe filter and two-slot cartons respect all four player capacities',()=>{
@@ -509,7 +509,7 @@ test('save 21 retains stored and carried boxes and starts the commercial clock o
  const {run}=commerceGame();
  run(`batch();batch("handbag");at(packingOutput);packTransfer();at(packingNodes[2]);storePackage("box-1");
  at(packingOutput);packTransfer();S.version=21;delete S.commerce;reload()`);
- assert.ok(run('S.version===23 && S.commerce.next===null && !S.commerce.records.length && S.packing.stored[0].id==="box-1" && S.player.packages[0].contents.handbag===5'));
+ assert.ok(run('S.version===24 && S.commerce.next===null && !S.commerce.records.length && S.packing.stored[0].id==="box-1" && S.player.packages[0].contents.handbag===5'));
  run('advance(25);const next=S.commerce.next;reload()');
  assert.ok(run('S.commerce.next===next && !S.commerce.buyer'));
 });
@@ -660,4 +660,127 @@ test('old rent precedes new wages and salary payments are never partial',()=>{
  assert.equal(run('S.areas.original.history[0].month'),1);
  assert.equal(run('S.areas.original.pending'),250);
  assert.equal(run('Finance.settle(S.finance.bills.map(b=>b.id))'),false);
+});
+
+test('new goals are stable and attainable before any machine, no premature payment',()=>{
+ const {run}=loadGame();
+ run('save();const ids=S.goals.monthly.map(m=>m.id).join();S=SaveSystem.load()');
+ assert.equal(run('S.goals.main.length'),32);
+ assert.equal(run('S.goals.awards.length'),45);
+ assert.equal(run('S.goals.monthly.length'),4);
+ assert.ok(run("S.goals.monthly.every(r=>['rack','walk','seconds','visit','south'].includes(r.metric))"));
+ assert.ok(run('ids===S.goals.monthly.map(m=>m.id).join()&&!MissionSystem.claim()&&S.money===550'));
+ assert.ok(run('new Set(MissionSystem.all().map(r=>r.id)).size===MissionSystem.all().length'));
+});
+
+test('legacy 23 proves ownership, machines, paid sales and awards without granting cash',()=>{
+ const {run}=loadGame();
+ run(`S.version=23;S.areas.original.ownership='purchased';
+ for(const n of NODES){S.built[n.id]=true;S.paid[n.id]=n.price}
+ Object.assign(S.lines.skirt,{produced:10000,sold:1000});
+ S.commerce.stats.completed=5;S.packing.sequence=11;
+ S.finance.current.categories={clothingSale:10000,adReward:5000};
+ S.counterCash=100;save();S=SaveSystem.load();MissionSystem.start();
+ const main=k=>S.goals.main.find(r=>r.metric===k);
+ const awards=k=>S.goals.awards.filter(a=>a.metric===k&&a.state==='done').length;`);
+ assert.ok(run("['owner','rent','original','boxes','contracts'].every(k=>main(k).state==='done')"));
+ assert.equal(run("awards('made')"),3);
+ assert.equal(run("awards('sold')"),3);
+ assert.equal(run("awards('revenue')"),1);
+ assert.ok(run('S.goals.counters.revenue===10000&&S.money===550&&localStorage.getItem(SAVE_KEY+".backup.v23")'));
+});
+
+test('monthly bonus and all four completed rewards survive several renewals and claims',()=>{
+ const {run}=loadGame();
+ run(`MissionSystem.start();S.built.skirt_rack=true;S.paid.skirt_rack=100;
+ S.player.x=300;S.playTime=65;MissionSystem.walk(550);MissionSystem.sync();
+ const bonus=S.goals.bonus.id;const earned=S.goals.monthly.map(r=>r.id);
+ const first=S.goals.main[0].id;`);
+ assert.equal(run('S.goals.bonus.state'),'done');
+ assert.ok(run('MissionSystem.claim(first)&&!MissionSystem.claim(first)'));
+ run(`S.player.x=700;
+ for(let i=1;i<=4;i++){
+  S.playTime=900*i;Economy.updateCycle(S);S=SaveSystem.load();
+  if(S.goals.month!==i+1||S.goals.monthly.length!==4)throw Error('month');
+ }`);
+ assert.ok(run('S.goals.expired.length>0&&S.goals.pending.some(r=>r.id===bonus)'));
+ assert.ok(run('earned.every(id=>S.goals.pending.some(r=>r.id===id))'));
+ assert.ok(run('MissionSystem.claim(bonus)&&MissionSystem.claim()'));
+ run('const balance=S.money;S=SaveSystem.load()');
+ assert.ok(run('!MissionSystem.claim(first)&&!MissionSystem.claim(bonus)&&!MissionSystem.claim()&&S.money===balance'));
+ assert.ok(run('!S.goals.pending.length&&!S.goals.available'));
+});
+
+test('tiers, delivery IDs, buyer profiles and revenue ignore replay and inventory changes',()=>{
+ const {run}=loadGame();
+ run(`MissionSystem.start();S.lines.sandals.produced=49;S.lines.dress_shoes.produced=201;
+ S.lines.handbag.produced=950;S.lines.backpack.produced=50;
+ S.lines.printed_shirt.produced=50;
+ S.commerce.records=[{id:'C1',profile:'store',paid:true}];S.commerce.stats.completed=1;
+ for(let i=0;i<2;i++){
+ GameEvents.emit('contractCompleted',{id:'C1'});GameEvents.emit('productProduced',{quantity:300});
+ GameEvents.emit('orderDelivered',{id:1});GameEvents.emit('packageUnpacked');
+ }
+ S.counterCash=700;Economy.post(S,'adReward',500,'video');Economy.post(S,'vip',45,'checkout');
+ GameEvents.emit('revenueCollected',{id:2,amount:45,type:'vip'});save();S=SaveSystem.load();
+ const tiers=k=>S.goals.awards.filter(a=>a.metric===k&&a.level&&a.state==='done').length;`);
+ assert.ok(run("tiers('shoes')===2&&tiers('bags')===3&&tiers('prints')===1"));
+ assert.ok(run('S.goals.counters.delivery===1&&S.goals.buyers.length===1&&S.goals.counters.revenue===45'));
+ assert.ok(run("MissionSystem.claim()&&S.goals.counters.revenue===45"));
+});
+
+test('salary month must have a payroll and no unpaid wages, profits counted once',()=>{
+ const {run}=financeGame(0);
+ run(`MissionSystem.start();hire('helper');hire('cashier');S.money=150;tickTo(900);reload();
+ const stats=()=>goalStats(S.goals);`);
+ assert.equal(run('stats().wages'),0);
+ run(`Economy.post(S,'onlineOrder',10000,'online');Finance.settle(S.finance.bills.map(b=>b.id));
+ for(let i=2;i<=6;i++){Economy.post(S,'clothingSale',900,'checkout');tickTo(900*i);reload()}
+ GameEvents.emit('financeCycleCompleted',{month:6,profit:900});MissionSystem.sync()`);
+ assert.ok(run('stats().wages===6&&stats().profit===5'));
+ assert.ok(run("['wages','profit'].every(k=>S.goals.awards.some(a=>a.metric===k&&a.state==='done'))"));
+ assert.equal(run('stats().settled'),1);
+});
+
+test('failed storage rolls back the whole payout and permits retry',()=>{
+ const {run}=loadGame();
+ run(`MissionSystem.start();S.lines.skirt.produced=100;GameEvents.emit('productProduced');save();
+ const write=localStorage.setItem;localStorage.setItem=()=>{throw Error('quota')};`);
+ assert.ok(run('!MissionSystem.claim()&&S.money===550&&S.goals.available===2&&!Object.keys(S.finance.claims).length'));
+ assert.ok(run('localStorage.setItem=write;MissionSystem.claim()&&S.money===725'));
+});
+
+test('complete factory, tier thresholds and final trophy unlock once, with post-save events',async()=>{
+ const {run,context}=loadGame(),events=[];
+ context.observe=e=>events.push(e);
+ run(`MissionSystem.start();
+ for(const name of ['missionCompleted','achievementUnlocked','missionRewardClaimed','achievementRewardClaimed'])
+  GameEvents.subscribe(name,observe);
+ for(const a of Object.values(S.areas))Object.assign(a,{unlocked:true,ownership:'purchased'});
+ for(const n of [...NODES,...workshopNodes,...packingNodes]){S.built[n.id]=true;S.paid[n.id]=n.price}
+ for(const l of Object.values(S.lines))Object.assign(l,{produced:1000,sold:1000,speedLevel:3,quantityLevel:3,storageLevel:3});
+ S.helper=employeeState('helper',actor('female',710,420));
+ S.helper.history=Array.from({length:50},(_,i)=>({month:i+1}));
+ Object.assign(S.commerce.stats,{completed:100,vip:200});
+ Object.assign(S.goals.counters,{revenue:1000000,delivery:200,profit:50});
+ GameEvents.emit('equipmentUpgraded');save();GameEvents.emit('installed');save();
+ MissionSystem.claim();S=SaveSystem.load();MissionSystem.claim();`);
+ await Promise.resolve();
+ assert.equal(run('S.goals.unlocked'),45);
+ for(const name of ['achievementUnlocked','achievementRewardClaimed']){
+  const rows=events.filter(e=>e.type===name);
+  assert.equal(rows.length,45);assert.equal(new Set(rows.map(r=>r.id)).size,45);
+ }
+ assert.ok(events.some(e=>e.type==='missionCompleted')&&events.some(e=>e.type==='missionRewardClaimed'));
+});
+
+test('monthly tasks rotate into advanced activities only with eligible stations',()=>{
+ const {run}=loadGame();
+ run(`for(const n of NODES){S.built[n.id]=true;S.paid[n.id]=n.price}
+ MissionSystem.start();const keys=()=>S.goals.monthly.map(r=>r.metric);`);
+ assert.ok(run("keys().every(k=>['rolls','sold','made','restock','cash'].includes(k))"));
+ run(`for(const a of WorldAreas.expansions)Object.assign(S.areas[a.id],{unlocked:true,ownership:'purchased'});
+ for(const n of [...workshopNodes,...packingNodes])S.built[n.id]=true;
+ S.commerce.records.push({status:'ready',id:'C1'});S.playTime=900;Economy.updateCycle(S)`);
+ assert.ok(run("keys().includes('premium')&&keys().includes('boxes')&&keys().includes('contracts')&&new Set(keys()).size===4"));
 });
