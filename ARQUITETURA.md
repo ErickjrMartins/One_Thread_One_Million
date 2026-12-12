@@ -98,3 +98,13 @@ missions.js centraliza GoalConfig, MissionSystem e AchievementSystem. O observad
 S.goals contém metas, níveis, contadores cumulativos, identificadores, bases mensais, prêmios pendentes e o último lote expirado. O primeiro carregamento reconstrói marcos comprovados sem notificações retroativas. Receitas usam revenueCollected e o ID da transação. Entregas usam deliverySequence. Produção, caixas, vendas e contratos consultam os totais persistentes. O histórico de cada funcionário permite contar meses com folha paga sem contar meses sem salários.
 
 financeCycleCompleted fecha o lote anterior. missionCompleted e achievementUnlocked sinalizam transições únicas. MissionSystem.claim usa Economy.claimReward, grava um snapshot e só então publica missionRewardClaimed e achievementRewardClaimed. Se a gravação falhar, o estado é restaurado. A chave de cada prêmio deriva da seção, grupo, métrica e meta. O grupo mensal é o mês financeiro.
+
+## Equipe e save 25
+
+CONFIG.team define custos, bases, níveis, reservas e pontos de contratação. team.js registra quatro perfis em EmployeeRoles. Finance.staff e employeeState aplicam as regras existentes. Team.pay registra cada parcela em Economy.post e cria o vínculo ao atingir o total. Team.upgrade usa a tabela de preços sem alterar salário.
+
+Team.step mantém uma tarefa com origem, destino, mercadoria, quantidade, titular, fase e validade. A busca ociosa ocorre a cada 0,6 s. Team.free desconta coletas reservadas por colegas. Team.limit revalida cada ponta. A coleta remove o estoque e transfere a posse para load ou packages. Na recarga Team.restore descarta rotas e reservas de busca e retoma cargas. O lote de caixas viaja em packages com custo de dois espaços por unidade. O campo load contém a referência lógica da tarefa, nunca outra caixa.
+
+ContractSystem.need considera a carga do expedidor. A troca de prioridade libera a entrada vinculada para a bandeja de devoluções. A máquina produz somente com receita válida. A transferência para o estoque tenta reservar o lote. Apenas o encontro do jogador com o comprador permite handoff.
+
+movement.js reutiliza até 128 rotas por coordenadas, equipamentos e passagens. team-ui.js mantém as vistas em memória, desenha a marcha no plano de profundidade do ator e amplia a aba financeira. CONFIG.demand mantém limites por etapa. Os eventos de produção e reposição incluem source. workerTransferred identifica a transferência e employeeUpgraded a melhoria. appendTeamGoals acrescenta apenas métricas ausentes na migração.

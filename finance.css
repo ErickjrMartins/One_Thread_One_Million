@@ -26,3 +26,7 @@
 #bankBody .balance b{color:#ffeb94;font-size:19px}
 #bankBody small{display:block;color:#714759;font-weight:650}
 @media(max-width:600px){#wallet{top:33%;flex-direction:column;padding:4px;gap:1px}#bankTabs button{padding:6px;font-size:12px}.bankRow{font-size:13px}}
+#bankBody article>img{float:left;width:56px;height:62px;object-fit:cover;object-position:top;margin-right:9px;border-radius:14px;background:#ffda8b}
+#bankBody article>img~.bankRow{clear:both}
+#bankBody select{padding:9px;border:2px solid #a34b32;color:#592546;background:#fff5ce;border-radius:12px;font:700 15px system-ui;max-width:100%}
+#bankBody button.pay{margin:5px 5px 4px 0;min-height:40px}

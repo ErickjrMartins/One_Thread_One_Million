@@ -81,7 +81,7 @@ const ContractSystem={
  // Count earmarked output and carried cartons for packing, but only stored cartons for readiness.
  need(c){
   const needed=Object.fromEntries(c.items.map(i=>[i.id,i.qty-i.prepared]));
-  for(const box of [...S.packing.output,...S.player.packages]){
+  for(const box of [...S.packing.output,...S.player.packages,...(S.dispatch_worker?.packages||[])]){
    if(box.destination===c.id)for(const [id,n] of Object.entries(box.contents))needed[id]-=n;
   }
   return needed;
@@ -93,9 +93,19 @@ const ContractSystem={
   if(!packageCount(need)||Object.entries(goods).some(([id,n])=>!(need[id]>=n)))return null;
   return {c,need,size:Math.min(packageCount(need),CONFIG.packaging.units)};
  },
+ releaseInputs(id){
+  const p=S.packing;
+  if(!id||p.inputOrder!==id)return;
+  for(const [k,n] of Object.entries(depositedGoods())){
+   p.returns[k]=(p.returns[k]||0)+n;delete p.input[k];
+  }
+  p.elapsed=0;p.inputOrder=null;p.automated=false;
+ },
  prioritize(c){
   if(c&&(!this.active(c)||this.find(c.id)!==c))return false;
+  if(S.commerce.priority!==c?.id)this.releaseInputs(S.commerce.priority);
   S.commerce.priority=c?.id||null;
+  S.packing.autoBatch=false;
   S.packing.selection='';
   if(c)for(const box of S.packing.stored)this.reserve(c,box);
   return true;
@@ -113,7 +123,8 @@ const ContractSystem={
   c.status='production';
   if(c.items.every(i=>i.prepared===i.qty)){
    c.status='ready';c.deadline=null;
-   if(S.commerce.priority===c.id)S.commerce.priority=null;
+   this.releaseInputs(c.id);
+  if(S.commerce.priority===c.id)S.commerce.priority=null;
    toast('Retirada disponível · {id}',{id:c.id});
    GameEvents.emit('contractReady',{id:c.id});
   }
@@ -126,6 +137,7 @@ const ContractSystem={
   }
   c.boxes=[];
   for(const item of c.items)item.prepared=0;
+  this.releaseInputs(c.id);
   if(S.commerce.priority===c.id)S.commerce.priority=null;
   return true;
  },
@@ -134,11 +146,12 @@ const ContractSystem={
   if(this.find(c.id)!==c||(!this.active(c)&&c.status!=='ready'&&!(expired&&c.status==='available')))return false;
   if(expired&&c.status==='ready')return false;
   const accepted=c.status!=='available';
-  for(const box of [...S.packing.stored,...S.packing.output,...S.player.packages]){
+  for(const box of [...S.packing.stored,...S.packing.output,...S.player.packages,...(S.dispatch_worker?.packages||[])]){
    if(box.contractId===c.id){box.contractId=null;box.dispatch='available';}
    if(box.destination===c.id)delete box.destination;
   }
   for(const b of [s.buyer,s.courier])if(b?.id===c.id)b.phase='leave';
+  this.releaseInputs(c.id);
   if(s.priority===c.id)s.priority=null;
   c.boxes=[];c.status=expired?'expired':'cancelled';
   if(expired){

@@ -58,7 +58,7 @@ function goalStats(data){
   const l=S.lines[p.id];
   return installed(p.machineId||p.machine)&&l.speedLevel>=3&&l.quantityLevel>=3&&(!p.products||l.storageLevel>=3);
  }).length;
- return {...data.counters,seconds:Math.floor(S.playTime),rolls:sum(lines,'collected'),made:sum(lines,'produced'),sold:sum(lines,'sold'),
+ return {...data.counters,...teamStats(data,staff),seconds:Math.floor(S.playTime),rolls:sum(lines,'collected'),made:sum(lines,'produced'),sold:sum(lines,'sold'),
   rack:+installed('skirt_rack'),machine:+installed('skirt_machine'),display:+installed('skirt_display'),checkout:+installed('checkout'),
   lines:PRODUCTS.filter(p=>installed(p.id+'_display')).length,original:originalProgress(),
   helper:+!!S.helper,helper2:+!!S.helper2,cashier:+!!S.cashier,staff:staff.length,
@@ -91,6 +91,7 @@ const MissionSystem={
  start(){
   if(S.goals)return;
   const data=S.goals=initialGoals();
+  appendTeamGoals(data);
   this.renew(data,goalStats(data));
   this.dirty=true;this.sync(true);
  },
@@ -109,7 +110,9 @@ const MissionSystem={
   if(type==='orderDelivered'&&event.id>d.lastDelivery){
    d.lastDelivery=event.id;c.delivery++;
   }
-  if(type==='restocked')c.restock++;
+  if(type==="restocked")c.restock+=event.quantity||1;
+  if(type==="productProduced"&&event.source==="automation"&&ProductCatalog.get(event.product)?.group)c.autoProduction=1;
+  if(type==="packageStored"&&event.worker===dispatchID)c.logistics=(c.logistics||0)+1;
   if(type==='revenueCollected'&&event.id>d.lastCredit){
    d.lastCredit=event.id;c.revenue=cents(c.revenue+event.amount);
    if(['clothingSale','premiumSale','vip'].includes(event.type))c.cash=cents(c.cash+event.amount);
@@ -179,7 +182,7 @@ const MissionSystem={
   if(!this.dirty)return;
   this.dirty=false;
   const d=S.goals,s=goalStats(d);
-  const requires={lines:s.checkout,original:s.checkout,expansions:s.advanced,helper:helperAvailable(),helper2:helper2Available(),cashier:cashierAvailable(),
+  const requires={...Object.fromEntries(teamIDs.map(id=>[id,Team.eligible(id)])),training:teamIDs.some(id=>S[id]),lines:s.checkout,original:s.checkout,expansions:s.advanced,helper:helperAvailable(),helper2:helper2Available(),cashier:cashierAvailable(),
    advanced:s.original===16,machine:s.rack,made:s.machine,display:s.machine,checkout:s.display,sold:s.checkout,
    printer:s.advanced,prints:s.printer,shoe:s.advanced,shoes:s.shoe,bag:s.advanced,bags:s.bag,
    workshop:s.advanced,distribution:s.advanced,packing:s.distribution,boxes:s.packing,contracts:s.central===4,

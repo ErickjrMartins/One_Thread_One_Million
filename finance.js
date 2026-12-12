@@ -65,6 +65,7 @@ const Finance={
   for(const e of this.staff(state)){
    if(!e.active||!e.pending||e.graceUntil==null||until<e.graceUntil)continue;
    e.worked=this.work(e,until);e.active=false;
+   if(teamIDs.includes(e.id))Team.release(e);
    if(e.pose)e.pose.moving=false;
    GameEvents.emit('employeeSuspended',{id:e.id});
    changed=true;

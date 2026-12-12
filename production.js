@@ -45,7 +45,8 @@ function updateProduction(dt) {
    line.rawUnits = input[material];
    line.ready = output[p.id];
    line.produced += quantity;
-   GameEvents.emit('productProduced', {product: p.id, quantity, equipment: p.machineId});
+   GameEvents.emit('productProduced', {product: p.id, quantity, equipment: p.machineId,source:line.automaticInputs?'automation':'manual'});
+   line.automaticInputs=Math.max(0,(line.automaticInputs||0)-quantity);
   }
  }
 }
@@ -76,6 +77,7 @@ function updateWorkshops(dt){
   if(!RecipeSystem.complete(recipe,line.inputs,output,true,{[id]:limit}))continue;
   S.lines[id].ready=output[id];S.lines[id].produced++;
   line.sewTick=0;line.job=null;
-  GameEvents.emit('productProduced',{product:id,quantity:1,equipment:g.machine});
+  GameEvents.emit('productProduced',{product:id,quantity:1,equipment:g.machine,source:line.automaticInputs?'automation':'manual'});
+  if(line.automaticInputs)line.automaticInputs--;
  }
 }

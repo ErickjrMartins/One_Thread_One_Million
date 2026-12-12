@@ -1,5 +1,10 @@
 # Mudanças da Fashion Factory
 
+## v0.18.8
+
+- Quatro especialistas, cinco níveis, prioridades, pausa remunerada e parcelas no mapa.
+- Save 25, seis missões, quatro conquistas e demanda configurável. [Relatório de testes e economia](RELATORIO_V0.18.8.md).
+
 ## v0.18.7
 
 - Prancheta com 32 missões principais, quatro recorrentes por mês, sete especiais e 45 conquistas.

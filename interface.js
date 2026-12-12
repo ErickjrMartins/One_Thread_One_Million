@@ -193,7 +193,7 @@ function renderPacking(){
   select.disabled=!!p.elapsed;
   select.onchange=()=>{
    if(select.value && Object.keys(depositedGoods()).some(id=>id!==select.value))return renderPacking();
-   p.selection=select.value;save();
+   p.selection=select.value;p.autoBatch=!!select.value;save();
   };
   r.append(select);
   if(S.commerce.priority)r.append(uiElement("strong","", "📋 "+S.commerce.priority));

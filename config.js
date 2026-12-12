@@ -66,3 +66,15 @@ CONFIG.finance={
  interval:900,grace:120,warnings:[120,30],reports:12,rent:250,purchase:15000,
  wages:{helper:150,helper2:150,cashier:180}
 };
+
+CONFIG.team={
+ capacities:[3,5,8,11,15],rates:[1,1.15,1.30,1.45,1.60],prices:[500,1000,1800,3000],
+ shirtReserve:2,retailReserve:{retail:3,balanced:2,commercial:1},lease:100,
+ roles:{
+  advanced_production_operator:['Operadora de produção','Lia',1000,250,155,1,420],
+  advanced_restock_worker:['Repositor de produtos','Caio',1200,250,160,1,1170],
+  packing_worker:['Embaladora','Bia',1500,300,170,2,410],
+  dispatch_worker:['Expedidor','Davi',1800,350,165,2,1150]
+ }
+};
+CONFIG.demand={original:4,advanced:4,complete:4,vip:1};

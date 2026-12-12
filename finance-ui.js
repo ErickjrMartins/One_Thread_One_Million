@@ -68,8 +68,9 @@ function renderBank(){
   if(Finance.reserve(S))row(next,'Reserva para abrir a loja',money(Finance.reserve(S)));
  }
  if(bankTab===1){
-  if(!Finance.staff(S).length)card('Nenhum funcionário','👥');
-  for(const e of Finance.staff(S)){
+  renderTeam({body,card,row,button,money,pay,due});
+
+  for(const e of Finance.staff(S).filter(e=>!teamIDs.includes(e.id))){
    const el=card(e.name,'👤');
    row(el,e.role==='checkout'?'Atendimento':'Produção',tr(e.active?'Em atividade':'Suspenso'),e.active?'good':'bad');
    row(el,'Salário',money(e.salary));

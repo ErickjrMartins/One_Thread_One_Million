@@ -12,7 +12,8 @@ const GoalUI={
   const img=uiElement('img');
   const key=row?.metric;
   let name={sales:'sales_medal',trade:'dispatch_trophy',finance:'finance_gold',production:'production_trophy',areasTab:'factory_trophy'}[this.category(key)];
-  if(row?.level)name='finance_'+row.level;
+  if(teamIDs.includes(key)||['training','allStaff','fullTeam','automation'].includes(key))name='employee_badge';
+  else if(row?.level)name='finance_'+row.level;
   else if(key==='vip')name='vip_star';
   else if(['helper','helper2','cashier','staff'].includes(key))name='employee_badge';
   else if(['months','seconds','new'].includes(key))name='calendar_badge';

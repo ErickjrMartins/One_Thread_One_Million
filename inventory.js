@@ -59,13 +59,13 @@ function interactActor(a,dt){
  if(kind==='machine'){
   if(a!==S.player&&a.workTarget?.returning){if(garmentCount(a,p.id)>0&&l.ready<machineCapacity(p.id)){takeGarment(a,p.id);l.ready++;a.cooldown=.32;}return;}
   const material = Object.keys(p.materials)[0], units = p.transport.rollUnits;
-  if(rollCount(a,p.id)>0&&l.rawUnits+units<=p.recipe.capacity.input[material]){takeRoll(a,p.id);l.rawUnits+=units;changed=true;}
+  if(rollCount(a,p.id)>0&&l.rawUnits+units<=p.recipe.capacity.input[material]){takeRoll(a,p.id);l.rawUnits+=units;if(a!==S.player)l.automaticInputs=(l.automaticInputs||0)+units;changed=true;}
   if(l.ready>0&&a.clothes.qty<cap&&(a===S.player||garmentDemand(p.id)>0)){
    if(carryCount(a)>=cap&&a.rolls.qty){const type=a.cargo.find(e=>e.kind==='roll').type;S.lines[type].stock++;takeRoll(a,type);}
    if(carryCount(a)<cap){addGarment(a,p.id);l.ready--;changed=true;if(a===S.player)fly('item',p.machine.x+p.machine.w*.65,p.machine.y+p.machine.h*.63,a.x,a.y-50,p.id);}
   }
  }
- if(kind==='display'&&garmentCount(a,p.id)>0&&displayStock(site)<displayCapacity(site)){takeGarment(a,p.id);setDisplayStock(site,displayStock(site)+1);GameEvents.emit("restocked");changed=true;}
+ if(kind==='display'&&garmentCount(a,p.id)>0&&displayStock(site)<displayCapacity(site)){takeGarment(a,p.id);setDisplayStock(site,displayStock(site)+1);GameEvents.emit("restocked",{source:a===S.player?"manual":"automation"});changed=true;}
  if(changed){a.cooldown=.32;if(a===S.player)sound(560,.04);}
 }
 function returnRolls(a=S.player){if(!a.rolls.qty)return;for(const [type,n]of Object.entries(rollCounts(a)))S.lines[type].stock+=n;clearBag(a.rolls);a.cargo=cargoItems(a);toast('Rolos devolvidos aos seus estoques');save();}
@@ -95,7 +95,7 @@ function interactWorkshop(a){
    const types=g.products.filter(([, , ,display])=>display===site.id).map(([id])=>id);
    const used=types.reduce((sum,id)=>sum+S.lines[id].shop,0);
    const id=types.find(id=>garmentCount(a,id));
-   if(id && used<displayCapacity(site) && takeGarment(a,id)){S.lines[id].shop++;GameEvents.emit("restocked");item='item_'+id;}
+   if(id && used<displayCapacity(site) && takeGarment(a,id)){S.lines[id].shop++;GameEvents.emit("restocked",{source:a===S.player?"manual":"automation"});item='item_'+id;}
   }
   if(item){a.cooldown=.32;sound(560,.04);burst(n.x,n.y-36,'#ffed83');}
   return;

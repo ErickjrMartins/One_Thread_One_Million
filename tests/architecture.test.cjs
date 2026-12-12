@@ -19,7 +19,7 @@ function loadGame(storage = new Map()) {
   const run = source => vm.runInContext(source, context);
   const modules = [
     'config', 'world', 'catalog', 'events', 'economy','finance', 'equipment', 'production', 'packaging', 'contracts', 'inventory',
-    'movement', 'employees', 'customers', 'player', 'extras', 'progression', 'missions', 'save', 'ads', 'delivery'
+    'movement', 'employees','team', 'customers', 'player', 'extras', 'progression', 'missions', 'save', 'ads', 'delivery'
   ];
   for (const name of modules) {
     const file = path.join(__dirname, '..', name + '.js');
@@ -115,7 +115,7 @@ test('migration creates an exact version 17 backup and preserves pending balance
   ({run} = loadGame(storage));
   run('S=SaveSystem.load();');
   assert.equal(storage.get('fashionFactorySave01.backup.v17'), raw);
-  assert.equal(run('S.version'), 24);
+  assert.equal(run('S.version'), 25);
   assert.equal(run('S.money'), 720);
   assert.equal(run('S.paid.skirt_rack'), 27);
   assert.equal(run('S.counterCash'), 20);
@@ -364,7 +364,7 @@ test('v20 migration retains stock, active recipe and expansions without inventin
  const {run}=packingGame();
  run(`S.version=20;delete S.packing;delete S.player.packages;delete S.player.emptyBoxes;
  S.lines.sneakers.job="sandals";S.lines.backpack.shop=2;reload()`);
- assert.ok(run('S.version===24 && S.lines.sneakers.job==="sandals" && S.lines.backpack.shop===2 && !S.player.packages.length && S.packing.empty===0 && S.areas[distribution.id].unlocked'));
+ assert.ok(run('S.version===25 && S.lines.sneakers.job==="sandals" && S.lines.backpack.shop===2 && !S.player.packages.length && S.packing.empty===0 && S.areas[distribution.id].unlocked'));
 });
 
 test('recipe filter and two-slot cartons respect all four player capacities',()=>{
@@ -509,7 +509,7 @@ test('save 21 retains stored and carried boxes and starts the commercial clock o
  const {run}=commerceGame();
  run(`batch();batch("handbag");at(packingOutput);packTransfer();at(packingNodes[2]);storePackage("box-1");
  at(packingOutput);packTransfer();S.version=21;delete S.commerce;reload()`);
- assert.ok(run('S.version===24 && S.commerce.next===null && !S.commerce.records.length && S.packing.stored[0].id==="box-1" && S.player.packages[0].contents.handbag===5'));
+ assert.ok(run('S.version===25 && S.commerce.next===null && !S.commerce.records.length && S.packing.stored[0].id==="box-1" && S.player.packages[0].contents.handbag===5'));
  run('advance(25);const next=S.commerce.next;reload()');
  assert.ok(run('S.commerce.next===next && !S.commerce.buyer'));
 });
@@ -665,8 +665,8 @@ test('old rent precedes new wages and salary payments are never partial',()=>{
 test('new goals are stable and attainable before any machine, no premature payment',()=>{
  const {run}=loadGame();
  run('save();const ids=S.goals.monthly.map(m=>m.id).join();S=SaveSystem.load()');
- assert.equal(run('S.goals.main.length'),32);
- assert.equal(run('S.goals.awards.length'),45);
+ assert.equal(run('S.goals.main.length'),38);
+ assert.equal(run('S.goals.awards.length'),49);
  assert.equal(run('S.goals.monthly.length'),4);
  assert.ok(run("S.goals.monthly.every(r=>['rack','walk','seconds','visit','south'].includes(r.metric))"));
  assert.ok(run('ids===S.goals.monthly.map(m=>m.id).join()&&!MissionSystem.claim()&&S.money===550'));
@@ -783,4 +783,121 @@ test('monthly tasks rotate into advanced activities only with eligible stations'
  for(const n of [...workshopNodes,...packingNodes])S.built[n.id]=true;
  S.commerce.records.push({status:'ready',id:'C1'});S.playTime=900;Economy.updateCycle(S)`);
  assert.ok(run("keys().includes('premium')&&keys().includes('boxes')&&keys().includes('contracts')&&new Set(keys()).size===4"));
+});
+
+function teamGame(){
+ const game=commerceGame();
+ game.run(`S.money=40000;
+ function simulateTeam(seconds){
+  for(let i=0;i<seconds*10;i++){
+   S.playTime+=.1;updateProduction(.1);updatePacking(.1);Team.update(.1);
+   for(const id of teamIDs)if(S[id]&&!valid(S[id].x,S[id].y))throw Error('collision '+id);
+  }
+ }`);
+ return game;
+}
+
+test('specialist unlock gates, instalments, pay once, fixed base rates and salary',()=>{
+ const {run}=teamGame();
+ run(`for(const id of teamIDs){
+  const key={advanced_production_operator:'printer',advanced_restock_worker:'print-display',packing_worker:'packing',dispatch_worker:'dispatch'}[id];
+  const area=S.areas[EmployeeRoles[id].area];area.ownership='locked';
+  if(Team.pay(id,100))throw Error('locked');
+  area.ownership='purchased';
+  if(!Team.pay(id,100)||S[id])throw Error('partial');
+ }
+ reload();S.playTime=450;
+ for(const id of teamIDs){
+  if(!Team.pay(id,2000)||Team.pay(id,10))throw Error('hire');
+  for(let i=0;i<4;i++)if(!Team.upgrade(id))throw Error('upgrade');
+  if(Team.upgrade(id)||Team.capacity(S[id])!==15||Team.speed(S[id])!==1.6*EmployeeRoles[id].base)throw Error('level');
+ }
+ reload();`);
+ assert.equal(run('S.money'),40000-5500-4*6300);
+ assert.equal(run('Finance.forecast(S)'),825);
+});
+
+test('operator and restocker navigate, save cargo, honour shirt reserve and selected recipes',()=>{
+ const {run}=teamGame();
+ run(`Team.pay(operatorID,1000);Team.pay(restockID,1200);
+ S.lines.shirt.ready=3;S.lines.sneakers.selection='sandals';S.lines.handbag.selection='backpack';
+ simulateTeam(22);reload();simulateTeam(150)`);
+ assert.ok(run('S.lines.shirt.ready===2&&S.lines.printed_shirt.shop===1'));
+ assert.ok(run('S.lines.sandals.shop>0&&S.lines.backpack.shop>0&&!S.lines.sneakers.produced&&!S.lines.handbag.shop'));
+ assert.ok(run("Team.room('sandals')>=0&&Team.room('backpack')>=0"));
+});
+
+test('contract logistics keep one physical carton through suspension and reload, no automatic handoff',()=>{
+ const {run}=teamGame();
+ run(`Team.pay(packerID,1500);Team.pay(dispatchID,1800);
+ const c=accept();c.items=[{id:'skirt',qty:3,prepared:0}];c.count=3;
+ S.lines.skirt.ready=3;S.lines.skirt.shop=3;const balance=S.money;
+ for(let i=0;i<140&&!S[dispatchID].packages.length;i++)simulateTeam(1);
+ if(S[dispatchID].packages.length!==1)throw Error(JSON.stringify(S[packerID].task));
+ const boxID=S[dispatchID].packages[0].id;
+ S[dispatchID].active=false;simulateTeam(1);reload();simulateTeam(5);
+ if(ContractSystem.need(S.commerce.records[0]).skirt!==0||S[dispatchID].packages[0].id!==boxID)throw Error('lost');
+ S[dispatchID].active=true;simulateTeam(20);`);
+ assert.ok(run("S.packing.stored[0].id===boxID&&S.commerce.records[0].status==='ready'&&S.money===balance&&S.lines.skirt.ready===0"));
+});
+
+test('player can beat an automation lease, full display and idle packer preserve inventory',()=>{
+ const {run}=teamGame();
+ run(`Team.pay(restockID,1200);Team.pay(packerID,1500);S.lines.sneakers.ready=2;
+ const worker=S[restockID];worker.task=Team.plan(worker);
+ S.lines.sneakers.ready=0;simulateTeam(15);
+ S.lines.sneakers.ready=3;S.lines.sandals.shop=8;simulateTeam(15)`);
+ assert.ok(run('S.lines.sneakers.ready===3&&!worker.load&&!S.packing.input.empty_box&&!S[packerID].task'));
+});
+
+test('all equipment gates are enforced even on a purchased floor',()=>{
+ const {run}=teamGame();
+ run(`for(const n of [...workshopNodes,...packingNodes])delete S.built[n.id];
+ for(const id of teamIDs)if(Team.pay(id,500))throw Error(id);
+ S.built['shoe-machine']=true;S.built.packing=true;
+ if(teamIDs.some(id=>Team.eligible(id)))throw Error('incomplete pair');
+ for(const id of ['shoe-material','shoe-display','empty-boxes','dispatch'])S.built[id]=true;
+ if(!teamIDs.every(id=>Team.eligible(id)))throw Error('missing unlock')`);
+});
+
+test('manual pause continues payroll, grace freezes cargo and payment resumes without hiring twice',()=>{
+ const {run}=teamGame();
+ run(`Team.pay(restockID,1200);S.lines.handbag.ready=3;
+ for(let i=0;i<30&&!S[restockID].load;i++)simulateTeam(1);
+ if(!S[restockID].load)throw Error('empty');
+ S[restockID].paused=true;S.money=0;S.playTime=900;Finance.update(S);
+ S.playTime=1020;Finance.update(S);reload();`);
+ assert.ok(run('S[restockID].pending===250&&!S[restockID].active&&S[restockID].load.qty===3'));
+ run(`S.money=500;Finance.settle(S.finance.bills.map(b=>b.id));S[restockID].paused=false;simulateTeam(20);reload()`);
+ assert.ok(run('S.money===0&&S[restockID].active&&S.lines.handbag.shop===3&&!S[restockID].load'));
+});
+
+test('manual packing instruction runs once, priority swap preserves prepared goods',()=>{
+ const {run}=teamGame();
+ run(`Team.pay(packerID,1500);Team.pay(dispatchID,1800);
+ S.packing.selection='skirt';S.packing.autoBatch=true;
+ S.lines.skirt.shop=4;S.lines.skirt.ready=10;S.lines.skirt.quantityLevel=3;
+ simulateTeam(220);`);
+ assert.ok(run('S.packing.stored.length===1&&S.lines.skirt.ready===5&&!S.packing.autoBatch'));
+ run(`const first=accept(),second=accept('boutique_owner');
+ api.prioritize(first);S.packing.inputOrder=first.id;S.packing.input={empty_box:1,shirt:2};
+ api.prioritize(second);S.priorityMode='commercial';reload()`);
+ assert.ok(run("S.packing.returns.shirt===2&&!S.packing.input.shirt&&S.commerce.priority===second.id&&S.priorityMode==='commercial'"));
+});
+
+test('save 24 keeps original claims, six new missions and four new trophies survive repeated migration',()=>{
+ const {run}=teamGame();
+ run(`MissionSystem.dirty=true;MissionSystem.sync();const gift=S.goals.main[0].id;MissionSystem.claim(gift);
+ S.goals.main=S.goals.main.slice(0,32);S.goals.awards=S.goals.awards.slice(0,45);
+ S.version=24;delete S.priorityMode;reload();reload();`);
+ assert.ok(run('S.version===25&&S.goals.main.length===38&&S.goals.awards.length===49&&!MissionSystem.claim(gift)'));
+ run(`for(const id of teamIDs)Team.pay(id,2000);Team.upgrade(packerID);reload()`);
+ assert.ok(run('S.goals.main.slice(32,37).every(r=>r.state==="done")'));
+});
+
+test('no increased customer limit without active cashier, full store earns fourth slot',()=>{
+ const {run}=teamGame();
+ assert.equal(run('commonLimit()'),3);
+ assert.equal(run('S.cashier=employeeState("cashier",{variant:"male"});commonLimit()'),4);
+ assert.equal(run('S.cashier.active=false;commonLimit()'),3);
 });

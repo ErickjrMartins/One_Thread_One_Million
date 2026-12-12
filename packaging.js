@@ -48,8 +48,9 @@ function updatePacking(dt){
  const box={id:'box-'+p.sequence++,contents,value,preparation:'sealed',dispatch:'output',contractId:null};
  if(target)box.destination=target.c.id;
  p.output.push(box);
- p.input={};p.elapsed=0;
- GameEvents.emit('packageProduced',{id:box.id,value});
+ p.input={};p.elapsed=0;p.autoBatch=false;p.inputOrder=null;
+ GameEvents.emit('packageProduced',{id:box.id,value,source:p.automated?"automation":"manual"});
+ p.automated=false;
  save();
  burst(packingOutput.x,packingOutput.y-20,'#ffe662');
  sound(880,.13);
@@ -70,7 +71,7 @@ function packTransfer(extra=false){
    if(packageCount(depositedGoods())>=(target?.size??CONFIG.packaging.units))return false;
    const id=Object.keys(garmentCounts(a)).find(id=>(!target||target.need[id]>(p.input[id]||0))&&ProductCatalog.has(id)&&(!p.selection||p.selection===id));
    if(!id||!takeGarment(a,id))return false;
-   p.input[id]=(p.input[id]||0)+1;
+   p.input[id]=(p.input[id]||0)+1;if(target)p.inputOrder=target.c.id;
   }
  }else if(packInstalled('packing') && distance(a,packingOutput)<packingOutput.radius && p.output.length && space>=2){
   movePackage(p.output,a.packages,p.output[0].id,'carried');
@@ -96,7 +97,7 @@ function storePackage(id){
  ContractSystem.reserve(ContractSystem.find(box.destination||S.commerce.priority),box);
  delete box.destination;
  save();
- GameEvents.emit('packageStored',{id});
+ GameEvents.emit('packageStored',{id,source:'manual'});
  return true;
 }
 function collectPackage(id){
