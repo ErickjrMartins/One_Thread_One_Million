@@ -51,9 +51,14 @@ function scanCustomer(c){
  save();
 }
 
+function commonLimit(){
+ if(!S.cashier?.active||!S.cashier.variant||originalProgress()<16)return CONFIG.maxCustomers;
+ if(workshopNodes.every(n=>packInstalled(n.id)))return CONFIG.demand.complete;
+ return Team.eligible(restockID)?CONFIG.demand.advanced:CONFIG.demand.original;
+}
 function updateCustomers(dt){
  if(!S.built.checkout)return;S.customerTimer-=dt;updateRetailVIP();
- if(S.customers.length<CONFIG.maxCustomers&&S.customerTimer<=0&&PRODUCTS.some(p=>isBuilt(p.id,'display'))){
+ if(S.customerTimer<=0&&S.customers.filter(c=>!c.retailVIP).length<commonLimit()&&PRODUCTS.some(p=>isBuilt(p.id,'display'))){
   const active=new Set(S.customers.map(c=>c.model??c.id%5));let model=null;
   for(let i=0;i<5;i++){const candidate=(S.nextCustomerModel+i)%5;if(!active.has(candidate)&&(S.customerReturnAt[candidate]||0)<=S.playTime){model=candidate;break;}}
   if(model!==null){const orders=createOrders();S.customers.push(normalizeCustomer({id:S.nextId++,model,...DOOR_ENTRY,orders,mode:'enter',path:[],pose:{direction:'down',moving:false,distance:0}}));S.nextCustomerModel=(model+1)%5;S.customerTimer=CONFIG.spawnSeconds;}
@@ -87,7 +92,7 @@ function updateRetailVIP(){
   if(Workshops.some(g=>g.products.some(([id])=>ContractSystem.eligible(id))))s.vipNext=S.playTime+cfg.vipInterval;
   return;
  }
- if(S.playTime<s.vipNext||S.customers.length>=CONFIG.maxCustomers||S.customers.some(c=>c.retailVIP))return;
+ if(S.playTime<s.vipNext||S.customers.length>=commonLimit()+(S.cashier?.active?CONFIG.demand.vip:0)||S.customers.some(c=>c.retailVIP))return;
  const options=[...ProductCatalog.values()].filter(p=>orderSupply(p,BuyerProfiles.customer)>0);
  const premium=options.filter(p=>p.group).sort((a,b)=>b.salePrice-a.salePrice);
  if(!premium.length)return;

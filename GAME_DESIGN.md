@@ -1,4 +1,4 @@
-# Fashion Factory v0.18.7
+# Fashion Factory v0.18.8
 
 O jogador começa com R$ 550 e abre linhas de produção comprando equipamentos e vendendo peças. Cada linha tem estoque de tecido, máquina e expositor. A fábrica produz saias, calças, blusas, bonés e meias, e aceita cargas mistas. Prazos, desbloqueios, preços e capacidades seguem os valores da v0.17.5.
 
@@ -18,7 +18,7 @@ Os controles são WASD, setas, roda do mouse e joystick em tela de toque. O afas
 
 ## Regiões e economia
 
-| Região | Estado na v0.18.7 | Propriedade |
+| Região | Estado na v0.18.8 | Propriedade |
 | --- | --- | --- |
 | Estabelecimento original | Aberto com as mesmas regras de produção e loja | R$ 250 por mês ou compra por R$ 15.000 |
 | Centro de produção avançada | R$ 5.000 após instalar as cinco linhas e o caixa | Compra permanente |
@@ -26,7 +26,7 @@ Os controles são WASD, setas, roda do mouse e joystick em tela de toque. O afas
 
 O jogo continua usando R$ 550 iniciais e os preços da v0.18.0. Equipamentos e contratações são pagos aos poucos. Receitas da loja são adicionadas ao saldo na coleta do balcão. O mês financeiro dura 900 segundos de jogo ativo.
 
-O formato de save interno é o 24. A primeira gravação após a migração de um save do formato 17, 18, 19, 20, 21, 22 ou 23 preserva o JSON original em uma chave de backup do mesmo armazenamento.
+O formato de save interno é o 25. A primeira gravação após a migração de um save do formato 17, 18, 19, 20, 21, 22, 23 ou 24 preserva o JSON original em uma chave de backup do mesmo armazenamento.
 
 Para comprar, permaneça na marcação inferior direita do setor anterior. O investimento cresce a R$ 500 por segundo enquanto houver saldo. Sair interrompe o pagamento e preserva o valor investido. A câmera apresenta a expansão por 2,3 segundos. As duas propriedades são definitivas e não geram cobrança recorrente.
 
@@ -94,7 +94,7 @@ A carteira na lateral esquerda mostra mês e tempo restante. Abra o painel para 
 | Atendente | R$ 180 |
 | Aluguel da fábrica original | R$ 250 |
 
-A contratação continua tendo taxa própria. O primeiro salário é proporcional aos segundos de trabalho. Os três funcionários e o aluguel custam R$ 730 por mês completo.
+A contratação continua tendo taxa própria. O primeiro salário é proporcional aos segundos de trabalho. Os três funcionários originais e o aluguel custam R$ 730 por mês completo.
 
 No fechamento, o jogo tenta pagar salários antigos em ordem de vencimento, aluguéis antigos, salários do mês e aluguel do mês. Em empate entre salários, a ordem é ajudante 1, ajudante 2 e atendente. Se faltar dinheiro para uma conta, ela permanece inteira e o jogo tenta a próxima. Não há juros. Em **Pendências**, escolha uma conta ou pague todas. Em **Funcionários**, quite os atrasos de uma pessoa.
 
@@ -104,7 +104,7 @@ O aluguel atrasado impede a compra de expansões, novos equipamentos opcionais, 
 
 Em **Propriedades**, a compra da fábrica exige R$ 15.000 de saldo, aluguel em dia e confirmação. A compra é independente das expansões. O aluguel pago não dá desconto. A economia futura é de R$ 250 por mês. As duas expansões permanecem livres de aluguel.
 
-## Objetivos da v0.18.7
+## Objetivos da v0.18.8
 
 A prancheta lateral pausa o jogo e mostra cinco capítulos, desafios do mês, especiais e troféus. Um ponto indica prêmios disponíveis. O jogador pode receber um prêmio ou todos juntos. Nenhuma conquista altera os requisitos das áreas.
 
@@ -112,4 +112,14 @@ Os capítulos organizam a progressão sem exigir o resgate da etapa anterior. A 
 
 Cada mês ativo de 900 segundos oferece quatro metas de R$ 25 e um bônus de R$ 200. Objetivos de exploração atendem ao início da partida. A seleção considera instalações, equipe ativa, capacidade, tarefas anteriores e operações disponíveis. As recompensas já ganhas continuam disponíveis após a renovação.
 
-Consulte [objetivos, metas e valores](RELATORIO_V0.18.7.md).
+Consulte [objetivos, metas e valores](RELATORIO_V0.18.8.md).
+
+## Especialistas da v0.18.8
+
+Use a carteira e a aba Funcionários para contratar, melhorar, pausar com salário e escolher a prioridade global. No chão, confirme o salário e fique no marcador para pagar aos poucos. A saída do marcador conserva as parcelas. A contratação integral inicia a contagem salarial.
+
+Lia abastece as máquinas sem trocar receitas, Caio repõe expositores, Bia segue o contrato prioritário ou uma instrução de lote único e Davi leva caixas para a expedição. Selecione um produto no painel de embalagem para pedir o lote avulso. Em caso de mudança de pedido, confira a bandeja de devoluções. A prioridade de loja, equilibrada ou comercial protege respectivamente três, duas ou uma peça de varejo quando disponíveis.
+
+A loja completa com atendimento ativo recebe até quatro clientes comuns. O VIP pode ocupar uma vaga adicional. Sem atendente, o jogador continua operando com três vagas comuns. Os sete salários somam R$ 1.630 por mês completo. O imóvel original alugado acrescenta R$ 250.
+
+O catálogo contém 38 missões principais e 49 conquistas. O troféu final anterior preserva o requisito de 44 conquistas anteriores. Consulte o [relatório econômico](RELATORIO_V0.18.8.md).

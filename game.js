@@ -37,6 +37,7 @@ function update(dt){
  updatePacking(dt);
  interactActor(S.player,dt);
  updateHelper(dt);
+ Team.update(dt);
  updateCustomers(dt);
  updateDelivery(dt);
  CashFlow.update(dt);

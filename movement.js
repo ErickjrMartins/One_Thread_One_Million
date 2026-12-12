@@ -29,7 +29,18 @@ function pathClear(a,b){
  for(let i=1;i<=steps;i++)if(!valid(a.x+(b.x-a.x)*i/steps,a.y+(b.y-a.y)*i/steps))return false;return true;
 }
 // Eight-way A*, with diagonal corner checks and clear straight segments.
+// Cache stationary routes only. Each actor consumes its own waypoint array.
+const workerPaths=new Map();
 function findPath(a,target){
+ if(!teamIDs.includes(a.id))return buildRoute(a,target);
+ const key=[a.x,a.y,target.x,target.y,WorldAreas.navigationKey(S),Object.keys(S.built).sort().join(',')].join(':');
+ if(workerPaths.has(key))return workerPaths.get(key).slice();
+ const path=buildRoute(a,target);
+ if(workerPaths.size>=128)workerPaths.clear();
+ if(path.length)workerPaths.set(key,path.slice());
+ return path;
+}
+function buildRoute(a,target){
  if(!valid(target.x,target.y))return [];
  const forward=a.x<target.x;
  const doors=WorldAreas.expansions.filter(room=>Math.min(a.x,target.x)<room.passage.left && Math.max(a.x,target.x)>room.passage.right);

@@ -167,6 +167,7 @@ function sceneEntries() {
  }
  if (S.sex) entries.push(SceneDepth.actor(S.player,()=>drawActor(S.player)));
  for (const h of helpers()) entries.push(SceneDepth.actor(h,()=>drawActor(h)));
+ for(const id of teamIDs)if(S[id])entries.push(SceneDepth.actor(S[id],()=>drawTeam(S[id])));
  if (S.cashier?.variant) entries.push(SceneDepth.actor(S.cashier,drawCashier));
  if (S.delivery) entries.push(SceneDepth.actor(S.delivery,drawDelivery,doorOpacity(S.delivery)));
  for(const b of [S.commerce.buyer,S.commerce.courier])if(b)entries.push(SceneDepth.actor(b,()=>drawCommercialVisitor(b)));
@@ -212,7 +213,7 @@ function draw(){
 
 
  for(const p of PRODUCTS)if(isBuilt(p.id,'machine')&&(!InstallationFX.active.has(p.machineId)||InstallationFX.active.get(p.machineId).time>=.84)){const b=p.machine,l=S.lines[p.id];bubble(p.id,b.x+b.w/2,b.y-9,tr('{ready}/{capacity} • tecido {raw}',{ready:l.ready,capacity:machineCapacity(p.id),raw:l.rawUnits}));}
- for(const a of [...helpers(),S.cashier])if(a?.active===false){
+ for(const a of [ ...helpers(),S.cashier,...teamIDs.map(id=>S[id])])if(a?.active===false){
   ctx.save();ctx.translate(a.x,a.y-125);
   ctx.fillStyle='#c84038';ctx.strokeStyle='#ffec93';ctx.lineWidth=3;
   ctx.beginPath();ctx.arc(0,0,14,0,Math.PI*2);ctx.fill();ctx.stroke();
@@ -265,6 +266,7 @@ function compactMarker(node,point,label,locked,view){
  ctx.restore();
 }
 function drawExpansionMarker(view){
+ for(const id of teamIDs)if(!S[id]&&Team.eligible(id)){const r=EmployeeRoles[id];compactMarker(r,r,"👤 "+tr(r.name),S.areas.original.pending?tr("Aluguel"):false,view);}
  const rentLock=S.areas.original.pending?tr("Aluguel"):false;
  const pack=nextPackingNode();
  if(pack)compactMarker(pack,pack,tr(pack.label),rentLock,view);
