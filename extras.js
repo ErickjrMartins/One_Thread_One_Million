@@ -1,5 +1,6 @@
 'use strict';
 function displaySites(p) {
+ if(p.group)return isBuilt(p.id,"display")?[{...equipmentFor(p,"display"),type:p.id}]:[];
  return [EquipmentCatalog.get(p.id + '_display'), EquipmentCatalog.get(p.id + '_display_extra')]
   .filter(site => site && isInstalled(site));
 }

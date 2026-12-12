@@ -12,7 +12,9 @@ function buySkill(sex,kind){
 }
 
 function updatePlayer(dt) {
+ const boosted=S.bootsRemaining>0;
  S.bootsRemaining=Math.max(0,S.bootsRemaining-dt);
+ if(boosted&&!S.bootsRemaining)Ads.endBoost();
  const a=S.player;
  const dx=joy.x+Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft'));
  const dy=joy.y+Number(keys.has('s')||keys.has('arrowdown'))-Number(keys.has('w')||keys.has('arrowup'));

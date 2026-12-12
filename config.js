@@ -20,3 +20,18 @@ const EXTRA_DISPLAYS={skirt:{x:1725,y:575,w:145,h:150},jeans:{x:1375,y:830,w:145
 const DOOR_ENTRY={x:1630,y:285},DOOR_FOYER={x:1630,y:390};
 CONFIG.displayCapacity=[8,11,14,17];CONFIG.displayUpgradePrices=[200,400,600];
 CONFIG.expansions = {production: 5000, commercial: 8000, rate: 500};
+CONFIG.workshop = {
+ stock:4, refill:1, storage:[3,5,8,11], storagePrices:[200,400,600],
+ // Installation order, slot, role, product family, price and label.
+ order:[
+  ['printer','machine','printed_shirt',650,'Prensa'],
+  ['print-display','display','printed_shirt',300,'Estampadas'],
+  ['shoe-material','rack','sneakers',350,'Couro e solas'],
+  ['shoe-machine','machine','sneakers',900,'Calçados'],
+  ['shoe-display','display','sneakers',400,'Expositor de calçados'],
+  ['bag-material','rack','handbag',400,'Tecido resistente'],
+  ['bag-machine','machine','handbag',1000,'Bolsas e mochilas'],
+  ['bag-display','display','handbag',350,'Bolsas'],
+  ['backpack-display','display','backpack',350,'Mochilas']
+ ]
+};

@@ -14,7 +14,14 @@ function revealAllowed(n){
  return line.produced>0&&S.playTime-(line.created.machine||0)>=rule.equipmentDelay;
 }
 function progressionHint(){
- const n=nextNode();if(!n){const area=WorldAreas.expansions.find(a=>!S.areas[a.id].unlocked);if(area)return '↘ '+tr(area.label);return tr('Todas as linhas abertas! Produza, abasteça e atenda no balcão.');}
+ const n=nextNode();
+ if(!n){
+  const station=nextWorkshopNode();
+  if(station)return tr('Disponível: {label}',{label:tr(station.label)});
+  const area=WorldAreas.expansions.find(a=>!S.areas[a.id].unlocked);
+  if(area && expansionAvailable(area))return '↘ '+tr(area.label);
+  return tr('Todas as linhas abertas! Produza, abasteça e atenda no balcão.');
+ }
  if(S.revealed[n.id])return tr('Disponível: {label}',{label:I18n.nodeLabel(n)});
  const rule=ProductCatalog.get(n.type)?.unlock;
  if(n.kind==='rack'&&rule.previousProduct){
@@ -29,6 +36,8 @@ function revealSpace(node){if(S.revealed[node.id])return;S.revealed[node.id]=tru
 
 function updatePurchases(dt){
  updateExpansion(dt);
+ const station=nextWorkshopNode();
+ if(station && distance(S.player,station)<58)payNode(station,dt);
  const n=nextNode();if(n&&!S.revealed[n.id]&&revealAllowed(n))revealSpace(n);
  if(n&&S.revealed[n.id]&&distance(S.player,n)<58)payNode(n,dt);
  if(!S.helper&&helperAvailable()){const node=helperNode();revealSpace(node);if(distance(S.player,node)<58)payNode(node,dt);}
@@ -37,6 +46,7 @@ function updatePurchases(dt){
 }
 
 function payNode(n,dt){
+ if(n.kind==="workshop"&&nextWorkshopNode()?.id!==n.id)return;
  if(S.built[n.id]||(n.kind==='extraDisplay'&&(!S.extraOffer||S.extraOffer.id!==n.id||S.playTime>=S.extraOffer.expiresAt)))return;
  const payment=Math.min(S.money,Math.max(0,n.price-(S.paid[n.id]||0)),dt*CONFIG.payRate);if(payment<=0)return;
  const hire=Object.hasOwn(EmployeeRoles,n.id);
@@ -55,13 +65,27 @@ function payNode(n,dt){
  }
 }
 
+function originalProgress(){
+ return NODES.filter(n=>isInstalled(EquipmentCatalog.get(n.id)) &&
+  S.paid[n.id]>=n.price && !InstallationFX.active.has(n.id)).length;
+}
+function nextWorkshopNode(){
+ return S.areas['advanced-production'].unlocked && workshopNodes.find(n=>!S.built[n.id]);
+}
 function expansionAvailable(area) {
- return area === WorldAreas.definitions[1] ? !nextNode() : S.areas['advanced-production'].unlocked;
+ return area === WorldAreas.definitions[1] ? originalProgress()===NODES.length : S.areas['advanced-production'].unlocked;
 }
 
 function updateExpansion(dt) {
  const area = WorldAreas.expansions.find(a => !S.areas[a.id].unlocked);
- if (!area || !expansionAvailable(area) || distance(S.player, area.marker) >= 58) return;
+ if (!area || !expansionAvailable(area))return;
+ if(area===WorldAreas.definitions[1] && !S.revealed[area.id]){
+  S.revealed[area.id]=true;
+  burst(S.player.x,S.player.y-70,'#ffdb53');
+  toast('Disponível: {label}',{label:()=>tr(area.label)});
+  save();
+ }
+ if(distance(S.player,area.marker)>=58)return;
  const paid = S.paid[area.id] || 0, remaining = area.price - paid;
  const amount = Math.min(remaining, S.money, CONFIG.expansions.rate * dt);
  if (remaining > 0) {

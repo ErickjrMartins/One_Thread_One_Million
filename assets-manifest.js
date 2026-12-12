@@ -4,3 +4,9 @@ const CUSTOMER_FRAMES=[{"x": 153, "y": 95, "w": 78, "h": 203, "pixels": 11187}, 
 Object.assign(ASSET_MANIFEST,{"seller_female": {"src": "assets/v06/seller_female.webp", "crop": [1, 0, 287, 478]}, "seller_male": {"src": "assets/v06/seller_male.webp", "crop": [1, 14, 327, 996]}, "delivery_front": {"src": "assets/v06/delivery_front.webp", "crop": [0, 0, 275, 541]}, "delivery_back": {"src": "assets/v06/delivery_back.webp", "crop": [0, 0, 290, 545]}, "shopping_bag": {"src": "assets/v06/shopping-bag.webp", "crop": [49, 64, 1122, 1190]}});
 
 Object.assign(ASSET_MANIFEST,{"speed_boot": {"src": "assets/ui/speed-boot.svg", "crop": [0, 0, 96, 96]}, "ad_video": {"src": "assets/ui/ad-video.svg", "crop": [0, 0, 96, 96]}});
+
+for(const key of ['printer','shoe-machine','bag-machine','material-rack','print-display','shoe-display',
+ 'bag-display','backpack-display','item_printed_shirt','item_sneakers','item_dress_shoes','item_sandals',
+ 'item_handbag','item_backpack','shoe-kit','strong-fabric']){
+ ASSET_MANIFEST[key]={src:'assets/v0183/'+key+'.webp',crop:[0,0,313,310]};
+}

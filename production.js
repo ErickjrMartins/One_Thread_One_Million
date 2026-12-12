@@ -1,6 +1,6 @@
 'use strict';
 
-const freshLine=()=>({stock:0,rawUnits:0,ready:0,shop:0,level:1,speedLevel:0,quantityLevel:0,displayLevel:0,sold:0,produced:0,collected:0,stockTick:0,wait:2,sewTick:0,created:{}});
+const freshLine=()=>({inputs:{},storageLevel:0,stock:0,rawUnits:0,ready:0,shop:0,level:1,speedLevel:0,quantityLevel:0,displayLevel:0,sold:0,produced:0,collected:0,stockTick:0,wait:2,sewTick:0,created:{}});
 
 const RecipeSystem = {
  // Inputs and outputs are separate bins. Inspect all materials and output space before consuming anything.
@@ -17,6 +17,7 @@ const RecipeSystem = {
 };
 
 function updateProduction(dt) {
+ updateWorkshops(dt);
  for (const p of PRODUCTS) {
   const line = S.lines[p.id];
   if (isBuilt(p.id, 'rack') && line.stock < p.stockCapacity) {
@@ -46,5 +47,35 @@ function updateProduction(dt) {
    line.produced += quantity;
    GameEvents.emit('productProduced', {product: p.id, quantity, equipment: p.machineId});
   }
+ }
+}
+
+function workshopTotal(group,field){
+ return group.products.reduce((n,[id])=>n+S.lines[id][field],0);
+}
+function updateWorkshops(dt){
+ if(!S.areas['advanced-production'].unlocked)return;
+ for(const g of Workshops){
+  const line=S.lines[g.id];
+  if(g.rack && isBuilt(g.id,'rack') && line.stock<CONFIG.workshop.stock){
+   line.stockTick+=dt;
+   while(line.stockTick>=CONFIG.workshop.refill && line.stock<CONFIG.workshop.stock){
+    line.stock++;line.stockTick-=CONFIG.workshop.refill;
+   }
+   if(line.stock>=CONFIG.workshop.stock)line.stockTick=0;
+  }
+  if(!isBuilt(g.id,'machine'))continue;
+  const limit=machineCapacity(g.id);
+  if(workshopTotal(g,'ready')>=limit || !Object.entries(g.inputs).every(([k,n])=>line.inputs[k]>=n))continue;
+  // Only the next job follows a recipe change. Ingredients stay in the input bin until completion.
+  line.job??=line.selection||g.id;
+  line.sewTick+=dt;
+  const duration=machineSeconds(g.id);
+  if(line.sewTick<duration)continue;
+  const id=line.job, recipe=ProductCatalog.get(id).recipe, output={[id]:S.lines[id].ready};
+  if(!RecipeSystem.complete(recipe,line.inputs,output,true,{[id]:limit}))continue;
+  S.lines[id].ready=output[id];S.lines[id].produced++;
+  line.sewTick=0;line.job=null;
+  GameEvents.emit('productProduced',{product:id,quantity:1,equipment:g.machine});
  }
 }

@@ -1,5 +1,11 @@
 # Mudanças da Fashion Factory
 
+## v0.18.3
+
+- Produção avançada com nove instalações, seis produtos, receitas selecionáveis, melhorias e vendas presenciais e virtuais.
+- Marcadores compactos, requisito de 16 instalações, espera de publicidade após o bônus e save 20.
+- [Resultados e capturas](RELATORIO_V0.18.3.md).
+
 ## v0.18.2
 
 - Duas expansões permanentes com passagens físicas, setores reservados, compra gradual, apresentação de câmera e traduções.

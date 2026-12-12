@@ -29,6 +29,7 @@ function renderUpgrades(){
   const level=displayLevel(site),card=upgradeCard(site.extra?tr('Expositor extra'):tr('Expositor'),ASSET_MANIFEST['display_'+p.id].src,p.name,'cardTeal');
   card.append(upgradeRow({id:'upgrade-'+site.id+'-capacity',label:tr('Capacidade de peças'),description:level>=3?tr('Guarda {n} peças',{n:displayCapacity(site)}):tr('{from} → {to} peças',{from:displayCapacity(site),to:site.capacity[level+1]}),level,cost:site.upgrades.capacity.prices[level],action:()=>upgradeDisplay(site.id),icon:'▤'}));content.append(card);
  }
+ workshopCards(content);
  content.scrollTop=scroll;const active=document.getElementById(focus);if(active&&!active.disabled)active.focus({preventScroll:true});
 }
 
@@ -74,4 +75,37 @@ function bindExtraPanels(){
  Skins.init();document.getElementById('skins').onclick=()=>Skins.open();document.getElementById('closeSkins').onclick=()=>panelClose('skinScreen');
  document.getElementById('buyMoney').onclick=()=>panelOpen('coinScreen');document.getElementById('closeCoins').onclick=()=>panelClose('coinScreen');
  document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;for(const id of ['upgradeScreen','skinScreen','coinScreen'])if(!document.getElementById(id).classList.contains('hidden')){panelClose(id);break;}});
+}
+
+function workshopCards(content){
+ for(const node of workshopNodes){
+  const site=EquipmentCatalog.get(node.id);
+  if(!isInstalled(site)||site.kind==='rack')continue;
+  const g=site.group,line=S.lines[g.id];
+  const card=upgradeCard(tr(site.label),ASSET_MANIFEST[site.sprites.body].src,
+   tr(site.kind==='machine'?'Produção avançada':'Expositor'),'cardTeal');
+  if(site.kind==='machine'){
+   if(g.products.length>1){
+    const label=uiElement('label','',tr('Próxima receita')+' ');
+    const select=uiElement('select');
+    for(const [id] of g.products)select.add(new Option(ProductCatalog.get(id).name,id));
+    select.value=line.selection||g.id;
+    select.onchange=()=>{line.selection=select.value;save();};
+    label.append(select);card.append(label);
+   }
+   for(const [kind,title] of [['speed','Velocidade'],['quantity','Quantidade de produção'],['storage','Entrada']]){
+    const settings=site.upgrades[kind], level=line[settings.key];
+    const value=i=>I18n.number(settings.values[i],{maximumFractionDigits:1})+(kind==='speed'?' s':'');
+    card.append(upgradeRow({id:site.id+'-'+kind,label:tr(title),level,icon:'✦',
+     description:value(level)+(level<3?' → '+value(level+1):''),cost:settings.prices[level],
+     action:()=>upgradeMachine(g.id,kind)}));
+   }
+  }else{
+   const level=displayLevel(site);
+   card.append(upgradeRow({id:site.id+'-capacity',label:tr('Capacidade de peças'),level,icon:'▤',
+    description:tr('Guarda {n} peças',{n:displayCapacity(site)}),cost:site.upgrades.capacity.prices[level],
+    action:()=>upgradeDisplay(site.id)}));
+  }
+  content.append(card);
+ }
 }

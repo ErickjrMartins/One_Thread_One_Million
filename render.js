@@ -149,7 +149,8 @@ function sceneEntries() {
   const {id, box, kind, type, sprites} = equipment;
   const product = ProductCatalog.get(type);
   let paint;
-  if (kind === 'checkout') {
+  if(equipment.group)paint=()=>InstallationFX.draw(id,box,()=>drawWorkshop(equipment));
+  else if (kind === 'checkout') {
    paint = () => InstallationFX.draw(id,box,()=>{
     img(sprites.body,box.x,box.y,box.w,box.h);
     drawCounterMoney();
@@ -187,11 +188,20 @@ function draw(){
  if(!S.helper2&&helper2Available()&&S.revealed.helper2)marker(helper2Node());
  if(S.extraOffer){marker(S.extraOffer);text(tr('OFERTA · {seconds}s',{seconds:Math.ceil(S.extraOffer.expiresAt-S.playTime)}),S.extraOffer.x,S.extraOffer.y+56,14,'#c54f32');}
  if(!S.cashier&&S.revealed.cashier)marker(cashierNode());
+ drawExpansionMarker(view);
  drawAdPad();
+ for(const n of workshopNodes){
+  const site=EquipmentCatalog.get(n.id),p=site.pickup;
+  if(!p||!isInstalled(site)||p.x<view.left-50||p.x>view.right+50)continue;
+  groundCorners(p.x,p.y,"#136048",.52);
+  const product=site.group.products.find(([id])=>S.lines[id].ready);
+  if(product)img("item_"+product[0],p.x-20,p.y-32,40,40);
+  else text("↓",p.x,p.y+7,22,"#136048");
+ }
  const entries=sceneEntries();
  FactoryScene.gates(view,entries);
  SceneDepth.paint(ctx,entries,view);
- drawExpansionMarker(view);
+
 
  for(const p of PRODUCTS)if(isBuilt(p.id,'machine')&&(!InstallationFX.active.has(p.machineId)||InstallationFX.active.get(p.machineId).time>=.84)){const b=p.machine,l=S.lines[p.id];bubble(p.id,b.x+b.w/2,b.y-9,tr('{ready}/{capacity} • tecido {raw}',{ready:l.ready,capacity:machineCapacity(p.id),raw:l.rawUnits}));}
  for(const c of S.customers) drawCustomerStatus(c);
@@ -211,22 +221,57 @@ function floatLabel(label,x,y,color){if(effects.length<MAX_EFFECTS)effects.push(
 function updateEffects(dt){InstallationFX.update(dt);for(const e of effects)e.life+=dt;for(let i=effects.length-1;i>=0;i--)if(effects[i].life>=effects[i].duration)effects.splice(i,1);}
 function drawEffects(){for(const e of effects){const t=e.life/e.duration;ctx.save();ctx.globalAlpha=1-t;if(e.kind==='cash'){const u=1-(1-t)**3;CashFlow.drawBundle(e.x+(e.tx-e.x)*u,e.y+(e.ty-e.y)*u-Math.sin(t*Math.PI)*30,CONFIG.cashUnit,Math.sin(t*Math.PI)*.12,.85);}else if(e.kind==='spark'){ctx.fillStyle=e.color;ctx.fillRect(e.x+e.vx*e.life,e.y+e.vy*e.life+60*e.life**2,5,5);}else if(e.kind==='item'){const u=1-(1-t)**3;img('item_'+e.type,e.x+(e.tx-e.x)*u-15,e.y+(e.ty-e.y)*u-20-Math.sin(t*Math.PI)*20,30,32);}else text(e.label,e.x,e.y-t*45,19,e.color);ctx.restore();}}
 
+function compactMarker(node,point,label,locked,view){
+ const {x,y}=point;
+ if(x>view.right+90||x<view.left-90||y<view.top-40||y>view.bottom+210)return;
+ const paid=S.paid[node.id]||0,near=distance(S.player,point)<150;
+ const color=locked?'#84372d':'#136048';
+ groundCorners(x,y,color,.85);
+ ctx.save();
+ const offset=near?191:126;
+ ctx.translate(x,y-offset+Math.sin(S.playTime*3)*2);
+ ctx.fillStyle='#fff6d8';ctx.strokeStyle=color;ctx.lineWidth=2;
+ ctx.beginPath();ctx.roundRect(-81,0,162,65,15);ctx.fill();ctx.stroke();
+ text(label,0,20,15,color,148);
+ const remaining=I18n.money(Math.ceil(node.price-paid));
+ const line=locked?'🔒 '+locked:near && paid>0?remaining+' / '+I18n.money(node.price):remaining;
+ text(line,0,43,17,color,144);
+ ctx.fillStyle='#ebcfb0';ctx.fillRect(-65,51,130,6);
+ ctx.fillStyle='#3bbb6a';ctx.fillRect(-65,51,130*paid/node.price,6);
+ ctx.restore();
+}
 function drawExpansionMarker(view){
  const a=WorldAreas.expansions.find(a=>!S.areas[a.id].unlocked);
- if(!a || a.marker.x>view.right+144 || a.marker.x<view.left-144 || view.bottom<805)return;
- const paid=S.paid[a.id]||0, ready=expansionAvailable(a), color=ready?'#137651':'#85402f';
- const {x,y}=a.marker;
- groundCorners(x,y,color);
- ctx.save();
- ctx.translate(x,y-244+Math.sin(S.playTime*3)*3);
- ctx.fillStyle='#fff5dc';ctx.strokeStyle=color;ctx.lineWidth=4;
- ctx.beginPath();ctx.roundRect(-140,0,280,117,20);ctx.fill();ctx.stroke();
- text(tr(a.label),0,24,17,color,262);
- text(I18n.money(a.price)+'   ·   '+tr('Faltam {sum}',{sum:I18n.money(Math.ceil(a.price-paid))}),0,50,16,color,260);
- text((ready?'✓ ':'')+tr(a.condition),0,75,14,color,260);
- ctx.fillStyle='#ebcfb0';ctx.fillRect(-119,90,238,12);
- ctx.fillStyle='#39bd71';ctx.fillRect(-119,90,238*paid/a.price,12);
- ctx.restore();
+ if(a){
+  const ready=expansionAvailable(a);
+  compactMarker(a,a.marker,tr(a.buyers?'Distribuição':'Produção avançada'),ready?'':originalProgress()+'/16',view);
+ }
+ const n=nextWorkshopNode();
+ if(n)compactMarker(n,n,tr(n.label),false,view);
+}
+
+function drawWorkshop(site){
+ const {box:b,group:g,floor:f}=site,line=S.lines[g.id];
+ const working=site.kind==='machine'&&line.job;
+ const lift=working?Math.sin(S.playTime*16)*2:0;
+ img(site.sprites.body,b.x,b.y+lift,b.w,b.h);
+ if(site.kind==='machine'){
+  const id=line.job||line.selection||g.id;
+  const raw=line.inputs[Object.keys(g.inputs)[0]]||0;
+  bubble(id,f.x,b.y-4,raw+' → '+workshopTotal(g,'ready')+'/'+machineCapacity(g.id));
+  if(working){
+   ctx.fillStyle='#682942';ctx.fillRect(f.x-48,b.y+21,96,7);
+   ctx.fillStyle='#74ffb6';ctx.fillRect(f.x-48,b.y+21,96*Math.min(1,line.sewTick/machineSeconds(g.id)),7);
+  }
+  return;
+ }
+ const items=[];
+ if(site.kind==='rack')items.push(...Array(line.stock).fill(g.kit));
+ else for(const [id,,,display] of g.products)if(display===site.id)items.push(...Array(S.lines[id].shop).fill('item_'+id));
+ const cols=items.length>6?4:3;
+ const rows=Math.ceil(items.length/cols);
+ items.forEach((key,i)=>img(key,f.x-58+(i%cols)*116/cols,f.y-51-Math.floor(i/cols)*(rows>2?26:32),116/cols,rows>2?27:32));
+ text(items.length+'/'+(site.kind==='rack'?CONFIG.workshop.stock:displayCapacity(site)),f.x,f.y+14,14);
 }
 
 function drawExpansionCelebration(){

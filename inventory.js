@@ -46,6 +46,7 @@ function takeRoll(a,type){const counts=rollCounts(a);if(!counts[type])return fal
 function garmentDemand(type){const p=ProductCatalog.get(type);return displaySites(p).reduce((n,site)=>n+displayCapacity(site)-displayStock(site),0)-helpers().reduce((n,h)=>n+garmentCount(h,type),0);}
 function interactActor(a,dt){
  syncClothes(a);syncRolls(a);a.cargo=cargoItems(a);a.cooldown=(a.cooldown||0)-dt;if(a.cooldown>0)return;
+ if(a===S.player && S.areas["advanced-production"].unlocked && a.x>CONFIG.width){interactWorkshop(a);return;}
  let best=null,dist=66;
  const consider=(p,kind,target,site=null)=>{if(a!==S.player&&a.workTarget&&(a.workTarget.type!==p.id||a.workTarget.kind!==kind||(site&&a.workTarget.siteId!==site.id)))return;const d=distance(a,target);if(d<dist&&d<(target.radius??66)){best={p,kind,site};dist=d;}};
  for(const p of PRODUCTS){for(const kind of ['rack','machine'])if(isBuilt(p.id,kind))consider(p,kind,point(p,kind));for(const site of displaySites(p))consider(p,'display',displayPoint(site),site);}
@@ -65,3 +66,35 @@ function interactActor(a,dt){
  if(changed){a.cooldown=.32;if(a===S.player)sound(560,.04);}
 }
 function returnRolls(a=S.player){if(!a.rolls.qty)return;for(const [type,n]of Object.entries(rollCounts(a)))S.lines[type].stock+=n;clearBag(a.rolls);a.cargo=cargoItems(a);toast('Rolos devolvidos aos seus estoques');save();}
+
+function interactWorkshop(a){
+ for(const n of workshopNodes){
+  const site=EquipmentCatalog.get(n.id);
+  const pickup=site.pickup&&distance(a,site.pickup)<site.pickup.radius;
+  if(!isInstalled(site)||(!pickup&&distance(a,n)>=n.radius))continue;
+  const g=site.group,line=S.lines[g.id];
+  let item;
+  if(site.kind==='rack' && line.stock && carryCount(a)<capacity(a)){
+   line.stock--;addRoll(a,g.id);item=g.kit;
+  }else if(site.kind==='machine'){
+   const free=CONFIG.workshop.storage[line.storageLevel];
+   if(!pickup&&Object.keys(g.inputs).every(k=>(line.inputs[k]||0)<free) &&
+      (g.rack?takeRoll(a,g.id):takeGarment(a,'shirt'))){
+    for(const [k,v] of Object.entries(g.inputs))line.inputs[k]=(line.inputs[k]||0)+v;
+    item=g.kit||'item_shirt';
+   }else if(carryCount(a)<capacity(a)){
+    const product=g.products.find(([id])=>S.lines[id].ready>0);
+    if(product){
+     const [id]=product;S.lines[id].ready--;addGarment(a,id);item='item_'+id;
+    }
+   }
+  }else if(site.kind==='display'){
+   const types=g.products.filter(([, , ,display])=>display===site.id).map(([id])=>id);
+   const used=types.reduce((sum,id)=>sum+S.lines[id].shop,0);
+   const id=types.find(id=>garmentCount(a,id));
+   if(id && used<displayCapacity(site) && takeGarment(a,id)){S.lines[id].shop++;item='item_'+id;}
+  }
+  if(item){a.cooldown=.32;sound(560,.04);burst(n.x,n.y-36,'#ffed83');}
+  return;
+ }
+}

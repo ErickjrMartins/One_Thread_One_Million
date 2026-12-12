@@ -1,6 +1,8 @@
 'use strict';
 const Ads={ready:false,busy:false,token:0,progress:0,
- schedule(){S.adNext=S.playTime+CONFIG.adIntervalMin+Math.random()*(CONFIG.adInterval-CONFIG.adIntervalMin);},
+ interval(){return CONFIG.adIntervalMin+Math.random()*(CONFIG.adInterval-CONFIG.adIntervalMin);},
+ schedule(){S.adNext=S.playTime+this.interval();},
+ endBoost(){S.bootsNext=S.playTime+this.interval();if(S.adPad?.kind==="speed")S.adPad=null;save();},
  async init(){
   if(location.protocol==='file:'||new URLSearchParams(location.search).get('poki')!=='1')return;
   try{if(!window.PokiSDK)await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='https://game-cdn.poki.com/scripts/v2/poki-sdk.js';s.onload=resolve;s.onerror=reject;document.head.append(s);});await PokiSDK.init();PokiSDK.gameLoadingFinished();this.ready=true;if(S.sex&&!paused)PokiSDK.gameplayStart();}catch{this.ready=false;}
@@ -26,6 +28,9 @@ const Ads={ready:false,busy:false,token:0,progress:0,
  },
  update(dt){
   if(!S.built.checkout)return;
+  const blocked=S.bootsRemaining>0||S.playTime<S.bootsNext;
+  if(blocked&&S.adPad?.kind==="speed")S.adPad=null;
+  if(blocked&&!S.adPad&&S.adNextKind==="speed")return;
   if(!S.adPad&&S.playTime>=S.adNext){
    const spot=this.visibleSpot();if(!spot){S.adNext=S.playTime+3;return;}
    const kind=S.adNextKind||'speed';S.adPad={...spot,kind,reward:kind==='cash'?this.cashReward():0,progress:0,expiresAt:S.playTime+CONFIG.adLifetime};

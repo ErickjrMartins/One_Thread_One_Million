@@ -87,6 +87,8 @@ const CarryVisuals=(()=>{
  }
  function load(context,a,items){
   for(const item of layout(a,items)){
+   const group=ProductCatalog.get(item.type)?.group;
+   if(group){const sprite=images[item.kind==="roll"?group.kit:"item_"+item.type];if(sprite?.naturalWidth)context.drawImage(sprite,item.x-17,item.y-29,34,30);continue;}
    if(item.kind==='roll')fabric(context,item.type,item.x,item.y,item.width,item.rollHeight,a.pose?.direction==='left');
    else if(item.kind==='clothes'&&clothes.complete&&clothes.naturalWidth){const rect=CARRY_ATLAS.clothes[item.type];if(rect)context.drawImage(clothes,...rect,item.x-item.width/2,item.y-20,item.width,20);}
   }

@@ -21,15 +21,23 @@ function normalizeCustomer(c){
  c.model??=((c.id??0)%5+5)%5;c.registerPlayed??=false;c.orderIndex??=0;c.wait??=0;c.pick??=0;c.scan??=0;refreshCustomer(c);return c;
 }
 function refreshCustomer(c){c.want=c.orders.reduce((n,o)=>n+o.want,0);c.taken=c.orders.reduce((n,o)=>n+o.taken,0);c.scanned=c.orders.reduce((n,o)=>n+o.scanned,0);}
+function orderSupply(product, profile){
+ if(!isBuilt(product.id,'display'))return 0;
+ if(!product.group)return Infinity;
+ if(!isBuilt(product.id,'machine') || (product.group.rack && !isBuilt(product.id,'rack')))return 0;
+ const line=S.lines[product.id];
+ return profile===BuyerProfiles.online ? line.ready+garmentCount(S.player,product.id) : line.shop;
+}
 function createOrders(profile=BuyerProfiles.customer){
  if(!profile.enabled)return [];
- const products=PRODUCTS.filter(p=>isBuilt(p.id,'display')).map(p=>p.id);
+ const products=[...ProductCatalog.values()].filter(p=>orderSupply(p,profile)>0).map(p=>p.id);
  const count=products.length===1?1:Math.random()<profile.multiOrderChance?Math.min(profile.maxProducts,products.length):1;
  const orders=[];
  while(orders.length<count&&products.length){
   const i=Math.floor(Math.random()*products.length),type=products.splice(i,1)[0];
   const want=profile.minQuantity+Math.floor(Math.random()*(profile.maxQuantity-profile.minQuantity+1));
-  orders.push({type,want,taken:0,scanned:0});
+  const available=orderSupply(ProductCatalog.get(type),profile);
+  orders.push({type,want:Math.min(want,available),taken:0,scanned:0});
  }
  return orders;
 }
