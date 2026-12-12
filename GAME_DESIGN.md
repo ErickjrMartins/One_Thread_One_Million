@@ -10,20 +10,22 @@ O cenário tem perspectiva elevada Cozy Cartoon 2.5D. A área de produção usa 
 
 ## Renderização e expansão
 
-O mapa continua com 2.048 × 1.153 unidades. As coordenadas de jogo ficam no plano do chão. O cenário estático é preparado uma vez e recortado pela área visível. Sombras são desenhadas antes das entidades. A fila visual ordena objetos e personagens pelo contato com o chão e aplica a regra do corredor lateral do caixa. Indicadores e efeitos elevados são desenhados depois, antes da interface HTML.
+O mapa cresce de 2.048 até 6.144 × 1.153 unidades. As coordenadas de jogo ficam no plano do chão. O cenário estático é preparado uma vez e recortado pela área visível. Sombras são desenhadas antes das entidades. A fila visual ordena objetos e personagens pelo contato com o chão e aplica a regra do corredor lateral do caixa. Indicadores e efeitos elevados são desenhados depois, antes da interface HTML.
 
-Novas áreas podem acrescentar cenários e entradas na fila sem mudar a renderização de atores, efeitos ou interface. O catálogo e o estado de cada novo equipamento devem ter identificadores estáveis e regras próprias de interação. As áreas de produção avançada e distribuição comercial ficam planejadas para etapas futuras.
+Novas áreas podem acrescentar cenários e entradas na fila sem mudar a renderização de atores, efeitos ou interface. O catálogo e o estado de cada novo equipamento devem ter identificadores estáveis e regras próprias de interação. Os retângulos tracejados indicam as futuras instalações. A faixa azul ou verde conduz às passagens laterais.
 
 Os controles são WASD, setas, roda do mouse e joystick em tela de toque. O afastamento máximo é de 20%, limitado pelo tamanho do mapa.
 
 ## Regiões e economia
 
-| Região | Estado na v0.18.1 | Propriedade planejada |
+| Região | Estado na v0.18.1 | Propriedade |
 | --- | --- | --- |
 | Estabelecimento original | Aberto com as mesmas regras de produção e loja | Aluguel e opção de compra definitiva em etapa futura |
-| Centro de produção avançada | Registro reservado | Compra permanente |
-| Centro comercial e distribuição | Registro reservado | Compra permanente |
+| Centro de produção avançada | R$ 5.000 após instalar as cinco linhas e o caixa | Compra permanente |
+| Centro comercial e distribuição | R$ 8.000 após comprar a produção avançada | Compra permanente |
 
 O jogo continua usando R$ 550 iniciais e os preços da v0.18.0. Equipamentos e contratações são pagos aos poucos. Receitas da loja são adicionadas ao saldo na coleta do balcão. O tempo financeiro acompanha o tempo de jogo ativo, e o ciclo permanece desativado até que as cobranças sejam implementadas.
 
-O formato de save interno é o 18. A primeira gravação após a migração de um save do formato 17 preserva o JSON original em uma chave de backup do mesmo armazenamento.
+O formato de save interno é o 19. A primeira gravação após a migração de um save do formato 17 ou 18 preserva o JSON original em uma chave de backup do mesmo armazenamento.
+
+Para comprar, permaneça na marcação inferior direita do setor anterior. O investimento cresce a R$ 500 por segundo enquanto houver saldo. Sair interrompe o pagamento e preserva o valor investido. A câmera apresenta a expansão por 2,3 segundos. As duas propriedades são definitivas e não geram cobrança recorrente.

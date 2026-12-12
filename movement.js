@@ -18,7 +18,7 @@ function valid(x,y){return WorldAreas.containsWalkable(x,y,S)&&!checkoutBlocked(
 });}
 
 function move(a,dx,dy){
- if(!valid(a.x,a.y)){for(let r=16;r<180;r+=16){let found=false;for(let i=0;i<16;i++){const x=a.x+Math.cos(i*Math.PI/8)*r,y=a.y+Math.sin(i*Math.PI/8)*r;if(valid(x,y)){a.x=x;a.y=y;found=true;break;}}if(found)break;}}
+ if(!valid(a.x,a.y))recoverPosition(a);
  const start={x:a.x,y:a.y},steps=Math.max(1,Math.ceil(Math.hypot(dx,dy)/6));
  for(let i=0;i<steps;i++){if(valid(a.x+dx/steps,a.y))a.x+=dx/steps;if(valid(a.x,a.y+dy/steps))a.y+=dy/steps;}
  setPose(a,a.x-start.x,a.y-start.y);
@@ -30,6 +30,23 @@ function pathClear(a,b){
 }
 // Eight-way A*, with diagonal corner checks and clear straight segments.
 function findPath(a,target){
+ if(!valid(target.x,target.y))return [];
+ const forward=a.x<target.x;
+ const doors=WorldAreas.expansions.filter(room=>Math.min(a.x,target.x)<room.passage.left && Math.max(a.x,target.x)>room.passage.right);
+ if(!doors.length)return localPath(a,target);
+ const route=[];let from=a;
+ if(!forward)doors.reverse();
+ for(const room of doors){
+  const near=forward?room.exit:room.entry,far=forward?room.entry:room.exit;
+  const segment=localPath(from,near);
+  if(!segment.length||!pathClear(near,far))return [];
+  route.push(...segment,far);from=far;
+ }
+ const last=localPath(from,target);
+ return last.length?route.concat(last):[];
+}
+function localPath(a,target){
+ if(pathClear(a,target))return [{x:target.x,y:target.y}];
  const cell=28,key=(x,y)=>x+':'+y;
  const snap=p=>{
   const base={x:Math.round(p.x/cell),y:Math.round(p.y/cell)},points=[];
@@ -63,4 +80,28 @@ function navigate(a,target,dt,velocity){
  while(a.path?.length&&budget>0){const t=a.path[0],d=distance(a,t);if(d<.05){a.path.shift();continue;}const n=Math.min(d,budget);move(a,(t.x-a.x)/d*n,(t.y-a.y)/d*n);budget-=n;if(distance(a,t)<1)a.path.shift();else break;}
  if(distance(a,before)<.1&&distance(a,target)>8){a.path=[];a.pathStamp=null;}
  setPose(a,a.x-before.x,a.y-before.y);return distance(a,target)<5;
+}
+
+// Project onto each open rectangle first, then search around obstructed projections.
+function recoverPosition(actor) {
+ const origin={x:Number.isFinite(actor.x)?actor.x:735,y:Number.isFinite(actor.y)?actor.y:430};
+ let best=null, limit=Infinity;
+ function consider(x,y){
+  const d=Math.hypot(x-origin.x,y-origin.y);
+  if(d<limit && valid(x,y)){best={x,y};limit=d;}
+ }
+ for(const area of WorldAreas.definitions){
+  if(!S.areas[area.id].unlocked)continue;
+  for(const b of [area.walkable,area.passage].filter(Boolean)){
+   const x=Math.max(b.left,Math.min(b.right,origin.x)),y=Math.max(b.top,Math.min(b.bottom,origin.y));
+   consider(x,y);
+   if(valid(x,y))continue;
+   for(let r=1;r<=240 && r<limit;r++){
+    for(let i=-r;i<=r;i++){
+     consider(x+i,y-r);consider(x+i,y+r);consider(x-r,y+i);consider(x+r,y+i);
+    }
+   }
+  }
+ }
+ Object.assign(actor,best||{x:735,y:430});
 }

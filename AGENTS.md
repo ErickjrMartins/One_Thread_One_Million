@@ -17,3 +17,5 @@ O projeto usa HTML, CSS, JavaScript e Canvas 2D. Preserve a ordem dos scripts cl
 Sirva a raiz com `python3 -m http.server 8000`. Rode `node --test tests/architecture.test.cjs` e verifique jogabilidade, controles de toque, saves anteriores e o console no navegador. Use `python3 tools/build_pc.py /caminho/Fashion_Factory_PC.zip` para gerar o ZIP offline.
 
 Consulte [ARQUITETURA.md](ARQUITETURA.md) para os pontos de extensão e [GAME_DESIGN.md](GAME_DESIGN.md) para as regras do jogo.
+
+Na v0.18.2, preserve os IDs das áreas e reservas de world.js, os corredores entre setores e o formato de save 19. Use CONFIG.width apenas para a sala individual e WorldAreas.width(S) para o limite horizontal da câmera. Verifique uma compra parcial retomada e a coleta no caixa após abrir as duas expansões.

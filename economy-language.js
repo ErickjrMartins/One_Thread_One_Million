@@ -21,3 +21,17 @@ I18n.addTranslations({
  'Compra da fábrica': ['Factory purchase', 'Fabrikkauf', 'Achat de l’usine', '购买工厂', '工場購入', 'Compra de la fábrica'],
  'Compra de área': ['Area purchase', 'Flächenkauf', 'Achat de zone', '购买区域', 'エリア購入', 'Compra de zona']
 });
+
+I18n.addTranslations({
+ 'Centro de produção avançada':['Advanced production center','Produktionszentrum','Centre de production avancée','先进生产中心','先進生産センター','Centro de producción avanzada'],
+ 'Centro comercial e distribuição':['Commerce & distribution center','Handels- und Vertriebszentrum','Centre commercial et distribution','商贸配送中心','商業・配送センター','Centro comercial y distribución'],
+ 'Instale as 5 linhas e o caixa':['Install all 5 lines and checkout','5 Linien und Kasse installieren','Installez les 5 lignes et la caisse','安装五条生产线和收银台','5ラインとレジを設置','Instala las 5 líneas y la caja'],
+ 'Compre o centro de produção avançada':['Buy advanced production first','Produktionszentrum kaufen','Achetez le centre de production','购买先进生产中心','先進生産センターを購入','Compra el centro de producción avanzada'],
+ 'Faltam {sum}':['{sum} left','Noch {sum}','Reste {sum}','还需 {sum}','残り {sum}','Faltan {sum}'],
+ 'Estampagem':['Printing','Textildruck','Impression','印花','プリント','Estampado'],
+ 'Calçados':['Footwear','Schuhe','Chaussures','鞋类','靴','Calzado'],
+ 'Bolsas e mochilas':['Bags & backpacks','Taschen & Rucksäcke','Sacs et sacs à dos','手袋和背包','バッグとリュック','Bolsos y mochilas'],
+ 'Embalagem':['Packaging','Verpackung','Emballage','包装','梱包','Embalaje'],
+ 'Atendimento':['Reception','Empfang','Accueil','接待','受付','Recepción'],
+ 'Expedição':['Shipping','Versand','Expédition','发货','出荷','Expedición']
+});

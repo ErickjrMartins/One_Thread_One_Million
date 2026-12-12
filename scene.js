@@ -160,7 +160,103 @@ const FactoryScene = (() => {
   });
  }
 
+ const rooms = new Map();
+ function extension(g, area) {
+  const green = !!area.buyers, accent = green ? '#159663' : '#2673cf';
+  floor(g,0,W,green ? ['#ffe091','#ffca72'] : ['#ff9950','#ffa458','#ffa052','#ff994d'],142,green?'#f9ba65':'#f89148');
+  box(g,0,0,W,281,0,gradient(g,0,280,'#c74045','#ff9080'));
+  box(g,0,234,W,23,0,accent,'#903736');
+  box(g,0,262,W,19,0,'#ffab26','#972f23');
+  box(g,0,0,W,49,0,gradient(g,0,49,'#ffcc40','#f06b13'),'#952d2a');
+  for(const sector of area.sectors){
+   const cx=sector.center-area.bounds.x;
+   const width=green && cx>1500 ? 218 : 400;
+   const start=width===218 ? cx-280 : cx-200;
+   box(g,start-12,82,width+24,149,35,'#ffac2c','#953131');
+   windowFrame(g,start,width,accent);
+   for(const slot of sector.slots){
+    const sx=slot.floor.x-area.bounds.x, sy=slot.floor.y;
+    g.save();
+    g.globalAlpha=.82;
+    g.setLineDash([18,10]);
+    box(g,sx-95,sy-73,190,80,21,'#ffffff22','#fffad9');
+    g.restore();
+   }
+  }
+  for(const cx of [38,684,1364,W-38]){
+   box(g,cx-42,26,84,264,24,'#7b22232b');
+   box(g,cx-32,35,64,242,16,'#ff9271','#a5362b');
+   box(g,cx-15,77,30,158,13,accent,'#ad4932');
+   box(g,cx-10,81,6,136,3,'#ffffff69');
+   for(const y of [27,246])box(g,cx-41,y,82,39,10,gradient(g,y,39,'#ffdc65','#ee7107'),'#99332b');
+  }
+  if(green){
+   box(g,1680,75,260,205,[42,42,0,0],'#ffa922','#962f31');
+   box(g,1694,89,232,191,[32,32,0,0],gradient(g,89,191,'#523443','#bb6b53'));
+   floorMat(g,1680,280,260,50,'#165043',accent,'#ffe49c');
+  }
+  floorMat(g,80,898,W-160,120,'#913e33',accent,'#fff1ad');
+  for(const x of [140,670,1350,1908]){
+   const sign=x<1000?-1:1;
+   for(const dx of [-14,14]){
+    g.save();
+    g.translate(x+dx,958);
+    g.scale(sign,1);
+    polygon(g,'#ffffff8a',[[-18,-22],[-4,-22],[16,0],[-4,22],[-18,22],[2,0]]);
+    g.restore();
+   }
+  }
+ }
+
+ function drawExtensions(g,view){
+  for(const area of WorldAreas.expansions){
+   const x=area.bounds.x;
+   if(x>view.right+50 || x+W<view.left || !S.areas[area.id].unlocked) continue;
+   if(!rooms.has(area.id)){
+    const layer=document.createElement('canvas');
+    layer.width=W;layer.height=H;
+    extension(layer.getContext('2d'),area);
+    rooms.set(area.id,layer);
+   }
+   g.drawImage(rooms.get(area.id),x,0);
+   for(const sector of area.sectors){
+    box(g,sector.center-150,35,300,48,20,'#fff1cd','#a14229');
+    const sx=sector.center;
+    box(g,sx-135,808,270,44,19,'#80342438');
+    box(g,sx-135,803,270,44,19,'#ffefc3','#b56531');
+    text(tr(sector.title),sx,832,22,'#753c28',244);
+    text(tr(sector.title),sector.center,67,24,'#80352d',272);
+   }
+  }
+ }
+
+ function gates(view,entries){
+  for(const area of WorldAreas.expansions){
+   const x=area.bounds.x, open=S.areas[area.id].passageOpen;
+   if(x>view.right+40 || x<view.left-40 || x>WorldAreas.width(S))continue;
+   const trim=area.buyers?'#188454':'#2859aa';
+   function pillar(top,foot){
+    entries.push({x,y:foot,width:76,height:foot-top,depth:foot,
+     shadow:{x,y:foot,rx:40,ry:12,alpha:.7},draw(){
+      box(ctx,x-23,top,52,foot-top,10,'#ac3f35','#77263b');
+      box(ctx,x-17,top,36,foot-top-6,9,'#ff8761');
+      box(ctx,x-13,top,8,foot-top-10,4,'#ffc380');
+      box(ctx,x-23,foot-42,52,35,7,trim);
+      box(ctx,x-25,foot-9,56,12,4,'#ffbe36','#98362f');
+     }});
+   }
+   pillar(0,area.passage.top-10);
+   pillar(area.passage.bottom-90,H);
+   if(!open){
+    box(ctx,x-23,850,24,210,5,'#7f3441');
+    for(let y=856;y<1050;y+=24)box(ctx,x-22,y,22,18,3,'#ffbd32');
+   }
+  }
+ }
+
  function draw(g, view) {
+  drawExtensions(g,view);
+  if(view.left>=W)return;
   if (!backdrop) {
    backdrop = document.createElement('canvas');
    backdrop.width = W;
@@ -211,5 +307,5 @@ const FactoryScene = (() => {
   g.restore();
  }
 
- return { draw, shadow, machineMotion };
+ return { draw, gates, shadow, machineMotion };
 })();
