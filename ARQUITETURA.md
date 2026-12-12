@@ -1,0 +1,46 @@
+# Arquitetura da Fashion Factory
+
+A distribuição continua em HTML, CSS, JavaScript clássico e Canvas. `index.html` carrega o catálogo e os sistemas antes de `game.js`. O empacotador PC usa a mesma ordem e incorpora os recursos em `JOGAR.html`.
+
+| Responsabilidade | Implementação |
+| --- | --- |
+| Inicialização e relógio de simulação | `game.js` |
+| Jogador e habilidades | `player.js` |
+| Controle da câmera e zoom | `camera.js`, `zoom.js` |
+| Cena e ordenação 2.5D | `scene.js`, `depth.js`, `render.js` |
+| Colisões e navegação | `movement.js` |
+| Transporte e inventário | `inventory.js` |
+| Catálogo e receitas | `catalog.js`, `production.js` |
+| Equipamentos, melhorias e expositores | `equipment.js`, `extras.js` |
+| Ajudantes e atendente | `employees.js`, `customers.js` |
+| Perfis de clientes e entregas | `customers.js`, `delivery.js` |
+| Saldo, transações e animação do caixa | `economy.js`, `cash.js` |
+| Regiões e progressão de compra | `world.js`, `progression.js` |
+| Persistência | `save.js` |
+| Áudio e traduções | `audio.js`, `i18n.js` |
+
+## Produtos, máquinas e produção
+
+O catálogo é indexado pelo identificador estável do produto. Cada registro associa nome traduzível, categoria, materiais, preço, capacidade, dependências, ativos e regras de transporte. As cinco linhas usam o adaptador de costura de `updateProduction()`. Seu estoque mantém os campos históricos de tecido processado e roupa pronta.
+
+O registro de equipamentos é a fonte das posições, limites físicos, pontos de interação, origem visual, sprites, preço e níveis. Os estados instalados são derivados de `built`, `extraDisplays` e `lines`. Para novas categorias, acrescente um adaptador que exponha os estoques de entrada e saída e os parâmetros das receitas do equipamento.
+
+`RecipeSystem.complete()` recebe entradas, saídas, os requisitos avaliados e os limites de saída. As quantidades da receita são verificadas antes de alterar qualquer recipiente. Os estoques de entrada e saída são distintos. Isso permite compartilhar uma entrada entre receitas sequenciais sem duplicar materiais, inclusive em fluxos com intermediários e embalagens.
+
+## Áreas, funcionários e compradores
+
+`WorldAreas` associa limites, área caminhável, entrada e saída, propriedade, preço e referência de cena. Colisão e navegação usam as áreas habilitadas na partida. Os dois registros futuros começam bloqueados, com compra como única forma de aquisição. Equipamentos incluem o identificador da área onde podem operar.
+
+Os três funcionários atuais mantêm suas chaves de save e ganham identificação, função, área e estado de atividade e pagamento. O perfil centraliza os parâmetros da função. O inventário, a pose, o alvo e a tarefa continuam no ator. Novos papéis podem receber comportamentos próprios no módulo de funcionários.
+
+O perfil do comprador controla o número de produtos, as quantidades, o tempo de espera, os recursos visuais e o movimento para os clientes existentes. Os compradores reservados têm identificadores estáveis e permanecem inativos. Contratos futuros devem emitir eventos a partir de seu estado persistido conforme concluírem as operações.
+
+## Eventos, finanças e saves
+
+`GameEvents.subscribe(tipo, listener)` retorna uma função de cancelamento. As notificações são entregues após o passo síncrono da simulação e incluem o tempo de jogo. Os produtores atuais publicam `productProduced`, `productSold`, `equipmentBought`, `equipmentUpgraded`, `employeeHired` e `orderDelivered`. Uma configuração futura do relógio também pode publicar `financeCycle`.
+
+O saldo permanece em `money` e muda por `Economy.post()` durante o jogo. O histórico recente é limitado a 128 registros e mantém identificador, origem, valor, chave de tradução e instante. Pagamentos recebidos pelo caixa permanecem pendentes até a coleta. Um pedido online entra no saldo quando termina a entrega da recompensa em dinheiro. Compras parciais e dinheiro em trânsito continuam no save.
+
+Missões e conquistas poderão consumir os eventos internos e usar `Economy.claimReward(tipo, id, valor)`. A chave estável de resgate é persistida junto com o saldo para impedir duplicatas. A ação completa deve ser gravada com `save()`. Recompensas, contratos e cobranças futuras ainda não têm fluxo de jogo ativo.
+
+A migração preserva o saldo, compras, atores, inventários, aparências, pedidos e contagens anteriores. O save v17 é copiado sob `fashionFactorySave01.backup.v17` antes da migração. Se já houver outro original na chave, uma cópia numerada guarda o novo JSON. Uma versão futura ou arquivo ilegível permanece na chave original até que o jogador escolha reiniciar. Se o armazenamento não aceitar o backup, a partida pode rodar em memória e o arquivo original fica protegido.

@@ -21,13 +21,13 @@ function renderUpgrades(){
   card.append(upgradeRow({id:'upgrade-'+key+'-carry',label:tr('Capacidade de carga'),description:cp>=3?tr('Carrega até {n} itens',{n:CONFIG.capacity[cp]}):tr('{from} → {to} itens na pilha',{from:CONFIG.capacity[cp],to:CONFIG.capacity[cp+1]}),level:cp,cost:CONFIG.carryPrice[cp],locked,action:()=>buySkill(key,'carry'),icon:'▣'}));content.append(card);
  }
  for(const p of PRODUCTS)if(isBuilt(p.id,'machine')){
-  const line=S.lines[p.id],sl=line.speedLevel,ql=line.quantityLevel,card=upgradeCard(tr('Máquina de costura'),ASSET_MANIFEST.sewing.src,p.name,'cardOrange'),number=n=>I18n.number(n,{maximumFractionDigits:1});
-  card.append(upgradeRow({id:'upgrade-'+p.id+'-speed',label:tr('Velocidade'),description:sl>=3?tr('{n}s por peça',{n:number(CONFIG.machineSeconds[sl])}):tr('{from}s → {to}s por peça',{from:number(CONFIG.machineSeconds[sl]),to:number(CONFIG.machineSeconds[sl+1])}),level:sl,cost:CONFIG.machineSpeedPrices[sl],action:()=>upgradeMachine(p.id,'speed'),icon:'◷'}));
-  card.append(upgradeRow({id:'upgrade-'+p.id+'-quantity',label:tr('Quantidade de produção'),description:ql>=3?tr('Guarda {n} peças prontas',{n:CONFIG.machineCapacity[ql]}):tr('{from} → {to} peças prontas',{from:CONFIG.machineCapacity[ql],to:CONFIG.machineCapacity[ql+1]}),level:ql,cost:CONFIG.machineQuantityPrices[ql],action:()=>upgradeMachine(p.id,'quantity'),icon:'▤'}));content.append(card);
+  const line=S.lines[p.id],speed=machineSettings(p.id,'speed'),quantity=machineSettings(p.id,'quantity'),sl=line.speedLevel,ql=line.quantityLevel,card=upgradeCard(tr('Máquina de costura'),ASSET_MANIFEST.sewing.src,p.name,'cardOrange'),number=n=>I18n.number(n,{maximumFractionDigits:1});
+  card.append(upgradeRow({id:'upgrade-'+p.id+'-speed',label:tr('Velocidade'),description:sl>=3?tr('{n}s por peça',{n:number(speed.values[sl])}):tr('{from}s → {to}s por peça',{from:number(speed.values[sl]),to:number(speed.values[sl+1])}),level:sl,cost:speed.prices[sl],action:()=>upgradeMachine(p.id,'speed'),icon:'◷'}));
+  card.append(upgradeRow({id:'upgrade-'+p.id+'-quantity',label:tr('Quantidade de produção'),description:ql>=3?tr('Guarda {n} peças prontas',{n:quantity.values[ql]}):tr('{from} → {to} peças prontas',{from:quantity.values[ql],to:quantity.values[ql+1]}),level:ql,cost:quantity.prices[ql],action:()=>upgradeMachine(p.id,'quantity'),icon:'▤'}));content.append(card);
  }
  for(const p of PRODUCTS)for(const site of displaySites(p)){
   const level=displayLevel(site),card=upgradeCard(site.extra?tr('Expositor extra'):tr('Expositor'),ASSET_MANIFEST['display_'+p.id].src,p.name,'cardTeal');
-  card.append(upgradeRow({id:'upgrade-'+site.id+'-capacity',label:tr('Capacidade de peças'),description:level>=3?tr('Guarda {n} peças',{n:displayCapacity(site)}):tr('{from} → {to} peças',{from:displayCapacity(site),to:CONFIG.displayCapacity[level+1]}),level,cost:CONFIG.displayUpgradePrices[level],action:()=>upgradeDisplay(site.id),icon:'▤'}));content.append(card);
+  card.append(upgradeRow({id:'upgrade-'+site.id+'-capacity',label:tr('Capacidade de peças'),description:level>=3?tr('Guarda {n} peças',{n:displayCapacity(site)}):tr('{from} → {to} peças',{from:displayCapacity(site),to:site.capacity[level+1]}),level,cost:site.upgrades.capacity.prices[level],action:()=>upgradeDisplay(site.id),icon:'▤'}));content.append(card);
  }
  content.scrollTop=scroll;const active=document.getElementById(focus);if(active&&!active.disabled)active.focus({preventScroll:true});
 }

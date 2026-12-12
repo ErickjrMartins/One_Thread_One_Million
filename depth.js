@@ -1,8 +1,8 @@
 'use strict';
 
 const SceneDepth = {
- equipment(id, box, draw) {
-  const x = box.x + box.w / 2, y = box.y + box.h;
+ equipment(id, box, draw, floor = {x: box.x + box.w / 2, y: box.y + box.h}) {
+  const {x,y} = floor;
   return { x, y, depth: y, width: box.w, height: box.h, draw,
    shadow: { x, y: y - 7, rx: box.w * .57, ry: 20, alpha: InstallationFX.groundShadow(id) }
   };

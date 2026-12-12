@@ -1,0 +1,13 @@
+# Mudanças da Fashion Factory
+
+## v0.18.1
+
+- Separação de inicialização, renderização, movimento, inventário, produção, equipamentos, clientes, funcionários e persistência.
+- Catálogo de produtos, registro de equipamentos, receitas com consumo atômico e estrutura para três áreas.
+- Registro de transações, eventos do jogo, ciclo de tempo ativo e proteção persistente para resgates futuros.
+- Migração para o formato de save 18 com backup do JSON anterior e manutenção da versão offline para PC.
+
+## v0.18.0
+
+- Cenário Cozy Cartoon 2.5D com sombras, ordem de desenho por profundidade, transições de câmera e efeitos de coleta e costura.
+- Pacote offline para PC e verificação dos saves da v0.17.5.

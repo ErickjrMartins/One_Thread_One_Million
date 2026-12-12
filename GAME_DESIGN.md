@@ -1,4 +1,4 @@
-# Fashion Factory v0.18.0
+# Fashion Factory v0.18.1
 
 O jogador começa com R$ 550 e abre linhas de produção comprando equipamentos e vendendo peças. Cada linha tem estoque de tecido, máquina e expositor. A fábrica produz saias, calças, blusas, bonés e meias, e aceita cargas mistas. Prazos, desbloqueios, preços e capacidades seguem os valores da v0.17.5.
 
@@ -14,4 +14,16 @@ O mapa continua com 2.048 × 1.153 unidades. As coordenadas de jogo ficam no pla
 
 Novas áreas podem acrescentar cenários e entradas na fila sem mudar a renderização de atores, efeitos ou interface. O catálogo e o estado de cada novo equipamento devem ter identificadores estáveis e regras próprias de interação. As áreas de produção avançada e distribuição comercial ficam planejadas para etapas futuras.
 
-O formato de save continua na versão interna 17. Os controles são WASD, setas, roda do mouse e joystick em tela de toque. O afastamento máximo é de 20%, limitado pelo tamanho do mapa.
+Os controles são WASD, setas, roda do mouse e joystick em tela de toque. O afastamento máximo é de 20%, limitado pelo tamanho do mapa.
+
+## Regiões e economia
+
+| Região | Estado na v0.18.1 | Propriedade planejada |
+| --- | --- | --- |
+| Estabelecimento original | Aberto com as mesmas regras de produção e loja | Aluguel e opção de compra definitiva em etapa futura |
+| Centro de produção avançada | Registro reservado | Compra permanente |
+| Centro comercial e distribuição | Registro reservado | Compra permanente |
+
+O jogo continua usando R$ 550 iniciais e os preços da v0.18.0. Equipamentos e contratações são pagos aos poucos. Receitas da loja são adicionadas ao saldo na coleta do balcão. O tempo financeiro acompanha o tempo de jogo ativo, e o ciclo permanece desativado até que as cobranças sejam implementadas.
+
+O formato de save interno é o 18. A primeira gravação após a migração de um save do formato 17 preserva o JSON original em uma chave de backup do mesmo armazenamento.
