@@ -30,6 +30,7 @@ function renderUpgrades(){
   card.append(upgradeRow({id:'upgrade-'+site.id+'-capacity',label:tr('Capacidade de peças'),description:level>=3?tr('Guarda {n} peças',{n:displayCapacity(site)}):tr('{from} → {to} peças',{from:displayCapacity(site),to:site.capacity[level+1]}),level,cost:site.upgrades.capacity.prices[level],action:()=>upgradeDisplay(site.id),icon:'▤'}));content.append(card);
  }
  workshopCards(content);
+ packingCards(content);
  content.scrollTop=scroll;const active=document.getElementById(focus);if(active&&!active.disabled)active.focus({preventScroll:true});
 }
 
@@ -108,4 +109,121 @@ function workshopCards(content){
   }
   content.append(card);
  }
+}
+
+function packingCards(content){
+ for(const n of packingNodes){
+  if(!packInstalled(n.id)||!n.levels.length)continue;
+  const sprite=ASSET_MANIFEST[EquipmentCatalog.get(n.id).sprites.body];
+  const card=upgradeCard(tr(n.label),sprite.src,tr('Expedição'),'cardTeal');
+  for(const key of n.levels){
+   const level=S.packing.levels[key],values=CONFIG.packaging[key];
+   const format=i=>I18n.number(values[i],{maximumFractionDigits:1})+(key==='seconds'?' s':'');
+   card.append(upgradeRow({id:n.id+'-'+key,level,icon:key==='seconds'?'◷':'▣',
+    label:tr(key==='seconds'?'Velocidade':'Capacidade'),cost:CONFIG.packaging.prices[level],
+    description:format(level)+(level<3?' → '+format(level+1):''),
+    action:()=>{if(upgradePacking(n,key))renderUpgrades();}}));
+  }
+  content.append(card);
+ }
+}
+const packOpen=document.getElementById('packOpen');
+function inRecipeRange(){
+ return packInstalled('packing') && distance(S.player,packingNodes[1])<175;
+}
+function refreshPackButton(){
+ const area=packingNodes.find(n=>nearPacking(n.id)) || (inRecipeRange()?packingNodes[1]:null);
+ const visible=S.sex && (area||S.player.packages.length||S.player.emptyBoxes||
+  (packInstalled('packing')&&distance(S.player,packingOutput)<65));
+ packOpen.hidden=!visible;
+ if(visible)packOpen.textContent='📦 '+tr(area?.label||'Caixas');
+}
+packOpen.onclick=()=>{
+ if(paused||!S.sex)return;
+ panelOpen('packScreen');renderPacking();
+};
+document.getElementById('packClose').onclick=()=>panelClose('packScreen');
+
+function renderPacking(){
+ const p=S.packing,a=S.player,list=document.getElementById('packList');
+ const store=nearPacking('dispatch'),counter=nearPacking('reception');
+ const space=capacity(a)-carryCount(a);
+ const name=id=>id==='empty_box'?tr('Caixa vazia'):ProductCatalog.get(id).name;
+ const summary=items=>Object.entries(items).map(([id,n])=>n+' × '+name(id)).join(' · ');
+ document.getElementById('packTitle').textContent=tr(counter?'Balcão comercial':store?'Expedição':'Caixas');
+ const scroll=list.scrollTop;list.replaceChildren();
+ function row(title,detail='',sprite){
+  const r=uiElement('article');
+  if(sprite){
+   const picture=uiElement('img');picture.src=AssetURL(ASSET_MANIFEST[sprite].src);picture.alt='';r.append(picture);
+  }
+  r.append(uiElement('strong','',title),uiElement('div','',detail));list.append(r);return r;
+ }
+ function button(r,title,action,disabled=false){
+  const btn=uiElement('button','',tr(title));btn.disabled=disabled;
+  btn.onclick=()=>{
+   if(action()){burst(a.x,a.y-40,'#ffe792');renderPacking();refreshHUD();}
+  };
+  r.append(btn);return btn;
+ }
+ function boxRow(box){
+  return row('#'+box.id+' · '+I18n.money(box.value),summary(box.contents),'sealed_box');
+ }
+ if(store||counter){
+  const totals={};let value=0;
+  for(const box of p.stored){
+   value+=box.value;
+   for(const [id,n] of Object.entries(box.contents))totals[id]=(totals[id]||0)+n;
+  }
+  row(tr('Caixas')+' '+p.stored.length+'/'+packLimit('stored')+' · '+tr('Vagas')+' '+(packLimit('stored')-p.stored.length),
+   tr('Valor estimado')+' '+I18n.money(value)+' · '+(summary(totals)||'—'));
+ }
+ if(inRecipeRange()){
+  const r=row(tr('Embaladora')+' · '+(p.input.empty_box||0)+'/1 📦 · '+packageCount(depositedGoods())+'/'+CONFIG.packaging.units,
+   summary(depositedGoods()));
+  const select=uiElement('select');
+  select.setAttribute('aria-label',tr('Próxima receita'));
+  select.add(new Option(tr('Produtos mistos'),''));
+  for(const [id,product] of ProductCatalog){
+   const option=new Option(product.name,id);
+   option.disabled=Object.keys(depositedGoods()).some(key=>key!==id);
+   select.add(option);
+  }
+  select.value=p.selection;
+  select.disabled=!!p.elapsed;
+  select.onchange=()=>{
+   if(select.value && Object.keys(depositedGoods()).some(id=>id!==select.value))return renderPacking();
+   p.selection=select.value;save();
+  };
+  r.append(select);
+  for(const box of p.output)boxRow(box);
+ }
+ if(!counter){
+  const carried=row(tr('Carga atual')+' '+carryCount(a)+'/'+capacity(a),tr('Caixas vazias')+' × '+a.emptyBoxes);
+  if(nearPacking("empty-boxes"))button(carried,"Retirar",()=>packTransfer(true),!p.empty||!space);
+  if(a.emptyBoxes && store)button(carried,'Guardar',()=>{
+   p.returns.empty_box=(p.returns.empty_box||0)+a.emptyBoxes;a.emptyBoxes=0;save();return true;
+  });
+  for(const box of a.packages){
+   const r=boxRow(box);
+   if(store)button(r,'Guardar',()=>storePackage(box.id),p.stored.length>=packLimit('stored'));
+  }
+ }
+ if(store||counter)for(const box of p.stored){
+  const r=boxRow(box);
+  if(store){
+   button(r,'Retirar',()=>collectPackage(box.id),space<2);
+   const unpack=button(r,'Desempacotar',()=>unpackPackage(box.id));
+   unpack.className='unpack';
+   unpack.onclick=()=>{
+    unpack.disabled=true;
+    button(r,'Confirmar',()=>unpackPackage(box.id));
+   };
+  }
+ }
+ if(store&&packageCount(p.returns)){
+  row(tr('Devoluções'),summary(p.returns));
+  for(const id of Object.keys(p.returns))button(list,name(id),()=>takeReturn(id),space<1);
+ }
+ list.scrollTop=scroll;
 }

@@ -16,6 +16,8 @@ function revealAllowed(n){
 function progressionHint(){
  const n=nextNode();
  if(!n){
+  const pack=nextPackingNode();
+  if(pack && S.player.x>=distribution.bounds.x)return tr("Disponível: {label}",{label:tr(pack.label)});
   const station=nextWorkshopNode();
   if(station)return tr('Disponível: {label}',{label:tr(station.label)});
   const area=WorldAreas.expansions.find(a=>!S.areas[a.id].unlocked);
@@ -36,6 +38,8 @@ function revealSpace(node){if(S.revealed[node.id])return;S.revealed[node.id]=tru
 
 function updatePurchases(dt){
  updateExpansion(dt);
+ const pack=nextPackingNode();
+ if(pack && distance(S.player,pack)<58)payNode(pack,dt);
  const station=nextWorkshopNode();
  if(station && distance(S.player,station)<58)payNode(station,dt);
  const n=nextNode();if(n&&!S.revealed[n.id]&&revealAllowed(n))revealSpace(n);
@@ -46,6 +50,7 @@ function updatePurchases(dt){
 }
 
 function payNode(n,dt){
+ if(n.kind==="packaging"&&nextPackingNode()?.id!==n.id)return;
  if(n.kind==="workshop"&&nextWorkshopNode()?.id!==n.id)return;
  if(S.built[n.id]||(n.kind==='extraDisplay'&&(!S.extraOffer||S.extraOffer.id!==n.id||S.playTime>=S.extraOffer.expiresAt)))return;
  const payment=Math.min(S.money,Math.max(0,n.price-(S.paid[n.id]||0)),dt*CONFIG.payRate);if(payment<=0)return;

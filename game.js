@@ -17,6 +17,7 @@ function update(dt){
  updatePurchases(dt);
  Extras.update(dt);
  updateProduction(dt);
+ updatePacking(dt);
  interactActor(S.player,dt);
  updateHelper(dt);
  updateCustomers(dt);
@@ -56,6 +57,7 @@ window.addEventListener('pagehide',()=>{if(S.sex&&!Ads.busy)save();});
 setInterval(()=>{if(S.sex&&!Ads.busy)save();},5000);Ads.init();Intro.start();requestAnimationFrame(tick);
 
 function refreshHUD(){
+ refreshPackButton();
  const a=S.player;moneyEl.textContent=I18n.number(Math.floor(CashFlow.shownMoney));
  hintEl.textContent=Camera.active?tr('Novo espaço: {label}',{label:I18n.nodeLabel(Camera.active)}):S.sex?progressionHint():tr('Use WASD / setas para andar');
  document.getElementById('inventory').textContent=tr('Carga {count}/{capacity} • {rolls} tecidos · {clothes} peças',{count:carryCount(a),capacity:capacity(a),rolls:a.rolls.qty,clothes:a.clothes.qty});
@@ -63,6 +65,7 @@ function refreshHUD(){
  document.getElementById('boostSeconds').textContent=tr('{n}s',{n:Math.ceil(S.bootsRemaining)});
 }
 I18n.onChange=()=>{
+ if(!document.getElementById("packScreen").classList.contains("hidden"))renderPacking();
  updateAudioButton();refreshHUD();
  if(!document.getElementById('upgradeScreen').classList.contains('hidden'))renderUpgrades();
  if(!document.getElementById('skinScreen').classList.contains('hidden'))Skins.render();

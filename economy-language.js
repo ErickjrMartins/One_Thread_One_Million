@@ -57,3 +57,21 @@ I18n.addTranslations({
  'Próxima receita':['Next recipe','Nächstes Rezept','Prochaine recette','下个配方','次のレシピ','Próxima receta'],
  'Entrada':['Input storage','Materiallager','Stock entrant','原料容量','材料保管','Entrada']
 });
+
+I18n.addTranslations({
+ 'Caixas vazias':['Empty boxes','Leere Kartons','Cartons vides','空箱','空箱','Cajas vacías'],
+ 'Caixa vazia':['Empty box','Leerer Karton','Carton vide','空箱','空箱','Caja vacía'],
+ 'Caixas':['Boxes','Kartons','Cartons','箱子','箱','Cajas'],
+ 'Embaladora':['Box packer','Verpackungsmaschine','Emballeuse','包装机','梱包機','Empacadora'],
+ 'Balcão comercial':['Trade desk','Handelsschalter','Comptoir commercial','商务柜台','商談窓口','Mostrador comercial'],
+ 'Vagas':['Free slots','Freie Plätze','Places libres','空位','空き','Espacios libres'],
+ 'Valor estimado':['Estimated value','Schätzwert','Valeur estimée','估计价值','見積額','Valor estimado'],
+ 'Produtos mistos':['Mixed goods','Gemischte Waren','Produits variés','混合商品','混載','Productos mixtos'],
+ 'Carga atual':['Current load','Ladung','Charge actuelle','当前负载','積載量','Carga actual'],
+ 'Guardar':['Store','Einlagern','Ranger','存放','保管','Guardar'],
+ 'Retirar':['Collect','Abholen','Retirer','取出','受け取る','Recoger'],
+ 'Desempacotar':['Unpack','Auspacken','Déballer','拆包','開封','Desempacar'],
+ 'Confirmar':['Confirm','Bestätigen','Confirmer','确认','確定','Confirmar'],
+ 'Devoluções':['Returns','Rückgaben','Retours','退回物品','返却品','Devoluciones'],
+ 'Capacidade':['Capacity','Kapazität','Capacité','容量','容量','Capacidad']
+});

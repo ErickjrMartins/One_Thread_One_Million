@@ -149,7 +149,8 @@ function sceneEntries() {
   const {id, box, kind, type, sprites} = equipment;
   const product = ProductCatalog.get(type);
   let paint;
-  if(equipment.group)paint=()=>InstallationFX.draw(id,box,()=>drawWorkshop(equipment));
+  if(kind==="packaging")paint=()=>InstallationFX.draw(id,box,()=>drawPackingSite(equipment));
+  else if(equipment.group)paint=()=>InstallationFX.draw(id,box,()=>drawWorkshop(equipment));
   else if (kind === 'checkout') {
    paint = () => InstallationFX.draw(id,box,()=>{
     img(sprites.body,box.x,box.y,box.w,box.h);
@@ -189,6 +190,11 @@ function draw(){
  if(S.extraOffer){marker(S.extraOffer);text(tr('OFERTA · {seconds}s',{seconds:Math.ceil(S.extraOffer.expiresAt-S.playTime)}),S.extraOffer.x,S.extraOffer.y+56,14,'#c54f32');}
  if(!S.cashier&&S.revealed.cashier)marker(cashierNode());
  drawExpansionMarker(view);
+ if(packInstalled("packing")&&view.right>packingOutput.x-45&&view.left<packingOutput.x+45){
+  const {x,y}=packingOutput;groundCorners(x,y,"#11674d",.56);
+  if(S.packing.output.length)img("sealed_box",x-22,y-37,44,42);
+  else text("↓",x,y+6,22);
+ }
  drawAdPad();
  for(const n of workshopNodes){
   const site=EquipmentCatalog.get(n.id),p=site.pickup;
@@ -228,8 +234,13 @@ function compactMarker(node,point,label,locked,view){
  const color=locked?'#84372d':'#136048';
  groundCorners(x,y,color,.85);
  ctx.save();
- const offset=near?191:126;
- ctx.translate(x,y-offset+Math.sin(S.playTime*3)*2);
+ const ceiling=view.top+(CW<640?142:88)/zoom;
+ const top=Math.max(y-(near?191:126),ceiling);
+ if(top>y-90){
+  // Keep the label beside the pad when the HUD leaves too little vertical space.
+  const side=x+194<view.right?1:-1;
+  ctx.translate(x+side*110,y-64);
+ }else ctx.translate(x,top+Math.sin(S.playTime*3)*2);
  ctx.fillStyle='#fff6d8';ctx.strokeStyle=color;ctx.lineWidth=2;
  ctx.beginPath();ctx.roundRect(-81,0,162,65,15);ctx.fill();ctx.stroke();
  text(label,0,20,15,color,148);
@@ -241,6 +252,8 @@ function compactMarker(node,point,label,locked,view){
  ctx.restore();
 }
 function drawExpansionMarker(view){
+ const pack=nextPackingNode();
+ if(pack)compactMarker(pack,pack,tr(pack.label),false,view);
  const a=WorldAreas.expansions.find(a=>!S.areas[a.id].unlocked);
  if(a){
   const ready=expansionAvailable(a);
@@ -286,4 +299,35 @@ function drawExpansionCelebration(){
  }
  text(tr(active.label),CW/2,CH*.42,34,'#953538',CW*.86);
  ctx.restore();
+}
+
+function drawPackingSite(site){
+ const p=S.packing,{box:b,floor:f,id}=site;
+ const working=id==='packing'&&p.elapsed>0;
+ img(site.sprites.body,b.x,b.y+(working?Math.sin(p.elapsed*20)*2:0),b.w,b.h);
+ if(id==='reception'){
+  text('📦 '+p.stored.length+'/'+packLimit('stored'),f.x,f.y-28,15);return;
+ }
+ if(id==='packing'){
+  const ratio=Math.min(1,p.elapsed/packLimit('seconds'));
+  if(p.input.empty_box){
+   const size=36-6*Math.sin(ratio*Math.PI);
+   img(ratio>.78?'sealed_box':'empty_box',f.x-size/2,f.y-54-size,size,size);
+  }
+  if(working){
+   ctx.fillStyle='#744238';ctx.fillRect(f.x-55,b.y-5,110,8);
+   ctx.fillStyle='#74ed94';ctx.fillRect(f.x-55,b.y-5,110*ratio,8);
+  }
+  text((p.input.empty_box||0)+' 📦  ·  '+packageCount(depositedGoods())+'/'+CONFIG.packaging.units+
+   '  →  '+p.output.length+'/'+packLimit('output'),f.x,f.y+16,15);
+  return;
+ }
+ const raw=id==='empty-boxes',count=raw?p.empty:p.stored.length;
+ const max=packLimit(raw?'empty':'stored'),cols=Math.ceil(max/3);
+ const width=Math.min(36,100/cols);
+ for(let i=0;i<count;i++){
+  const x=f.x+(i%cols-cols/2)*width,y=f.y-16-Math.floor(i/cols)*(raw?40:32);
+  img(raw?'empty_box':'sealed_box',x,y-29,width,29);
+ }
+ text(count+'/'+max,f.x,f.y+16,16);
 }

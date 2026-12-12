@@ -18,7 +18,7 @@ Sirva a raiz com `python3 -m http.server 8000`. Rode `node --test tests/architec
 
 Consulte [ARQUITETURA.md](ARQUITETURA.md) para os pontos de extensão e [GAME_DESIGN.md](GAME_DESIGN.md) para as regras do jogo.
 
-Na v0.18.3, preserve os IDs das áreas e reservas de world.js, os corredores entre setores e o formato de save 20. Use CONFIG.width apenas para a sala individual e WorldAreas.width(S) para o limite horizontal da câmera. Verifique uma compra parcial retomada e a coleta no caixa após abrir as duas expansões.
+Na v0.18.4, preserve os IDs das áreas e reservas de world.js, os corredores entre setores e o formato de save 21. Use CONFIG.width apenas para a sala individual e WorldAreas.width(S) para o limite horizontal da câmera. Verifique uma compra parcial retomada e a coleta no caixa após abrir as duas expansões.
 
 ## Regras permanentes da produção avançada
 
@@ -26,3 +26,10 @@ Na v0.18.3, preserve os IDs das áreas e reservas de world.js, os corredores ent
 - Preserve o marcador compacto, o cadeado com contagem e o raio de pagamento de 58 unidades. Não debite parcelas enquanto houver requisito pendente.
 - Mantenha PRODUCTS para as cinco linhas originais. Use ProductCatalog para comércio e inventário. Não reinicie job ao selecionar outra receita. Preserve os limites compartilhados, o consumo atômico e a cobrança no caixa.
 - Separe o produto sneakers do bônus. Ao expirar o bônus, inicie o prazo de publicidade com tempo ativo e persista bootsNext. Teste a recarga antes e depois da expiração.
+
+## Regras permanentes de embalagem
+
+- Preserve os quatro IDs comerciais em CONFIG.packaging.order. Compras somente após aquisição da área comercial. Nunca inclua novos equipamentos comerciais na contagem dos 16 originais.
+- Uma caixa lacrada tem um único dono por vez entre saída, jogador e expedição. Transfira o objeto identificado, preservando conteúdo, valor e vínculo contratual. A estimativa do balcão nunca entra no saldo.
+- Respeite o peso da carga em carryCount e valide o conjunto completo em RecipeSystem.complete. Desempacotamento devolve tudo à bandeja persistente em uma operação.
+- Teste migração do formato 20, recarga durante embalagem e transporte, limites de saída e prateleira, eventos e integridade dos produtos antes de alterar o fluxo.
