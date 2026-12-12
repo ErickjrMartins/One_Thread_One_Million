@@ -10,7 +10,7 @@ const Camera = {
  bound(p) {
   const hx = Math.min(W / 2, CW / zoom / 2);
   const hy = Math.min(H / 2, CH / zoom / 2);
-  return { x: Math.max(hx, Math.min(W - hx, p.x)), y: Math.max(hy, Math.min(H - hy, p.y)) };
+  return { x: Math.max(hx, Math.min(WorldAreas.width(S) - hx, p.x)), y: Math.max(hy, Math.min(H - hy, p.y)) };
  },
  mix(from, target, t) {
   return { x: from.x + (target.x - from.x) * t, y: from.y + (target.y - from.y) * t };

@@ -1,5 +1,11 @@
 # Mudanças da Fashion Factory
 
+## v0.18.2
+
+- Duas expansões permanentes com passagens físicas, setores reservados, compra gradual, apresentação de câmera e traduções.
+- Save 19 com backup, recuperação de posição e navegação entre salas.
+- Testes e capturas no [relatório](RELATORIO_V0.18.2.md).
+
 ## v0.18.1
 
 - Separação de inicialização, renderização, movimento, inventário, produção, equipamentos, clientes, funcionários e persistência.

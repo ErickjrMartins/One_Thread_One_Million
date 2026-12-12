@@ -14,7 +14,7 @@ function revealAllowed(n){
  return line.produced>0&&S.playTime-(line.created.machine||0)>=rule.equipmentDelay;
 }
 function progressionHint(){
- const n=nextNode();if(!n)return tr('Todas as linhas abertas! Produza, abasteça e atenda no balcão.');
+ const n=nextNode();if(!n){const area=WorldAreas.expansions.find(a=>!S.areas[a.id].unlocked);if(area)return '↘ '+tr(area.label);return tr('Todas as linhas abertas! Produza, abasteça e atenda no balcão.');}
  if(S.revealed[n.id])return tr('Disponível: {label}',{label:I18n.nodeLabel(n)});
  const rule=ProductCatalog.get(n.type)?.unlock;
  if(n.kind==='rack'&&rule.previousProduct){
@@ -28,6 +28,7 @@ function progressionHint(){
 function revealSpace(node){if(S.revealed[node.id])return;S.revealed[node.id]=true;Camera.show(node);toast('Novo espaço: {label}',{label:()=>I18n.nodeLabel(node)});burst(node.x,node.y,'#64f6a4');save();}
 
 function updatePurchases(dt){
+ updateExpansion(dt);
  const n=nextNode();if(n&&!S.revealed[n.id]&&revealAllowed(n))revealSpace(n);
  if(n&&S.revealed[n.id]&&distance(S.player,n)<58)payNode(n,dt);
  if(!S.helper&&helperAvailable()){const node=helperNode();revealSpace(node);if(distance(S.player,node)<58)payNode(node,dt);}
@@ -52,4 +53,29 @@ function payNode(n,dt){
   GameEvents.emit(hire?'employeeHired':'equipmentBought',{id:n.id,product:n.type??null,price:n.price});
   if(!InstallationFX.start(n)){burst(n.x,n.y,'#5effa0');sound(900,.15);}toast('Comprado: {label}',{label:()=>I18n.nodeLabel(n)});save();
  }
+}
+
+function expansionAvailable(area) {
+ return area === WorldAreas.definitions[1] ? !nextNode() : S.areas['advanced-production'].unlocked;
+}
+
+function updateExpansion(dt) {
+ const area = WorldAreas.expansions.find(a => !S.areas[a.id].unlocked);
+ if (!area || !expansionAvailable(area) || distance(S.player, area.marker) >= 58) return;
+ const paid = S.paid[area.id] || 0, remaining = area.price - paid;
+ const amount = Math.min(remaining, S.money, CONFIG.expansions.rate * dt);
+ if (remaining > 0) {
+  if (amount <= 0 || !Economy.post(S, 'areaPurchase', -amount, area.id)) return;
+  S.paid[area.id] = amount === remaining ? area.price : paid + amount;
+  GameAudio.payment();
+  if (remaining - amount > 1e-8) return;
+  S.paid[area.id] = area.price;
+ }
+ Object.assign(S.areas[area.id], {unlocked:true, ownership:'purchased', passageOpen:true, unlockEvent:true});
+ save();
+ GameEvents.emit('areaUnlocked', {id:area.id, price:area.price});
+ stopInputs();
+ Camera.show({id:area.id, label:area.label, x:area.bounds.x+750, y:300});
+ toast('Novo espaço: {label}', {label:()=>tr(area.label)});
+ sound(900,.2);
 }

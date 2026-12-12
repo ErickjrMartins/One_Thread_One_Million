@@ -52,6 +52,7 @@ document.querySelectorAll('[data-seller]').forEach(el=>el.onclick=()=>{
 const loaded=SaveSystem.load();if(loaded){S=loaded;move(S.player,0,0);for(const h of helpers())move(h,0,0);overlay.classList.add('hidden');save();if(S.sellerSelectionPending)openSellerChoice();}
 bindExtraPanels();GameAudio.init();audioOn=GameAudio.enabled;updateAudioButton();CashFlow.resetVisual();
 for(const name of ['pointerdown','keydown'])document.addEventListener(name,e=>{if(S.sex||e.target.closest?.('[data-sex]'))GameAudio.unlock();},{capture:true,passive:true});
+window.addEventListener('pagehide',()=>{if(S.sex&&!Ads.busy)save();});
 setInterval(()=>{if(S.sex&&!Ads.busy)save();},5000);Ads.init();Intro.start();requestAnimationFrame(tick);
 
 function refreshHUD(){

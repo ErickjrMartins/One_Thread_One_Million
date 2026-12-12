@@ -19,3 +19,4 @@ const EXTRA_DISPLAYS={skirt:{x:1725,y:575,w:145,h:150},jeans:{x:1375,y:830,w:145
 
 const DOOR_ENTRY={x:1630,y:285},DOOR_FOYER={x:1630,y:390};
 CONFIG.displayCapacity=[8,11,14,17];CONFIG.displayUpgradePrices=[200,400,600];
+CONFIG.expansions = {production: 5000, commercial: 8000, rate: 500};

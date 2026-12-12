@@ -29,7 +29,7 @@ O registro de equipamentos é a fonte das posições, limites físicos, pontos d
 
 ## Áreas, funcionários e compradores
 
-`WorldAreas` associa limites, área caminhável, entrada e saída, propriedade, preço e referência de cena. Colisão e navegação usam as áreas habilitadas na partida. Os dois registros futuros começam bloqueados, com compra como única forma de aquisição. Equipamentos incluem o identificador da área onde podem operar.
+`WorldAreas` associa limites, área caminhável, entrada e saída, propriedade, preço e referência de cena. Colisão e navegação usam as áreas habilitadas na partida. As duas expansões começam bloqueados, com compra como única forma de aquisição. Equipamentos incluem o identificador da área onde podem operar.
 
 Os três funcionários atuais mantêm suas chaves de save e ganham identificação, função, área e estado de atividade e pagamento. O perfil centraliza os parâmetros da função. O inventário, a pose, o alvo e a tarefa continuam no ator. Novos papéis podem receber comportamentos próprios no módulo de funcionários.
 
@@ -44,3 +44,9 @@ O saldo permanece em `money` e muda por `Economy.post()` durante o jogo. O hist�
 Missões e conquistas poderão consumir os eventos internos e usar `Economy.claimReward(tipo, id, valor)`. A chave estável de resgate é persistida junto com o saldo para impedir duplicatas. A ação completa deve ser gravada com `save()`. Recompensas, contratos e cobranças futuras ainda não têm fluxo de jogo ativo.
 
 A migração preserva o saldo, compras, atores, inventários, aparências, pedidos e contagens anteriores. O save v17 é copiado sob `fashionFactorySave01.backup.v17` antes da migração. Se já houver outro original na chave, uma cópia numerada guarda o novo JSON. Uma versão futura ou arquivo ilegível permanece na chave original até que o jogador escolha reiniciar. Se o armazenamento não aceitar o backup, a partida pode rodar em memória e o arquivo original fica protegido.
+
+## Expansões da v0.18.2
+
+Cada sala usa CONFIG.width como módulo. WorldAreas.width(S) limita a câmera à parte adquirida. A faixa entre dois pisos só aceita os pés do personagem dentro de passage. A navegação divide caminhos longos nos pontos de acesso e inclui as áreas abertas na chave do cache. Os pisos e paredes são preparados sob demanda e os pilares laterais participam da fila de profundidade.
+
+WorldAreas.definitions contém setores e reservas com box, floor e interaction em coordenadas globais. As reservas são transitáveis. A rota buyers é exclusiva da distribuição e continua inativa. CONFIG.expansions centraliza custos e taxa de pagamento. updateExpansion usa Economy.post com areaPurchase e salva S.paid e S.areas antes de emitir areaUnlocked. Na versão 19, unlocked determina ownership, passageOpen e unlockEvent ao restaurar. O carregamento não reproduz eventos.
