@@ -55,7 +55,8 @@ function drawShoppingBag(x,y){img('shopping_bag',x-13,y-1,26,34);}
 function drawCustomer(c){ctx.save();ctx.globalAlpha*=doorOpacity(c);drawCustomerContents(c);ctx.restore();}
 function drawCustomerContents(c){
  const pose=c.pose||{direction:'down',moving:false,distance:0};let direction=pose.direction==='up'?2:pose.direction==='left'||pose.direction==='right'?1:0;
- if(!CustomerSprites.draw(ctx,c)){
+ if(c.retailVIP)drawCommercialVisitor(c);
+ else if(!CustomerSprites.draw(ctx,c)){
   const f=CUSTOMER_FRAMES[(c.model??c.id%5)*3+direction],h=CONFIG.customerHeight,w=f.w/f.h*h;
   ctx.save();ctx.translate(c.x,c.y);if(pose.direction==='left')ctx.scale(-1,1);if(customerAtlas.complete&&customerAtlas.naturalWidth)ctx.drawImage(customerAtlas,f.x,f.y,f.w,f.h,-w/2,-h,w,h);ctx.restore();
  }
@@ -168,6 +169,7 @@ function sceneEntries() {
  for (const h of helpers()) entries.push(SceneDepth.actor(h,()=>drawActor(h)));
  if (S.cashier?.variant) entries.push(SceneDepth.actor(S.cashier,drawCashier));
  if (S.delivery) entries.push(SceneDepth.actor(S.delivery,drawDelivery,doorOpacity(S.delivery)));
+ for(const b of [S.commerce.buyer,S.commerce.courier])if(b)entries.push(SceneDepth.actor(b,()=>drawCommercialVisitor(b)));
  for (const c of S.customers) entries.push(SceneDepth.actor(c,()=>drawCustomer(c),doorOpacity(c)));
  return entries;
 }
@@ -318,7 +320,7 @@ function drawPackingSite(site){
    ctx.fillStyle='#744238';ctx.fillRect(f.x-55,b.y-5,110,8);
    ctx.fillStyle='#74ed94';ctx.fillRect(f.x-55,b.y-5,110*ratio,8);
   }
-  text((p.input.empty_box||0)+' 📦  ·  '+packageCount(depositedGoods())+'/'+CONFIG.packaging.units+
+  text((p.input.empty_box||0)+' 📦  ·  '+packageCount(depositedGoods())+"/"+(ContractSystem.target()?.size??CONFIG.packaging.units)+
    '  →  '+p.output.length+'/'+packLimit('output'),f.x,f.y+16,15);
   return;
  }
@@ -330,4 +332,39 @@ function drawPackingSite(site){
   img(raw?'empty_box':'sealed_box',x,y-29,width,29);
  }
  text(count+'/'+max,f.x,f.y+16,16);
+}
+
+// Each view has its own pose. Legs pivot independently from the hem, with a planted support foot.
+function drawCommercialVisitor(b){
+ const pose=b.pose,side=['left','right'].includes(pose.direction);
+ const view=side?pose.direction:pose.direction==='up'?'back':'front';
+ const sprite=images[b.profile+'_'+view];
+ if(!sprite?.naturalWidth)return;
+ const h=CONFIG.customerHeight,w=sprite.naturalWidth*h/sprite.naturalHeight;
+ const phase=pose.distance*Math.PI/32,step=pose.moving?Math.sin(phase):0;
+ const hem=b.profile==='vip_buyer'?.87:b.profile==='boutique_owner'?.76:.72;
+ const leg=h*(1-hem),source=sprite.naturalHeight*hem;
+ ctx.save();ctx.translate(b.x,b.y);
+ if(!pose.moving)ctx.drawImage(sprite,-w/2,-h,w,h);
+ else{
+  for(const sign of [-1,1]){
+   const swing=step*sign;
+   ctx.save();
+   ctx.translate(sign*w*.1,-leg);
+   ctx.rotate(swing*(side?.38:.07));
+   ctx.scale(1,1-Math.max(0,swing)*.17);
+   ctx.drawImage(sprite,sign<0?0:sprite.naturalWidth/2,source,sprite.naturalWidth/2,sprite.naturalHeight-source,
+    sign<0?-w*.4:-w*.1,0,w/2,leg);
+   ctx.restore();
+  }
+  const lift=Math.abs(step)*1.8;
+  ctx.drawImage(sprite,0,0,sprite.naturalWidth,source+2,-w/2,-h-lift,w,h*hem+lift+1);
+ }
+ if(b.profile==='vip_buyer')text('★',-w*.56,-h+8,22,'#eda405');
+ if(b.phase==='wait'){
+  if(b===S.commerce.courier)img('sealed_box',-13,-h-33,26,26);
+  else text('!',0,-h-6,24,'#c6452f');
+ }
+ if(b.retailVIP&&b.mode!=='leave')text(Math.max(0,Math.ceil(b.bonusUntil-S.playTime))+'s',54,-87,12,'#976517');
+ ctx.restore();
 }

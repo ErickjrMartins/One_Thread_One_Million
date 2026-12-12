@@ -46,13 +46,13 @@ function scanCustomer(c){
  const order=c.orders.find(o=>o.scanned<o.taken);if(!order)return;
  order.scanned++;S.lines[order.type].sold++;const price=ProductCatalog.get(order.type).salePrice;
  CashFlow.sale(c,price);refreshCustomer(c);
- GameEvents.emit('productSold',{product:order.type,quantity:1,value:price,buyer:'customer'});
- if(c.scanned===c.taken){if(!c.registerPlayed){GameAudio.register();c.registerPlayed=true;}c.mode='leave';c.paid=true;c.exitWaypoint={...DOOR_FOYER};S.served++;c.pathStamp=null;}
+ GameEvents.emit('productSold',{product:order.type,quantity:1,value:price,buyer:c.retailVIP?'retailVIP':'customer'});
+ if(c.scanned===c.taken){finishRetailVIP(c);if(!c.registerPlayed){GameAudio.register();c.registerPlayed=true;}c.mode='leave';c.paid=true;c.exitWaypoint={...DOOR_FOYER};S.served++;c.pathStamp=null;}
  save();
 }
 
 function updateCustomers(dt){
- if(!S.built.checkout)return;S.customerTimer-=dt;
+ if(!S.built.checkout)return;S.customerTimer-=dt;updateRetailVIP();
  if(S.customers.length<CONFIG.maxCustomers&&S.customerTimer<=0&&PRODUCTS.some(p=>isBuilt(p.id,'display'))){
   const active=new Set(S.customers.map(c=>c.model??c.id%5));let model=null;
   for(let i=0;i<5;i++){const candidate=(S.nextCustomerModel+i)%5;if(!active.has(candidate)&&(S.customerReturnAt[candidate]||0)<=S.playTime){model=candidate;break;}}
@@ -78,4 +78,33 @@ function updateCustomers(dt){
   }
  }
  S.customers=S.customers.filter(c=>c.mode!=='gone');
+}
+
+// Retail visits share the original queue and counter. Their bonus is pending counter cash.
+function updateRetailVIP(){
+ const s=S.commerce,cfg=CONFIG.contracts;
+ if(s.vipNext==null){
+  if(Workshops.some(g=>g.products.some(([id])=>ContractSystem.eligible(id))))s.vipNext=S.playTime+cfg.vipInterval;
+  return;
+ }
+ if(S.playTime<s.vipNext||S.customers.length>=CONFIG.maxCustomers||S.customers.some(c=>c.retailVIP))return;
+ const options=[...ProductCatalog.values()].filter(p=>orderSupply(p,BuyerProfiles.customer)>0);
+ const premium=options.filter(p=>p.group).sort((a,b)=>b.salePrice-a.salePrice);
+ if(!premium.length)return;
+ const picks=[...premium,...options.filter(p=>!p.group)].slice(0,3);
+ const orders=picks.map(p=>({type:p.id,want:Math.min(4,orderSupply(p,BuyerProfiles.customer)),taken:0,scanned:0}));
+ S.customers.push(normalizeCustomer({id:S.nextId++,model:5,profile:'vip_buyer',retailVIP:true,
+  bonusUntil:S.playTime+cfg.vipWindow,...DOOR_ENTRY,orders,mode:'enter',path:[],
+  pose:{direction:'down',moving:false,distance:0}}));
+ s.vipNext=S.playTime+cfg.vipInterval;
+ save();
+}
+function finishRetailVIP(c){
+ if(!c.retailVIP||c.vipServed)return;
+ c.vipServed=true;
+ S.commerce.stats.vip++;
+ const value=c.orders.reduce((sum,o)=>sum+o.scanned*ProductCatalog.get(o.type).salePrice,0);
+ const bonus=c.scanned===c.want && S.playTime<=c.bonusUntil?Math.round(value*CONFIG.contracts.vipBonus/100):0;
+ if(bonus)CashFlow.sale(c,bonus);
+ GameEvents.emit('vipCustomerServed',{id:c.id,bonus});
 }

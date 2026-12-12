@@ -1,4 +1,4 @@
-# Fashion Factory v0.18.4
+# Fashion Factory v0.18.5
 
 O jogador começa com R$ 550 e abre linhas de produção comprando equipamentos e vendendo peças. Cada linha tem estoque de tecido, máquina e expositor. A fábrica produz saias, calças, blusas, bonés e meias, e aceita cargas mistas. Prazos, desbloqueios, preços e capacidades seguem os valores da v0.17.5.
 
@@ -18,7 +18,7 @@ Os controles são WASD, setas, roda do mouse e joystick em tela de toque. O afas
 
 ## Regiões e economia
 
-| Região | Estado na v0.18.4 | Propriedade |
+| Região | Estado na v0.18.5 | Propriedade |
 | --- | --- | --- |
 | Estabelecimento original | Aberto com as mesmas regras de produção e loja | Aluguel e opção de compra definitiva em etapa futura |
 | Centro de produção avançada | R$ 5.000 após instalar as cinco linhas e o caixa | Compra permanente |
@@ -26,7 +26,7 @@ Os controles são WASD, setas, roda do mouse e joystick em tela de toque. O afas
 
 O jogo continua usando R$ 550 iniciais e os preços da v0.18.0. Equipamentos e contratações são pagos aos poucos. Receitas da loja são adicionadas ao saldo na coleta do balcão. O tempo financeiro acompanha o tempo de jogo ativo, e o ciclo permanece desativado até que as cobranças sejam implementadas.
 
-O formato de save interno é o 21. A primeira gravação após a migração de um save do formato 17, 18, 19 ou 20 preserva o JSON original em uma chave de backup do mesmo armazenamento.
+O formato de save interno é o 22. A primeira gravação após a migração de um save do formato 17, 18, 19, 20 ou 21 preserva o JSON original em uma chave de backup do mesmo armazenamento.
 
 Para comprar, permaneça na marcação inferior direita do setor anterior. O investimento cresce a R$ 500 por segundo enquanto houver saldo. Sair interrompe o pagamento e preserva o valor investido. A câmera apresenta a expansão por 2,3 segundos. As duas propriedades são definitivas e não geram cobrança recorrente.
 
@@ -54,7 +54,7 @@ Compre a distribuição comercial e siga as marcações. Instale o estoque de ca
 2. Ao se aproximar da máquina, toque em **Embaladora** para escolher produtos mistos ou um produto específico. Deposite a caixa e cinco peças na frente da máquina. É possível fazer várias viagens. A receita mista aceita todos os produtos acabados do catálogo.
 3. Com a entrada completa e espaço na saída, o ciclo começa sozinho. Recolha as caixas na seta à direita. Cada uma ocupa dois espaços.
 4. Na prateleira de **Expedição**, escolha **Guardar** ou **Retirar** por identificador. Para recuperar as peças, use **Desempacotar** e confirme. A bandeja de devoluções guarda a caixa vazia e os cinco artigos até que haja espaço na carga. Também aceita caixas vazias excedentes.
-5. Consulte o **Balcão comercial** para conferir caixas, quantidades, vagas e valor estimado. O estoque comercial não gera pagamento nesta etapa.
+5. Consulte o **Balcão comercial** para conferir caixas, quantidades, vagas e valor estimado. A consulta mostra apenas estimativas. A receita comercial é registrada na entrega da última caixa.
 
 | Melhoria | Inicial | Nível 2 | Nível 3 | Nível 4 |
 | --- | ---: | ---: | ---: | ---: |
@@ -63,3 +63,22 @@ Compre a distribuição comercial e siga as marcações. Instale o estoque de ca
 | Segundos por caixa | 4 | 3 | 2 | 1,5 |
 | Expedição | 6 | 10 | 15 | 20 |
 | Preço por melhoria | — | R$ 350 | R$ 700 | R$ 1.200 |
+
+## Contratos e visitas VIP
+
+A prancheta aparece após a compra da distribuição e a instalação dos dois estoques, da embaladora e do balcão. O primeiro comprador pode entrar após 60 segundos. Há 120 segundos entre propostas e no máximo dois contratos em aberto. Aproxime-se do comprador no balcão e abra a prancheta para aceitar ou recusar em até 45 segundos de jogo ativo. Recusar e cancelar são gratuitos.
+
+| Comprador | Unidades | Bônus |
+| --- | ---: | ---: |
+| Grupo Horizonte | 15–30 | 20% |
+| Moda Aurora | 20–40 | 25% |
+| Equipe Veloz | 20–40 | 30% |
+| Maison Estrela | 5–15 | 40% |
+
+O prazo começa no aceite. A referência é de 5, 8 ou 12 minutos por tamanho, com ajuste para fabricação e deslocamento. Para o VIP comercial, o prazo fica entre 5 e 8 minutos. Menus pausam a contagem. O jogo avisa no último minuto.
+
+O primeiro aceite define a prioridade da embaladora. Em **Contratos ativos**, use **Priorizar embalagem** para trocar o destino. A máquina aceita apenas os itens ainda necessários para essa prioridade quando a entrada está compatível. Finalize primeiro um lote incompatível já iniciado. Use a seleção de produtos mistos para combinar peças. Uma encomenda de 17 itens permite três caixas de cinco e uma de duas.
+
+Guarde as caixas na expedição. Use **Reservar caixas** para aproveitar estoque compatível e **Liberar caixas** para reorganizar um pedido em produção. Se o estoque estiver dividido entre dois pedidos, libere espaço para terminar um deles. A reserva completa encerra o prazo. Aguarde o retorno do comprador na expedição e fique perto dele até entregar todas as caixas. A primeira entrega bloqueia o cancelamento e a última paga o total. O histórico conserva o resultado.
+
+O VIP de varejo usa uma estrela dourada e o caixa original. A visita pode ocorrer a cada 180 segundos após liberar uma linha premium, com mercadoria exposta e vaga na loja. Atender o pedido completo em até 120 segundos rende bônus de 25% no balcão. A coleta do dinheiro continua manual.

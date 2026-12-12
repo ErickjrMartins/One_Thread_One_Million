@@ -179,7 +179,7 @@ function renderPacking(){
    tr('Valor estimado')+' '+I18n.money(value)+' · '+(summary(totals)||'—'));
  }
  if(inRecipeRange()){
-  const r=row(tr('Embaladora')+' · '+(p.input.empty_box||0)+'/1 📦 · '+packageCount(depositedGoods())+'/'+CONFIG.packaging.units,
+  const r=row(tr('Embaladora')+' · '+(p.input.empty_box||0)+'/1 📦 · '+packageCount(depositedGoods())+"/"+(ContractSystem.target()?.size??CONFIG.packaging.units),
    summary(depositedGoods()));
   const select=uiElement('select');
   select.setAttribute('aria-label',tr('Próxima receita'));
@@ -196,6 +196,7 @@ function renderPacking(){
    p.selection=select.value;save();
   };
   r.append(select);
+  if(S.commerce.priority)r.append(uiElement("strong","", "📋 "+S.commerce.priority));
   for(const box of p.output)boxRow(box);
  }
  if(!counter){
@@ -211,6 +212,7 @@ function renderPacking(){
  }
  if(store||counter)for(const box of p.stored){
   const r=boxRow(box);
+  if(box.contractId){r.append(uiElement("strong","", "🔒 "+box.contractId));continue;}
   if(store){
    button(r,'Retirar',()=>collectPackage(box.id),space<2);
    const unpack=button(r,'Desempacotar',()=>unpackPackage(box.id));
