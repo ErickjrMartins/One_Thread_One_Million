@@ -1,6 +1,6 @@
 'use strict';
 
-const actor=(sex,x,y)=>({sex,x,y,rolls:emptyBag(),clothes:emptyBag(),pose:{direction:'down',moving:false,distance:0},cooldown:0,cargo:[]});
+const actor=(sex,x,y)=>({sex,x,y,emptyBoxes:0,packages:[],rolls:emptyBag(),clothes:emptyBag(),pose:{direction:'down',moving:false,distance:0},cooldown:0,cargo:[]});
 
 const actorSkills=a=>S.skills[a===S.helper2?'helper2':a.sex]||{speed:0,carry:0};
 const capacity=a=>(EmployeeRoles[a.id]?.capacity??CONFIG.capacity)[actorSkills(a).carry]||3;

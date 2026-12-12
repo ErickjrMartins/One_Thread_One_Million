@@ -114,3 +114,15 @@ const workshopNodes=CONFIG.workshop.order.map(([id,kind,type,price,label])=>{
  equipment.label=label;
  return {...slot.interaction,id,label,kind:'workshop',price,box:slot.box};
 });
+
+const distribution=WorldAreas.definitions.find(area=>area.id==='commercial-distribution');
+const packingNodes=CONFIG.packaging.order.map(([id,body,label,price,levels])=>{
+ const slot=distribution.sectors.flatMap(s=>s.slots).find(s=>s.id===id);
+ const site=defineEquipment({id,kind:'packaging',area:distribution.id,box:slot.box,price,sprites:{body}});
+ site.interaction=slot.interaction;
+ return {id,kind:site.kind,label,price,levels,box:slot.box,...site.interaction};
+});
+const packingOutput={x:packingNodes[1].x+112,y:packingNodes[1].y,radius:48};
+distribution.workPoints={
+ packer:packingNodes[1],dispatcher:packingNodes[2],restocker:packingNodes[0],output:packingOutput
+};

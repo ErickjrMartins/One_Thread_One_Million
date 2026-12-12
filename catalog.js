@@ -66,3 +66,5 @@ for(const group of Workshops){
   ProductCatalog.set(id,p);
  }
 }
+
+const PackageMaterials={empty_box:{slots:1,kind:'material'},sealed_box:{slots:2,kind:'package'}};

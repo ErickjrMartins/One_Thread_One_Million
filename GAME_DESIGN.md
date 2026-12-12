@@ -1,4 +1,4 @@
-# Fashion Factory v0.18.3
+# Fashion Factory v0.18.4
 
 O jogador começa com R$ 550 e abre linhas de produção comprando equipamentos e vendendo peças. Cada linha tem estoque de tecido, máquina e expositor. A fábrica produz saias, calças, blusas, bonés e meias, e aceita cargas mistas. Prazos, desbloqueios, preços e capacidades seguem os valores da v0.17.5.
 
@@ -18,7 +18,7 @@ Os controles são WASD, setas, roda do mouse e joystick em tela de toque. O afas
 
 ## Regiões e economia
 
-| Região | Estado na v0.18.3 | Propriedade |
+| Região | Estado na v0.18.4 | Propriedade |
 | --- | --- | --- |
 | Estabelecimento original | Aberto com as mesmas regras de produção e loja | Aluguel e opção de compra definitiva em etapa futura |
 | Centro de produção avançada | R$ 5.000 após instalar as cinco linhas e o caixa | Compra permanente |
@@ -26,7 +26,7 @@ Os controles são WASD, setas, roda do mouse e joystick em tela de toque. O afas
 
 O jogo continua usando R$ 550 iniciais e os preços da v0.18.0. Equipamentos e contratações são pagos aos poucos. Receitas da loja são adicionadas ao saldo na coleta do balcão. O tempo financeiro acompanha o tempo de jogo ativo, e o ciclo permanece desativado até que as cobranças sejam implementadas.
 
-O formato de save interno é o 20. A primeira gravação após a migração de um save do formato 17, 18 ou 19 preserva o JSON original em uma chave de backup do mesmo armazenamento.
+O formato de save interno é o 21. A primeira gravação após a migração de um save do formato 17, 18, 19 ou 20 preserva o JSON original em uma chave de backup do mesmo armazenamento.
 
 Para comprar, permaneça na marcação inferior direita do setor anterior. O investimento cresce a R$ 500 por segundo enquanto houver saldo. Sair interrompe o pagamento e preserva o valor investido. A câmera apresenta a expansão por 2,3 segundos. As duas propriedades são definitivas e não geram cobrança recorrente.
 
@@ -45,3 +45,21 @@ Na sala azul, siga as marcações de compra. Leve uma blusa pronta à prensa ou 
 Em **Melhorias**, escolha a próxima receita de calçados ou bolsas e mochilas. A unidade em curso termina com a receita anterior. Entrada, saída e exposição têm níveis de 3, 5, 8 e 11 unidades. A máquina de calçados compartilha a saída entre os três modelos e o expositor compartilha o espaço disponível.
 
 O tênis vendido é uma mercadoria. O bônus voluntário dura 90 segundos. Ao terminar, começa uma espera de 40 a 50 segundos de jogo ativo para outra oferta de velocidade.
+
+## Embalagem e expedição
+
+Compre a distribuição comercial e siga as marcações. Instale o estoque de caixas vazias por R$ 400 e a embaladora por R$ 1.200. O estoque de expedição por R$ 600 fica junto à porta comercial. O balcão por R$ 800 fica no setor de atendimento.
+
+1. Aproxime-se do estoque para pegar uma caixa. Cada caixa vazia ocupa um espaço. Use **Retirar** para levar outras. O estoque recebe uma unidade a cada três segundos até o limite.
+2. Ao se aproximar da máquina, toque em **Embaladora** para escolher produtos mistos ou um produto específico. Deposite a caixa e cinco peças na frente da máquina. É possível fazer várias viagens. A receita mista aceita todos os produtos acabados do catálogo.
+3. Com a entrada completa e espaço na saída, o ciclo começa sozinho. Recolha as caixas na seta à direita. Cada uma ocupa dois espaços.
+4. Na prateleira de **Expedição**, escolha **Guardar** ou **Retirar** por identificador. Para recuperar as peças, use **Desempacotar** e confirme. A bandeja de devoluções guarda a caixa vazia e os cinco artigos até que haja espaço na carga. Também aceita caixas vazias excedentes.
+5. Consulte o **Balcão comercial** para conferir caixas, quantidades, vagas e valor estimado. O estoque comercial não gera pagamento nesta etapa.
+
+| Melhoria | Inicial | Nível 2 | Nível 3 | Nível 4 |
+| --- | ---: | ---: | ---: | ---: |
+| Caixas vazias | 5 | 8 | 12 | 16 |
+| Saída da máquina | 3 | 5 | 8 | 11 |
+| Segundos por caixa | 4 | 3 | 2 | 1,5 |
+| Expedição | 6 | 10 | 15 | 20 |
+| Preço por melhoria | — | R$ 350 | R$ 700 | R$ 1.200 |

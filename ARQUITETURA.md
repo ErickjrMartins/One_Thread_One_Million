@@ -58,3 +58,13 @@ Workshops em catalog.js agrupa os produtos por máquina. O primeiro ID identific
 CONFIG.workshop.order define sequência, preços e referências às reservas de WorldAreas. Os registros em EquipmentCatalog têm colisão, interação, contato com o chão e ponto pickup para coleta. displaySites associa o tipo solicitado ao expositor físico compartilhado de calçados. orderSupply limita novos pedidos ao estoque exposto ou aos artigos prontos e carregados para o entregador.
 
 O save 20 acrescenta as linhas ausentes na migração, mantém as áreas adquiridas e reconhece instalações antigas sem registro de parcela. originalProgress ignora extras e instalações em curso. O prazo bootsNext usa playTime e independe de adNext. A fila de ofertas continua limitada a uma marcação.
+
+## Embalagens e save 21
+
+packaging.js acompanha reposição, receita e transferências. CONFIG.packaging contém a sequência e os limites. equipment.js utiliza as reservas da distribuição, registra as colisões e expõe distribution.workPoints para os futuros postos de embalagem, expedição e reposição. A retirada coincide com buyers.pickup. Os três papéis ainda não têm atores.
+
+S.packing contém empty, refill, input, selection, elapsed, sequence, output, stored, returns e levels. O jogador mantém emptyBoxes e packages. O inventário calcula o peso pelo registro PackageMaterials. O campo cargo é uma representação visual derivada, sem cópias dos conteúdos. A migração de saves antigos cria os campos novos e preserva o backup.
+
+A seleção filtra os depósitos pelo ProductCatalog. A entrada permanece intacta até o ciclo atingir a duração configurada. RecipeSystem.complete consome o conjunto completo contra o limite de saída. O objeto de saída recebe ID sequencial, contents, value, preparation, dispatch e contractId. movePackage transfere a mesma referência entre listas. Contratos futuros podem associar caixas disponíveis pelo ID. A bandeja recebe todos os itens antes de qualquer retirada individual.
+
+Os eventos packageProduced, packageStored e packageUnpacked seguem o salvamento da respectiva operação. Só compras e melhorias usam Economy.post neste módulo comercial. O balcão consulta dados sem movimentar dinheiro.

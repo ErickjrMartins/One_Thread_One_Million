@@ -22,13 +22,15 @@ function cargoItems(a){
  for(const [type,n]of Object.entries(rollCounts(a)))wanted['roll:'+type]=n;
  for(const [type,n]of Object.entries(garmentCounts(a)))wanted['clothes:'+type]=n;
  const list=[];
+ for(let i=0;i<(a.emptyBoxes||0);i++)list.push({kind:"box",type:"empty_box"});
+ for(const box of a.packages||[])list.push({kind:"box",type:"sealed_box",id:box.id});
  for(const item of a.cargo||[]){const key=item.kind+':'+item.type;if(wanted[key]>0){list.push({kind:item.kind,type:item.type});wanted[key]--;}}
  for(const [key,n]of Object.entries(wanted)){const [kind,type]=key.split(':');for(let i=0;i<n;i++)list.push({kind,type});}
  return list;
 }
 function normalizeCargo(a,limit,lines){
  syncClothes(a);syncRolls(a);a.cargo=cargoItems(a);
- while(a.rolls.qty+a.clothes.qty>limit&&a.rolls.qty){const type=a.cargo.find(e=>e.kind==='roll').type;lines[type].stock++;takeRoll(a,type);}
+ while(carryCount(a)>limit&&a.rolls.qty){const type=a.cargo.find(e=>e.kind==='roll').type;lines[type].stock++;takeRoll(a,type);}
  a.cargo=cargoItems(a);
 }
 function removeCargo(a,kind,type){const i=a.cargo.findIndex(e=>e.kind===kind&&(!type||e.type===type));if(i>=0)a.cargo.splice(i,1);}
@@ -37,7 +39,7 @@ function takeGarment(a,type){
  const counts=garmentCounts(a);if(!counts[type])return false;
  a.cargo=cargoItems(a);counts[type]--;removeCargo(a,'clothes',type);syncClothes(a,counts);return true;
 }
-function carryCount(a){return a.rolls.qty+a.clothes.qty;}
+function carryCount(a){return a.rolls.qty+a.clothes.qty+(a.emptyBoxes||0)*PackageMaterials.empty_box.slots+(a.packages?.length||0)*PackageMaterials.sealed_box.slots;}
 function rollCounts(a){const b=a.rolls;return b.counts?Object.fromEntries(Object.entries(b.counts).filter(([id,n])=>ProductCatalog.has(id)&&n>0)):b.qty>0&&b.type?{[b.type]:b.qty}:{};}
 function rollCount(a,type){return rollCounts(a)[type]||0;}
 function syncRolls(a,counts=rollCounts(a)){a.rolls.counts=Object.fromEntries(Object.entries(counts).filter(([,n])=>n>0));a.rolls.qty=Object.values(a.rolls.counts).reduce((n,v)=>n+v,0);a.rolls.type=Object.keys(a.rolls.counts)[0]||null;}
@@ -46,6 +48,7 @@ function takeRoll(a,type){const counts=rollCounts(a);if(!counts[type])return fal
 function garmentDemand(type){const p=ProductCatalog.get(type);return displaySites(p).reduce((n,site)=>n+displayCapacity(site)-displayStock(site),0)-helpers().reduce((n,h)=>n+garmentCount(h,type),0);}
 function interactActor(a,dt){
  syncClothes(a);syncRolls(a);a.cargo=cargoItems(a);a.cooldown=(a.cooldown||0)-dt;if(a.cooldown>0)return;
+ if(a===S.player && a.x>=distribution.bounds.x){packTransfer();return;}
  if(a===S.player && S.areas["advanced-production"].unlocked && a.x>CONFIG.width){interactWorkshop(a);return;}
  let best=null,dist=66;
  const consider=(p,kind,target,site=null)=>{if(a!==S.player&&a.workTarget&&(a.workTarget.type!==p.id||a.workTarget.kind!==kind||(site&&a.workTarget.siteId!==site.id)))return;const d=distance(a,target);if(d<dist&&d<(target.radius??66)){best={p,kind,site};dist=d;}};

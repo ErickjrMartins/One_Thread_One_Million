@@ -35,3 +35,14 @@ CONFIG.workshop = {
   ['backpack-display','display','backpack',350,'Mochilas']
  ]
 };
+
+CONFIG.packaging={
+ order:[
+  ['empty-boxes','empty_box_rack','Caixas vazias',400,['empty']],
+  ['packing','packing_machine','Embaladora',1200,['output','seconds']],
+  ['dispatch','dispatch_rack','Expedição',600,['stored']],
+  ['reception','commercial_counter','Balcão comercial',800,[]]
+ ],
+ empty:[5,8,12,16],output:[3,5,8,11],seconds:[4,3,2,1.5],stored:[6,10,15,20],
+ prices:[350,700,1200],refill:3,units:5
+};

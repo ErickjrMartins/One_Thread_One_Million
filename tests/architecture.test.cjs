@@ -18,7 +18,7 @@ function loadGame(storage = new Map()) {
   });
   const run = source => vm.runInContext(source, context);
   const modules = [
-    'config', 'world', 'catalog', 'events', 'economy', 'equipment', 'production', 'inventory',
+    'config', 'world', 'catalog', 'events', 'economy', 'equipment', 'production', 'packaging', 'inventory',
     'movement', 'employees', 'customers', 'player', 'extras', 'progression', 'save', 'ads', 'delivery'
   ];
   for (const name of modules) {
@@ -32,7 +32,7 @@ function loadGame(storage = new Map()) {
 test('original equipment registry shares coordinates with the map and progression', () => {
   const {run} = loadGame();
   assert.equal(run('ProductCatalog.size'), 11);
-  assert.equal(run('EquipmentCatalog.size'), 30);
+  assert.equal(run('EquipmentCatalog.size'), 34);
   assert.equal(run('NODES.length'), 16);
   assert.equal(run('NODES[3].id'), 'checkout');
   assert.equal(run("point(ProductCatalog.get('skirt'), 'rack').y"), 386);
@@ -115,7 +115,7 @@ test('migration creates an exact version 17 backup and preserves pending balance
   ({run} = loadGame(storage));
   run('S=SaveSystem.load();');
   assert.equal(storage.get('fashionFactorySave01.backup.v17'), raw);
-  assert.equal(run('S.version'), 20);
+  assert.equal(run('S.version'), 21);
   assert.equal(run('S.money'), 720);
   assert.equal(run('S.paid.skirt_rack'), 27);
   assert.equal(run('S.counterCash'), 20);
@@ -292,4 +292,90 @@ test('cash ads remain available during boost, no speed pad can stack',()=>{
  assert.ok(run('S.adPad===pad && pad.kind==="cash" && pad.reward>0'));
  run('S.playTime=51;Ads.update(.1);Ads.update(.1)');
  assert.ok(run('!S.adPad && S.adNextKind==="speed"'));
+});
+
+function packingGame(){
+ const game=workshopGame();
+ game.run(`
+  S.money=20000;
+  payNode(packingNodes[0],10);
+  if(S.money!==20000)throw Error('closed area');
+  Object.assign(S.areas[distribution.id],{unlocked:true,passageOpen:true});
+  payNode(packingNodes[1],20);
+  payNode(packingNodes[0],1);save();S=SaveSystem.load();
+  if(S.money!==19910 || S.paid['empty-boxes']!==90)throw Error('partial');
+  for(const n of packingNodes){payNode(n,20);payNode(n,20)}
+  function at(n){Object.assign(S.player,{x:n.x,y:n.y})}
+  function reload(){save();S=SaveSystem.load()}
+  function batch(type='shirt'){S.packing.input={empty_box:1,[type]:5};updatePacking(4)}
+ `);
+ return game;
+}
+
+test('commercial purchases, navigation, refill limit and weighted load',()=>{
+ const {run}=packingGame();
+ assert.equal(run('S.money'),17000);
+ assert.ok(run('packingNodes.every(n=>valid(n.x,n.y)&&!valid(n.x,n.y-60)&&findPath(distribution.entry,n).length)'));
+ run('updatePacking(2.99)');
+ assert.equal(run('S.packing.empty'),0);
+ run('updatePacking(.01);at(packingNodes[0]);packTransfer();addRoll(S.player,"shirt");addGarment(S.player,"backpack");updatePacking(60);packTransfer(true);reload()');
+ assert.ok(run('S.packing.empty===5 && S.player.emptyBoxes===1 && carryCount(S.player)===3'));
+ assert.equal(run('cargoItems(S.player).length'),3);
+});
+
+test('mixed batch across reloads, pickup, storage and atomic unpacking',async()=>{
+ const {run,context}=packingGame(),events=[];
+ context.record=e=>events.push(e.type);
+ run(`for(const key of ['packageProduced','packageStored','packageUnpacked'])GameEvents.subscribe(key,record);
+ updatePacking(3);at(packingNodes[0]);packTransfer();at(packingNodes[1]);packTransfer();
+ for(const id of ['skirt','shirt','printed_shirt','sneakers']){addGarment(S.player,id);packTransfer()}
+ updatePacking(8)`);
+ assert.equal(run('S.packing.elapsed'),0);
+ run('addGarment(S.player,"backpack");packTransfer();updatePacking(2);reload();updatePacking(2)');
+ assert.equal(run('S.packing.output[0].value'),135);
+ run('at(packingOutput);packTransfer();addGarment(S.player,"cap");reload()');
+ assert.ok(run('carryCount(S.player)===3 && S.player.packages[0].id==="box-1" && S.packing.output.length===0'));
+ run('at(packingNodes[2]);storePackage("box-1");reload()');
+ assert.ok(run('!storePackage("box-1") && collectPackage("box-1") && storePackage("box-1") && unpackPackage("box-1") && !unpackPackage("box-1")'));
+ run('reload();takeReturn("empty_box");takeReturn("shirt")');
+ assert.ok(run('!takeReturn("skirt") && S.player.emptyBoxes===1 && S.packing.returns.skirt===1 && packageCount(S.packing.returns)===4'));
+ assert.equal(run('S.money'),17000);
+ await Promise.resolve();
+ assert.deepEqual(events,['packageProduced','packageStored','packageStored','packageUnpacked']);
+});
+
+test('full output, distinct IDs, full warehouse and all packing upgrades',()=>{
+ const {run}=packingGame();
+ run('batch();batch("sneakers");batch();batch("handbag");reload()');
+ assert.ok(run('S.packing.output.length===3 && S.packing.elapsed===0 && S.packing.input.handbag===5'));
+ run(`for(const n of packingNodes)for(const k of n.levels)for(let i=0;i<3;i++)upgradePacking(n,k);
+ reload();updatePacking(1.5)`);
+ assert.ok(run('S.packing.output.length===4 && new Set(S.packing.output.map(b=>b.id)).size===4'));
+ assert.equal(run('S.money'),8000);
+ assert.equal(run('["empty","output","seconds","stored"].map(packLimit).join()'),'16,11,1.5,20');
+ run('S.packing.levels.stored=0;for(let i=0;i<3;i++)batch();S.skills.male.carry=3;at(packingOutput);for(let i=0;i<6;i++)packTransfer()');
+ assert.equal(run('carryCount(S.player)'),10);
+ run(`at(packingNodes[2]);for(const b of [...S.player.packages])storePackage(b.id);
+ at(packingOutput);packTransfer();packTransfer();at(packingNodes[2]);storePackage("box-6")`);
+ assert.ok(run('!storePackage("box-7")&&S.packing.stored.length===6&&S.player.packages[0].id==="box-7"'));
+});
+
+test('v20 migration retains stock, active recipe and expansions without inventing boxes',()=>{
+ const {run}=packingGame();
+ run(`S.version=20;delete S.packing;delete S.player.packages;delete S.player.emptyBoxes;
+ S.lines.sneakers.job="sandals";S.lines.backpack.shop=2;reload()`);
+ assert.ok(run('S.version===21 && S.lines.sneakers.job==="sandals" && S.lines.backpack.shop===2 && !S.player.packages.length && S.packing.empty===0 && S.areas[distribution.id].unlocked'));
+});
+
+test('recipe filter and two-slot cartons respect all four player capacities',()=>{
+ const {run}=packingGame();
+ run(`at(packingNodes[1]);S.packing.selection='shirt';addGarment(S.player,'sneakers');addGarment(S.player,'shirt');packTransfer();packTransfer()`);
+ assert.ok(run('S.packing.input.shirt===1 && !S.packing.input.sneakers && garmentCount(S.player,"sneakers")===1'));
+ for(const [level,total] of [1,2,4,5].entries()){
+  run(`S.player=actor('male',packingOutput.x,packingOutput.y);S.skills.male.carry=${level};
+   for(let i=0;i<6;i++){batch();packTransfer()}`);
+  assert.equal(run('S.player.packages.length'),total);
+  assert.equal(run('carryCount(S.player)'),2*total);
+  run('S.packing.output=[]');
+ }
 });

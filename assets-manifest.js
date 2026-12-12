@@ -10,3 +10,8 @@ for(const key of ['printer','shoe-machine','bag-machine','material-rack','print-
  'item_handbag','item_backpack','shoe-kit','strong-fabric']){
  ASSET_MANIFEST[key]={src:'assets/v0183/'+key+'.webp',crop:[0,0,313,310]};
 }
+
+for(const [key,w,h] of [
+ ['packing_machine',471,492],['empty_box_rack',440,488],['dispatch_rack',407,502],
+ ['commercial_counter',466,375],['empty_box',461,369],['sealed_box',356,335]
+])ASSET_MANIFEST[key]={src:'assets/v0184/'+key+'.png',crop:[0,0,w,h]};

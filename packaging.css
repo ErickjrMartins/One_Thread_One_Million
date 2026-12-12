@@ -1,0 +1,15 @@
+#packOpen,#packScreen button,#packScreen select{
+ color:#493153;background:linear-gradient(#fff4a0,#ffbb48);border:2px solid #903e35;border-radius:14px;
+ padding:8px 12px;font:800 15px system-ui;box-shadow:0 3px #863627;cursor:pointer;
+}
+#packOpen{position:fixed;z-index:5;right:12px;bottom:max(65px,env(safe-area-inset-bottom))}
+#packOpen[hidden]{display:none}
+#packScreen .modal{width:min(460px,94vw);max-height:86dvh;padding:14px;display:flex;flex-direction:column;color:#513451;text-align:left}
+#packScreen header{display:flex;align-items:center;justify-content:space-between;font-size:20px}
+#packList{overflow:auto;overscroll-behavior:contain;padding:6px 3px;touch-action:pan-y}
+#packList article{padding:10px;margin:7px 0;border:2px solid #ebb269;background:#fff8df;border-radius:15px;font:700 15px/1.5 system-ui}
+#packList img{width:46px;height:43px;object-fit:contain;float:left;margin-right:10px}
+#packList article::after{content:"";display:block;clear:both}
+#packList button,#packList select{margin:6px 6px 4px 0;max-width:100%}
+#packList button:disabled{opacity:.55}
+#packList button.unpack{background:#ffe1cc}

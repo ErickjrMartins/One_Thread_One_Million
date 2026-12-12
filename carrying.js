@@ -87,6 +87,7 @@ const CarryVisuals=(()=>{
  }
  function load(context,a,items){
   for(const item of layout(a,items)){
+   if(item.kind==="box"){const sprite=images[item.type];if(sprite?.naturalWidth)context.drawImage(sprite,item.x-18,item.y-31,36,32);continue;}
    const group=ProductCatalog.get(item.type)?.group;
    if(group){const sprite=images[item.kind==="roll"?group.kit:"item_"+item.type];if(sprite?.naturalWidth)context.drawImage(sprite,item.x-17,item.y-29,34,30);continue;}
    if(item.kind==='roll')fabric(context,item.type,item.x,item.y,item.width,item.rollHeight,a.pose?.direction==='left');
