@@ -68,7 +68,7 @@ const Ads={ready:false,busy:false,token:0,progress:0,
   }catch{success=false;}
   finally{if(this.ready){if(audioCtx)await audioCtx.resume();PokiSDK.gameplayStart();}}
   if(token!==this.token)return;
-  if(success){if(this.offerKind==='speed'){S.bootsRemaining=CONFIG.bootSeconds;toast('Bota turbo ativada por 90 segundos!');}else{S.money+=this.offerReward;toast('Recompensa: + {money}',{money:()=>I18n.money(this.offerReward)});}save();}
+  if(success){if(this.offerKind==='speed'){S.bootsRemaining=CONFIG.bootSeconds;toast('Bota turbo ativada por 90 segundos!');}else{Economy.post(S,'adReward',this.offerReward,'rewardedVideo');toast('Recompensa: + {money}',{money:()=>I18n.money(this.offerReward)});}save();}
   else toast('Vídeo indisponível ou não concluído. Nenhuma recompensa.');
   this.close();
  }

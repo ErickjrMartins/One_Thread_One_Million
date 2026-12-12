@@ -40,7 +40,14 @@ const I18n=(()=>{
    el.addEventListener('change',()=>setLanguage(el.value));el.addEventListener('keydown',e=>e.stopPropagation());el.addEventListener('focus',()=>{if(typeof stopInputs==='function')stopInputs();});
   });refreshDOM();
  }
- const api={t,number,money,name,nodeLabel,setLanguage,init,refreshDOM,missing,names,get lang(){return lang;},get locale(){return locales[lang];},onChange:null};return api;
+ function addTranslations(entries) {
+  const order=Object.keys(names).filter(code=>code!=='pt');
+  for(const [key, values] of Object.entries(entries)) {
+   if(values.length!==order.length||values.some(value=>!value))throw new Error('Incomplete translation: '+key);
+   LANGUAGE_DATA[key]={...LANGUAGE_DATA[key],...Object.fromEntries(order.map((code,i)=>[code,values[i]]))};
+  }
+ }
+ const api={t,number,money,name,addTranslations,nodeLabel,setLanguage,init,refreshDOM,missing,names,get lang(){return lang;},get locale(){return locales[lang];},onChange:null};return api;
 })();
 function tr(source,params){return I18n.t(source,params);}
 I18n.init();

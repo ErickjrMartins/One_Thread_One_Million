@@ -1,13 +1,5 @@
 'use strict';
-const CONFIG={width:2048,height:1153,initialMoney:550,rackPrices:[100,150,200,250,300],machinePrices:[180,220,260,300,340],displayPrices:[150,180,210,240,270],checkoutPrice:120,itemPrice:10,capacity:[3,5,8,11],speed:[150,205,270,335],helperSpeed:[110,165,225,285],speedPrice:[200,400,600],carryPrice:[200,400,600],machineCapacity:[3,5,8,11],machineSpeedPrices:[200,400,600],machineQuantityPrices:[200,400,600],machineSeconds:[2,1.5,1,.7],maxCustomers:3,customerSpeed:125,customerHeight:104,customerFrameDistance:30,customerWait:25,scanSeconds:.65,spawnSeconds:2.5,customerReturnSeconds:5,rollCapacity:4,machineUnits:9,payRate:90,nextLineSeconds:45,nextLineSales:5,equipmentDelay:8,helperPrice:150,helper2Price:250,adFirst:45,adInterval:50,adIntervalMin:40,adHold:1.6,adReward:40,adRareReward:100,adLifetime:10,cashierPrice:250,deliveryFirst:90,deliveryInterval:90,deliverySpeed:100,deliveryHandoff:.35,deliveryWait:40,extraOfferFirst:90,extraOfferLifetime:30,extraOfferInterval:300,adMinDistance:130,bootSeconds:90,bootMultiplier:1.5};
-const PRODUCTS=[
- {id:'skirt',name:'SAIAS',color:'#f83e4d',rack:{x:575,y:190,w:130,h:160},machine:{x:870,y:195,w:160,h:160},display:{x:1520,y:520,w:160,h:160}},
- {id:'jeans',name:'CALÇAS',color:'#2597fa',rack:{x:110,y:310,w:130,h:160},machine:{x:360,y:310,w:160,h:160},display:{x:1195,y:830,w:160,h:160}},
- {id:'shirt',name:'BLUSAS',color:'#f6f0e5',rack:{x:85,y:600,w:130,h:160},machine:{x:340,y:600,w:160,h:160},display:{x:1225,y:520,w:160,h:160}},
- {id:'cap',name:'BONÉS',color:'#8ad329',rack:{x:540,y:465,w:130,h:160},machine:{x:780,y:475,w:160,h:160},display:{x:1550,y:830,w:160,h:160}},
- {id:'socks',name:'MEIAS',color:'#ffce20',rack:{x:450,y:875,w:130,h:160},machine:{x:655,y:875,w:160,h:160},display:{x:1250,y:300,w:160,h:160}}
-];
-PRODUCTS.forEach(p=>I18n.name(p));
+const CONFIG={width:2048,height:1153,initialMoney:550,checkoutPrice:120,cashUnit:10,capacity:[3,5,8,11],speed:[150,205,270,335],helperSpeed:[110,165,225,285],speedPrice:[200,400,600],carryPrice:[200,400,600],machineCapacity:[3,5,8,11],machineSpeedPrices:[200,400,600],machineQuantityPrices:[200,400,600],machineSeconds:[2,1.5,1,.7],maxCustomers:3,customerSpeed:125,customerHeight:104,customerFrameDistance:30,customerWait:25,scanSeconds:.65,spawnSeconds:2.5,customerReturnSeconds:5,rollCapacity:4,machineUnits:9,payRate:90,nextLineSeconds:45,nextLineSales:5,equipmentDelay:8,helperPrice:150,helper2Price:250,adFirst:45,adInterval:50,adIntervalMin:40,adHold:1.6,adReward:40,adRareReward:100,adLifetime:10,cashierPrice:250,deliveryFirst:90,deliveryInterval:90,deliverySpeed:100,deliveryHandoff:.35,deliveryWait:40,extraOfferFirst:90,extraOfferLifetime:30,extraOfferInterval:300,adMinDistance:130,bootSeconds:90,bootMultiplier:1.5};
 const CHECKOUT={x:1800,y:360,w:124,h:203};
 const HELPER_PAD={x:1045,y:770};
 
