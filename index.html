@@ -1,5 +1,7 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no"><meta name="theme-color" content="#ff9e34"><title>Fashion Factory — v0.18.4</title><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="playful.css"><link rel="stylesheet" href="vivid.css"><link rel="stylesheet" href="branding.css"><link rel="stylesheet" href="language.css"><link rel="stylesheet" href="intro.css"><link rel="stylesheet" href="packaging.css"></head><body>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no"><meta name="theme-color" content="#ff9e34"><title>Fashion Factory — v0.18.5</title><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="playful.css"><link rel="stylesheet" href="vivid.css"><link rel="stylesheet" href="branding.css"><link rel="stylesheet" href="language.css"><link rel="stylesheet" href="intro.css"><link rel="stylesheet" href="packaging.css"><link rel="stylesheet" href="contracts.css"></head><body>
 <canvas id="game"></canvas>
+<button id="tradeOpen" hidden></button>
+<div class="overlay hidden" id="tradeScreen"><section class="tradePanel"><header><strong id="tradeTitle"></strong><button id="tradeClose">×</button></header><nav id="tradeTabs"></nav><div id="tradeCards"></div></section></div>
 <button id="packOpen" hidden></button>
 <div id="packScreen" class="overlay hidden"><section class="modal toyPanel"><header><strong id="packTitle"></strong><button id="packClose">×</button></header><div id="packList"></div></section></div>
 <div id="introScreen" role="region" aria-label="EK Developers"><div class="introScene introStudio"><img src="assets/brand/intro-developer.webp" alt="EK Developers"></div><div class="introScene introGame"><img src="assets/brand/intro-game.webp" alt="One Thread One Million"></div><button id="skipIntro" class="introSkip" aria-label="Pular abertura">Pular</button></div>
@@ -38,6 +40,7 @@
 <script src="equipment.js"></script>
 <script src="production.js"></script>
 <script src="packaging.js"></script>
+<script src="contracts.js"></script>
 <script src="inventory.js"></script>
 <script src="movement.js"></script>
 <script src="employees.js"></script>
@@ -51,6 +54,7 @@
 <script src="camera.js"></script>
 <script src="cash.js"></script>
 <script src="interface.js"></script>
+<script src="trade-ui.js"></script>
 <script src="installation.js"></script>
 <script src="assets/clients/atlas.js"></script>
 <script src="client-sprites.js"></script>

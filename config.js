@@ -46,3 +46,18 @@ CONFIG.packaging={
  empty:[5,8,12,16],output:[3,5,8,11],seconds:[4,3,2,1.5],stored:[6,10,15,20],
  prices:[350,700,1200],refill:3,units:5
 };
+
+CONFIG.contracts={
+ first:60, interval:120, offer:45, max:2, small:300, medium:480, large:720,
+ vipInterval:180, vipWindow:120, vipBonus:25, handoff:.65, walk:135,
+ profiles:{
+  corporate_buyer:{name:'Grupo Horizonte',role:'Representante empresarial',min:15,max:30,bonus:20,
+   types:['shirt','jeans','skirt','cap','socks']},
+  boutique_owner:{name:'Moda Aurora',role:'Lojista de moda',min:20,max:40,bonus:25,
+   types:['handbag','backpack','printed_shirt','skirt','jeans','shirt']},
+  sports_representative:{name:'Equipe Veloz',role:'Representante esportivo',min:20,max:40,bonus:30,
+   types:['cap','socks','printed_shirt','sneakers','sandals','dress_shoes']},
+  vip_buyer:{name:'Maison Estrela',role:'Compradora VIP',min:5,max:15,bonus:40,
+   types:['handbag','backpack','printed_shirt','sneakers','dress_shoes','sandals']}
+ }
+};

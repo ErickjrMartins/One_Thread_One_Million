@@ -33,7 +33,7 @@ O registro de equipamentos é a fonte das posições, limites físicos, pontos d
 
 Os três funcionários atuais mantêm suas chaves de save e ganham identificação, função, área e estado de atividade e pagamento. O perfil centraliza os parâmetros da função. O inventário, a pose, o alvo e a tarefa continuam no ator. Novos papéis podem receber comportamentos próprios no módulo de funcionários.
 
-O perfil do comprador controla o número de produtos, as quantidades, o tempo de espera, os recursos visuais e o movimento para os clientes existentes. Os compradores reservados têm identificadores estáveis e permanecem inativos. Contratos futuros devem emitir eventos a partir de seu estado persistido conforme concluírem as operações.
+O perfil do comprador controla o número de produtos, as quantidades, o tempo de espera, os recursos visuais e o movimento para os clientes existentes. Os perfis comerciais usam CONFIG.contracts e navegação própria.
 
 ## Eventos, finanças e saves
 
@@ -41,7 +41,7 @@ O perfil do comprador controla o número de produtos, as quantidades, o tempo de
 
 O saldo permanece em `money` e muda por `Economy.post()` durante o jogo. O histórico recente é limitado a 128 registros e mantém identificador, origem, valor, chave de tradução e instante. Pagamentos recebidos pelo caixa permanecem pendentes até a coleta. Um pedido online entra no saldo quando termina a entrega da recompensa em dinheiro. Compras parciais e dinheiro em trânsito continuam no save.
 
-Missões e conquistas poderão consumir os eventos internos e usar `Economy.claimReward(tipo, id, valor)`. A chave estável de resgate é persistida junto com o saldo para impedir duplicatas. A ação completa deve ser gravada com `save()`. Recompensas, contratos e cobranças futuras ainda não têm fluxo de jogo ativo.
+Missões e conquistas poderão consumir os eventos internos e usar `Economy.claimReward(tipo, id, valor)`. A chave estável de resgate é persistida junto com o saldo para impedir duplicatas. A ação completa deve ser gravada com `save()`. Recompensas e cobranças futuras ainda não têm fluxo de jogo ativo.
 
 A migração preserva o saldo, compras, atores, inventários, aparências, pedidos e contagens anteriores. O save v17 é copiado sob `fashionFactorySave01.backup.v17` antes da migração. Se já houver outro original na chave, uma cópia numerada guarda o novo JSON. Uma versão futura ou arquivo ilegível permanece na chave original até que o jogador escolha reiniciar. Se o armazenamento não aceitar o backup, a partida pode rodar em memória e o arquivo original fica protegido.
 
@@ -49,7 +49,7 @@ A migração preserva o saldo, compras, atores, inventários, aparências, pedid
 
 Cada sala usa CONFIG.width como módulo. WorldAreas.width(S) limita a câmera à parte adquirida. A faixa entre dois pisos só aceita os pés do personagem dentro de passage. A navegação divide caminhos longos nos pontos de acesso e inclui as áreas abertas na chave do cache. Os pisos e paredes são preparados sob demanda e os pilares laterais participam da fila de profundidade.
 
-WorldAreas.definitions contém setores e reservas com box, floor e interaction em coordenadas globais. As reservas são transitáveis. A rota buyers é exclusiva da distribuição e continua inativa. CONFIG.expansions centraliza custos e taxa de pagamento. updateExpansion usa Economy.post com areaPurchase e salva S.paid e S.areas antes de emitir areaUnlocked. Na versão 19, unlocked determina ownership, passageOpen e unlockEvent ao restaurar. O carregamento não reproduz eventos.
+WorldAreas.definitions contém setores e reservas com box, floor e interaction em coordenadas globais. As reservas são transitáveis. A rota buyers atende os compradores comerciais. CONFIG.expansions centraliza custos e taxa de pagamento. updateExpansion usa Economy.post com areaPurchase e salva S.paid e S.areas antes de emitir areaUnlocked. Na versão 19, unlocked determina ownership, passageOpen e unlockEvent ao restaurar. O carregamento não reproduz eventos.
 
 ## Produção e save 20
 
@@ -65,6 +65,16 @@ packaging.js acompanha reposição, receita e transferências. CONFIG.packaging 
 
 S.packing contém empty, refill, input, selection, elapsed, sequence, output, stored, returns e levels. O jogador mantém emptyBoxes e packages. O inventário calcula o peso pelo registro PackageMaterials. O campo cargo é uma representação visual derivada, sem cópias dos conteúdos. A migração de saves antigos cria os campos novos e preserva o backup.
 
-A seleção filtra os depósitos pelo ProductCatalog. A entrada permanece intacta até o ciclo atingir a duração configurada. RecipeSystem.complete consome o conjunto completo contra o limite de saída. O objeto de saída recebe ID sequencial, contents, value, preparation, dispatch e contractId. movePackage transfere a mesma referência entre listas. Contratos futuros podem associar caixas disponíveis pelo ID. A bandeja recebe todos os itens antes de qualquer retirada individual.
+A seleção filtra os depósitos pelo ProductCatalog. A entrada permanece intacta até o ciclo atingir a duração configurada. RecipeSystem.complete consome o conjunto completo contra o limite de saída. O objeto de saída recebe ID sequencial, contents, value, preparation, dispatch e contractId. movePackage transfere a mesma referência entre listas. Contratos reservam caixas pelo ID. A bandeja recebe todos os itens antes de qualquer retirada individual.
 
 Os eventos packageProduced, packageStored e packageUnpacked seguem o salvamento da respectiva operação. Só compras e melhorias usam Economy.post neste módulo comercial. O balcão consulta dados sem movimentar dinheiro.
+
+## Contratos e save 22
+
+contracts.js mantém S.commerce com records, prioridade, visitantes, sequência, relógios e stats. O registro congela quantidades, preços e bônus. A proposta vence em expires e a produção em deadline, ambos relativos a playTime. buyer percorre a rota do balcão e courier é o comprador que retorna à expedição. Cada rota admite uma pessoa por vez. O carregamento descarta apenas os caminhos calculados.
+
+A embaladora usa destination para indicar o destino de caixas em trânsito. ContractSystem.need deduz essas unidades para evitar sobreprodução. Somente reserve, depois do armazenamento, altera contractId, boxes e prepared. O último lote pode ser menor. O cancelamento e a expiração removem os vínculos sem remover mercadorias.
+
+handoff valida o comprador, a distância e o ID da caixa. Na entrega final, paymentId protege Economy.post contra repetição. O mesmo save inclui registro financeiro, retirada, histórico e estatísticas. GameEvents publica contractOffered, contractAccepted, contractRejected, contractReady, contractCompleted, contractExpired, commercialRevenueReceived e vipCustomerServed. O VIP de varejo vive em S.customers e recebe tratamento de caixa em scanCustomer. O entregador permanece em S.delivery.
+
+trade-ui.js renderiza as quatro abas e o relógio compacto. render.js seleciona a vista dos visitantes pela direção e articula as pernas em função da distância percorrida. CONFIG.contracts controla perfis, prazos, velocidades e bônus.

@@ -15,3 +15,10 @@ for(const [key,w,h] of [
  ['packing_machine',471,492],['empty_box_rack',440,488],['dispatch_rack',407,502],
  ['commercial_counter',466,375],['empty_box',461,369],['sealed_box',356,335]
 ])ASSET_MANIFEST[key]={src:'assets/v0184/'+key+'.png',crop:[0,0,w,h]};
+
+for(const profile of Object.keys(CONFIG.contracts.profiles)){
+ for(const view of ['front','back','left','right']){
+  const key=profile+'_'+view;
+  ASSET_MANIFEST[key]={src:'assets/v0185/'+key+'.png'};
+ }
+}

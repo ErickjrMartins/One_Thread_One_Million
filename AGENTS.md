@@ -18,7 +18,7 @@ Sirva a raiz com `python3 -m http.server 8000`. Rode `node --test tests/architec
 
 Consulte [ARQUITETURA.md](ARQUITETURA.md) para os pontos de extensão e [GAME_DESIGN.md](GAME_DESIGN.md) para as regras do jogo.
 
-Na v0.18.4, preserve os IDs das áreas e reservas de world.js, os corredores entre setores e o formato de save 21. Use CONFIG.width apenas para a sala individual e WorldAreas.width(S) para o limite horizontal da câmera. Verifique uma compra parcial retomada e a coleta no caixa após abrir as duas expansões.
+Na v0.18.5, preserve os IDs das áreas e reservas de world.js, os corredores entre setores e o formato de save 22. Use CONFIG.width apenas para a sala individual e WorldAreas.width(S) para o limite horizontal da câmera. Verifique uma compra parcial retomada e a coleta no caixa após abrir as duas expansões.
 
 ## Regras permanentes da produção avançada
 
@@ -33,3 +33,10 @@ Na v0.18.4, preserve os IDs das áreas e reservas de world.js, os corredores ent
 - Uma caixa lacrada tem um único dono por vez entre saída, jogador e expedição. Transfira o objeto identificado, preservando conteúdo, valor e vínculo contratual. A estimativa do balcão nunca entra no saldo.
 - Respeite o peso da carga em carryCount e valide o conjunto completo em RecipeSystem.complete. Desempacotamento devolve tudo à bandeja persistente em uma operação.
 - Teste migração do formato 20, recarga durante embalagem e transporte, limites de saída e prateleira, eventos e integridade dos produtos antes de alterar o fluxo.
+
+## Contratos e clientes VIP
+
+- Só ofereça contratos após adquirir a distribuição e concluir as quatro instalações comerciais. Use tempo de jogo ativo. Preserve preços congelados, prazos, IDs, reserva exclusiva e entrega parcial.
+- Mantenha a caixa com cinco itens como padrão. Permita o saldo menor de uma encomenda específica. Desempacote a quantidade real. Nunca pague por caixas em trânsito ou apenas armazenadas.
+- Após a primeira entrega, bloqueie o cancelamento. Na última, registre uma única transação contract via Economy.post com paymentId como claim. Grave retirada, estado, receita e estatísticas no mesmo snapshot.
+- O VIP de varejo entra na fila da loja e paga no caixa original, inclusive o bônus. Preserve a independência entre VIP, delivery e contratos. Teste uma recarga após a primeira caixa e outra após o pagamento.

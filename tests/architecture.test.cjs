@@ -18,7 +18,7 @@ function loadGame(storage = new Map()) {
   });
   const run = source => vm.runInContext(source, context);
   const modules = [
-    'config', 'world', 'catalog', 'events', 'economy', 'equipment', 'production', 'packaging', 'inventory',
+    'config', 'world', 'catalog', 'events', 'economy', 'equipment', 'production', 'packaging', 'contracts', 'inventory',
     'movement', 'employees', 'customers', 'player', 'extras', 'progression', 'save', 'ads', 'delivery'
   ];
   for (const name of modules) {
@@ -115,7 +115,7 @@ test('migration creates an exact version 17 backup and preserves pending balance
   ({run} = loadGame(storage));
   run('S=SaveSystem.load();');
   assert.equal(storage.get('fashionFactorySave01.backup.v17'), raw);
-  assert.equal(run('S.version'), 21);
+  assert.equal(run('S.version'), 22);
   assert.equal(run('S.money'), 720);
   assert.equal(run('S.paid.skirt_rack'), 27);
   assert.equal(run('S.counterCash'), 20);
@@ -364,7 +364,7 @@ test('v20 migration retains stock, active recipe and expansions without inventin
  const {run}=packingGame();
  run(`S.version=20;delete S.packing;delete S.player.packages;delete S.player.emptyBoxes;
  S.lines.sneakers.job="sandals";S.lines.backpack.shop=2;reload()`);
- assert.ok(run('S.version===21 && S.lines.sneakers.job==="sandals" && S.lines.backpack.shop===2 && !S.player.packages.length && S.packing.empty===0 && S.areas[distribution.id].unlocked'));
+ assert.ok(run('S.version===22 && S.lines.sneakers.job==="sandals" && S.lines.backpack.shop===2 && !S.player.packages.length && S.packing.empty===0 && S.areas[distribution.id].unlocked'));
 });
 
 test('recipe filter and two-slot cartons respect all four player capacities',()=>{
@@ -378,4 +378,146 @@ test('recipe filter and two-slot cartons respect all four player capacities',()=
   assert.equal(run('carryCount(S.player)'),2*total);
   run('S.packing.output=[]');
  }
+});
+
+function commerceGame(){
+ const game=packingGame();
+ Object.assign(game.context,{Character:{direction(){return 'down'}},CashFlow:{sale(){}}});
+ game.run(`
+  const api=ContractSystem;
+  S.areas[distribution.id].ownership='purchased';
+  for(const n of NODES){S.built[n.id]=true;S.paid[n.id]=n.price}
+  function advance(seconds){
+   for(let i=0;i<Math.round(seconds*10);i++){S.playTime+=.1;api.update(.1)}
+  }
+  function propose(profile){
+   const c=api.offer(profile);
+   if(!c)return;
+   S.commerce.buyer={...api.visitor(profile,c.id),phase:'wait',x:packingNodes[3].x,y:packingNodes[3].y};
+   at(packingNodes[3]);return c;
+  }
+  function accept(profile='corporate_buyer'){
+   const c=propose(profile);if(!api.respond(c,true))throw Error('accept');return c;
+  }
+  function packNext(){
+   const {need,size}=api.target();
+   let left=size;S.packing.input={empty_box:1};
+   for(const [id,n] of Object.entries(need)){
+    if(n&&left){const take=Math.min(n,left);S.packing.input[id]=take;left-=take;}
+   }
+   updatePacking(4);
+   at(packingOutput);packTransfer();at(packingNodes[2]);
+   if(!storePackage(S.player.packages[0].id))throw Error('store');
+  }
+ `);
+ return game;
+}
+
+test('arrival, proximity, refusal, expiry, installation gate and active clock',()=>{
+ const {run}=commerceGame();
+ run('delete S.built.reception; advance(70)');
+ assert.ok(run('!S.commerce.buyer && !api.unlocked()'));
+ run('S.built.reception=true;advance(59)');
+ assert.ok(run('!S.commerce.buyer'));
+ run('advance(17);const first=S.commerce.records[0]');
+ assert.ok(run('first.status==="available" && !api.respond(first,true)'));
+ run('at(S.commerce.buyer);api.respond(first,false);advance(121);advance(16);reload();advance(46)');
+ assert.ok(run('first.status==="cancelled" && S.commerce.records[0].status==="expired" && S.money===17000'));
+});
+
+test('two active contracts, compatible existing cartons, exclusive reservation and release',()=>{
+ const {run}=commerceGame();
+ run(`const first=accept(),second=accept('vip_buyer');const product=first.items[0].id;
+ batch(product);at(packingOutput);packTransfer();at(packingNodes[2]);api.prioritize(null);storePackage("box-1");
+ api.prioritize(first)`);
+ assert.ok(run('!propose("corporate_buyer") && first.boxes.length===1 && !api.reserve(second,S.packing.stored[0])'));
+ assert.ok(run('!unpackPackage("box-1") && !collectPackage("box-1") && api.close(first) && S.packing.stored[0].dispatch==="available"'));
+ run('api.prioritize(second);packNext();S.playTime=second.deadline-59;api.update(.1)');
+ assert.ok(run('second.warned||second.status==="ready"'));
+ run('S.playTime+=61;api.update(.1)');
+ assert.ok(run('S.money===17000 && S.packing.stored.length===2 && (second.status==="ready"||S.commerce.stats.expired===1)'));
+});
+
+test('partial final carton, pickup resume, frozen prices and exactly one payment',async()=>{
+ const {run,context}=commerceGame(),events=[];
+ context.emitTest=e=>events.push(e.type);
+ run(`for(const type of ['contractReady','contractCompleted','commercialRevenueReceived'])GameEvents.subscribe(type,emitTest);
+ const profile=CONFIG.contracts.profiles.corporate_buyer;profile.min=profile.max=17;
+ let c=accept();ProductCatalog.get(c.items[0].id).salePrice=100;
+ for(let i=0;i<4;i++)packNext();
+ at(packingNodes[1]);advance(12)`);
+ assert.ok(run('c.status==="ready" && c.deadline===null && packageCount(S.packing.stored[3].contents)===2 && c.total===204'));
+ run('at(S.commerce.courier);advance(.8);reload();c=api.find("C1")');
+ assert.ok(run('c.delivered===5 && S.money===17000 && !api.close(c)'));
+ run('advance(4);reload();c=api.find("C1");advance(10)');
+ assert.ok(run('c.status==="completed" && S.money===17204 && S.commerce.stats.delivered===17 && !S.packing.stored.length && !api.handoff(c)'));
+ assert.equal(run('S.finance.recent.filter(t=>t.type==="contract").length'),1);
+ await Promise.resolve();
+ assert.deepEqual(events,['contractReady','contractCompleted','commercialRevenueReceived']);
+});
+
+test('VIP retail waits for checkout and adds timely bonus only to the counter',()=>{
+ const {run,context}=commerceGame(),cash=[];
+ context.CashFlow={sale(c,n){cash.push(n)}};
+ run(`S.lines.backpack.shop=3;updateRetailVIP();S.playTime+=180;updateRetailVIP();updateRetailVIP();
+ const vip=S.customers[0];S.customerTimer=999;
+ for(const o of vip.orders)o.taken=o.want;refreshCustomer(vip);
+ Object.assign(vip,queueTarget(0),{ticket:1,mode:'queue'});updateCustomers(12)`);
+ assert.ok(run('vip.retailVIP && S.customers.length===1 && !vip.scanned'));
+ run('S.cashier={variant:"male"};updateCustomers(12);updateCustomers(.1)');
+ assert.ok(run('vip.paid && S.money===17000 && S.commerce.stats.vip===1'));
+ assert.equal(cash.length,run('vip.want+1'));
+});
+
+test('all profiles, pricing to cents, eligibility, proposal reload and no early bonus',()=>{
+ const {run}=commerceGame();
+ run(`for(const [key,p] of Object.entries(CONFIG.contracts.profiles)){
+  const offer=propose(key);
+  if(offer.count<p.min||offer.count>p.max||offer.count>30||offer.total!==offer.subtotal*(100+p.bonus)/100)throw Error(key);
+  api.respond(offer,false)
+ }
+ for(const node of workshopNodes)delete S.built[node.id];
+ const pending=propose('sports_representative');reload()`);
+ assert.ok(run('!api.profiles().includes("vip_buyer") && pending.items.every(i=>["cap","socks"].includes(i.id))'));
+ assert.ok(run('api.respond(api.find(pending.id),true) && S.money===17000'));
+});
+
+test('expired orders preserve goods and cancelled short boxes unpack without duplication',()=>{
+ const {run}=commerceGame();
+ run(`const p=CONFIG.contracts.profiles.corporate_buyer;p.min=p.max=16;
+ const c=accept();packNext();S.playTime=c.deadline;api.update(.1);reload()`);
+ assert.ok(run('S.commerce.stats.expired===1 && S.packing.stored[0].contractId===null && S.money===17000'));
+ run(`const d=accept();while(api.target())packNext();const tail=d.boxes.at(-1);
+ api.close(d);at(packingNodes[2]);unpackPackage(tail)`);
+ assert.ok(run('packageCount(S.packing.returns)===2 && !unpackPackage(tail) && S.money===17000'));
+});
+
+test('retail VIP late service, no cashier, online order and contract remain independent',()=>{
+ const {run,context}=commerceGame(),cash=[];
+ context.CashFlow={sale(c,n){cash.push(n)},direct(n){cash.push(n)}};
+ run(`const c=accept();S.lines.sneakers.shop=3;S.commerce.vipNext=0;updateRetailVIP();
+ const v=S.customers[0];for(const o of v.orders)o.taken=o.want;refreshCustomer(v);
+ Object.assign(v,queueTarget(0),{ticket:1,mode:'queue'});S.player.x=1980;S.player.y=480;
+ S.customerTimer=999;S.playTime=v.bonusUntil+1;updateCustomers(12);
+ const d={orders:[{type:'shirt',want:2}],x:100,y:100};completeDelivery(d);completeDelivery(d);`);
+ assert.equal(cash.length,run('v.want+1'));
+ assert.equal(cash.at(-1),20);
+ assert.ok(run('v.paid && !c.paid && !S.commerce.stats.revenue'));
+});
+
+test('save 21 retains stored and carried boxes and starts the commercial clock only in play',()=>{
+ const {run}=commerceGame();
+ run(`batch();batch("handbag");at(packingOutput);packTransfer();at(packingNodes[2]);storePackage("box-1");
+ at(packingOutput);packTransfer();S.version=21;delete S.commerce;reload()`);
+ assert.ok(run('S.version===22 && S.commerce.next===null && !S.commerce.records.length && S.packing.stored[0].id==="box-1" && S.player.packages[0].contents.handbag===5'));
+ run('advance(25);const next=S.commerce.next;reload()');
+ assert.ok(run('S.commerce.next===next && !S.commerce.buyer'));
+});
+
+test('unrelated and excess products cannot be reserved, VIP commercial deadline and price are independent',()=>{
+ const {run}=commerceGame();
+ run(`CONFIG.contracts.profiles.vip_buyer.max=7;const c=accept("vip_buyer");batch("skirt");at(packingOutput);packTransfer();at(packingNodes[2]);storePackage("box-1")`);
+ assert.ok(run('!c.boxes.length && c.duration>=300 && c.duration<=480 && c.bonus===40 && S.commerce.stats.vip===0'));
+ run(`const item=c.items.find(i=>i.qty<5);const box=S.packing.stored[0];box.contents={[item.id]:5}`);
+ assert.ok(run('!api.reserve(c,box) && box.contractId===null'));
 });

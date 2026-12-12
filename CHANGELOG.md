@@ -1,5 +1,11 @@
 # Mudanças da Fashion Factory
 
+## v0.18.5
+
+- Contratos comerciais, quatro compradores, prancheta, reservas exclusivas, caixas finais parciais e pagamento protegido.
+- VIP de varejo, histórico e estatísticas no save 22.
+- [Relatório e capturas](RELATORIO_V0.18.5.md).
+
 ## v0.18.4
 
 - Central de embalagens e expedição com quatro compras, receitas do catálogo, caixas identificadas, transporte misto e melhorias.

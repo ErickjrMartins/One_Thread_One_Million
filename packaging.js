@@ -22,7 +22,7 @@ function depositedGoods(){
 }
 function canPack(){
  const p=S.packing;
- return p.input.empty_box===1 && packageCount(depositedGoods())===CONFIG.packaging.units &&
+ return p.input.empty_box===1 && packageCount(depositedGoods())===(ContractSystem.target()?.size??CONFIG.packaging.units) &&
   p.output.length<packLimit('output');
 }
 function updatePacking(dt){
@@ -40,11 +40,13 @@ function updatePacking(dt){
  p.elapsed+=dt;
  if(p.elapsed<packLimit('seconds'))return;
  const contents=depositedGoods();
+ const target=ContractSystem.target();
  const value=Object.entries(contents).reduce((sum,[id,n])=>sum+ProductCatalog.get(id).salePrice*n,0);
  const recipe={inputs:{empty_box:1,...contents},outputs:{sealed_box:1}};
  const totals={sealed_box:p.output.length};
  if(!RecipeSystem.complete(recipe,p.input,totals,true,{sealed_box:packLimit('output')}))return;
  const box={id:'box-'+p.sequence++,contents,value,preparation:'sealed',dispatch:'output',contractId:null};
+ if(target)box.destination=target.c.id;
  p.output.push(box);
  p.input={};p.elapsed=0;
  save();
@@ -64,8 +66,9 @@ function packTransfer(extra=false){
   if(!p.input.empty_box && a.emptyBoxes){
    a.emptyBoxes--;p.input.empty_box=1;
   }else{
-   if(packageCount(depositedGoods())>=CONFIG.packaging.units)return false;
-   const id=Object.keys(garmentCounts(a)).find(id=>ProductCatalog.has(id)&&(!p.selection||p.selection===id));
+   const target=ContractSystem.target();
+   if(packageCount(depositedGoods())>=(target?.size??CONFIG.packaging.units))return false;
+   const id=Object.keys(garmentCounts(a)).find(id=>(!target||target.need[id]>(p.input[id]||0))&&ProductCatalog.has(id)&&(!p.selection||p.selection===id));
    if(!id||!takeGarment(a,id))return false;
    p.input[id]=(p.input[id]||0)+1;
   }
@@ -89,6 +92,9 @@ function storePackage(id){
  const p=S.packing;
  if(!nearPacking('dispatch') || p.stored.length>=packLimit('stored') ||
     !movePackage(S.player.packages,p.stored,id,'available'))return false;
+ const box=p.stored.find(b=>b.id===id);
+ ContractSystem.reserve(ContractSystem.find(box.destination||S.commerce.priority),box);
+ delete box.destination;
  save();
  GameEvents.emit('packageStored',{id});
  return true;
@@ -106,7 +112,7 @@ function unpackPackage(id){
  const index=p.stored.findIndex(b=>b.id===id && !b.contractId && b.dispatch==='available');
  if(index<0)return false;
  const {contents}=p.stored[index];
- if(packageCount(contents)!==CONFIG.packaging.units ||
+ if(packageCount(contents)<1||packageCount(contents)>CONFIG.packaging.units ||
     !Object.entries(contents).every(([key,n])=>ProductCatalog.has(key)&&Number.isInteger(n)&&n>0))return false;
  const tray={...p.returns};
  for(const [key,n] of Object.entries({...contents,empty_box:1}))tray[key]=(tray[key]||0)+n;

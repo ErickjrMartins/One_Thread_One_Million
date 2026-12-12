@@ -75,3 +75,44 @@ I18n.addTranslations({
  'Devoluções':['Returns','Rückgaben','Retours','退回物品','返却品','Devoluciones'],
  'Capacidade':['Capacity','Kapazität','Capacité','容量','容量','Capacidad']
 });
+
+I18n.addTranslations({
+ 'Grupo Horizonte':['Horizon Group','Horizont Gruppe','Groupe Horizon','地平线集团','ホライゾン社','Grupo Horizonte'],
+ 'Moda Aurora':['Dawn Fashion','Aurora Mode','Mode Aurore','晨曦时装','オーロラ服飾','Moda Aurora'],
+ 'Equipe Veloz':['Swift Team','Team Tempo','Équipe Éclair','疾风队','チームスイフト','Equipo Veloz'],
+ 'Maison Estrela':['Star House','Haus Stern','Maison Étoile','星光世家','メゾン・スター','Casa Estrella'],
+ 'Representante empresarial':['Corporate buyer','Firmenvertreter','Acheteur professionnel','企业采购员','企業バイヤー','Representante empresarial'],
+ 'Lojista de moda':['Boutique owner','Boutiqueinhaberin','Gérante de boutique','时装店主','ブティック店主','Dueña de boutique'],
+ 'Representante esportivo':['Sports buyer','Sportvertreter','Acheteur sportif','体育采购员','スポーツ用品担当','Representante deportivo'],
+ 'Compradora VIP':['VIP buyer','VIP-Einkäuferin','Acheteuse VIP','贵宾买家','VIPバイヤー','Compradora VIP'],
+ 'Disponível':['Available','Verfügbar','Disponible','可接受','受付中','Disponible'],
+ 'Aceito':['Accepted','Angenommen','Accepté','已接受','受注済み','Aceptado'],
+ 'Em produção':['In production','In Produktion','En production','生产中','生産中','En producción'],
+ 'Pronto para retirada':['Ready for pickup','Abholbereit','Prêt à retirer','待提货','引取可能','Listo para recoger'],
+ 'Em retirada':['Handing over','In Übergabe','Retrait en cours','提货中','引渡し中','En entrega'],
+ 'Concluído':['Completed','Erledigt','Terminé','已完成','完了','Completado'],
+ 'Expirado':['Expired','Abgelaufen','Expiré','已过期','期限切れ','Vencido'],
+ 'Cancelado':['Cancelled','Storniert','Annulé','已取消','取消済み','Cancelado'],
+ 'Propostas':['Offers','Angebote','Offres','报价','提案','Propuestas'],
+ 'Contratos ativos':['Active contracts','Aktive Aufträge','En cours','生效合同','進行中','Contratos activos'],
+ 'Prontos para retirada':['Ready for pickup','Abholbereit','À retirer','待提货','引取待ち','Listos para retirar'],
+ 'Histórico':['History','Verlauf','Historique','历史','履歴','Historial'],
+ 'Contratos':['Contracts','Aufträge','Contrats','合同','契約','Contratos'],
+ 'Prazo':['Time limit','Frist','Délai','期限','制限時間','Plazo'],
+ 'Aceitar':['Accept','Annehmen','Accepter','接受','承諾','Aceptar'],
+ 'Recusar':['Decline','Ablehnen','Refuser','拒绝','辞退','Rechazar'],
+ 'Aproxime-se do balcão comercial':['Go to the trade desk','Zum Handelsschalter gehen','Allez au comptoir commercial','请前往商务柜台','商談窓口に近づく','Acércate al mostrador comercial'],
+ 'Remover prioridade':['Clear priority','Priorität aufheben','Retirer la priorité','取消优先','優先を解除','Quitar prioridad'],
+ 'Priorizar embalagem':['Prioritize packing','Verpackung priorisieren','Emballer en priorité','优先包装','優先梱包','Priorizar embalaje'],
+ 'Reservar caixas':['Reserve boxes','Kartons reservieren','Réserver les cartons','预留箱子','箱を確保','Reservar cajas'],
+ 'Cancelar contrato?':['Cancel contract?','Auftrag stornieren?','Annuler le contrat ?','取消合同？','契約を解除しますか？','¿Cancelar contrato?'],
+ 'Nenhum contrato nesta aba':['No contracts in this tab','Keine Aufträge in dieser Ansicht','Aucun contrat ici','暂无合同','該当する契約はありません','Sin contratos en esta pestaña'],
+ 'Retirada disponível · {id}':['Ready for pickup · {id}','Abholbereit · {id}','À retirer · {id}','待提货 · {id}','引取可能 · {id}','Listo para retirar · {id}'],
+ 'Prazo encerrado · {id}':['Time expired · {id}','Frist abgelaufen · {id}','Délai expiré · {id}','已到期 · {id}','期限切れ · {id}','Plazo vencido · {id}'],
+ 'Último minuto · {id}':['One minute left · {id}','Letzte Minute · {id}','Dernière minute · {id}','还剩一分钟 · {id}','残り1分 · {id}','Último minuto · {id}'],
+ 'Proposta no balcão':['Offer at the trade desk','Angebot am Handelsschalter','Offre au comptoir','柜台有新报价','窓口に新しい提案','Propuesta en el mostrador'],
+ 'Contrato pago · {sum}':['Contract paid · {sum}','Auftrag bezahlt · {sum}','Contrat payé · {sum}','合同已付款 · {sum}','入金済み · {sum}','Contrato pagado · {sum}']
+});
+I18n.addTranslations({
+ 'Liberar caixas':['Release boxes','Kartons freigeben','Libérer les cartons','释放箱子','箱の確保を解除','Liberar cajas']
+});
