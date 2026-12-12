@@ -6,7 +6,8 @@ function completeDelivery(d){
  d.paid=true;d.mode='leave';d.reachedFoyer=false;d.pathStamp=null;
  for(const o of d.orders)S.lines[o.type].sold+=o.want;
  CashFlow.direct(amount,{x:d.x,y:d.y-60},'onlineOrder');
- GameEvents.emit('orderDelivered',{value:amount,quantity:d.orders.reduce((n,o)=>n+o.want,0)});S.deliveryNext=S.playTime+CONFIG.deliveryInterval;
+ S.deliverySequence=(S.deliverySequence||0)+1;
+ GameEvents.emit('orderDelivered',{id:S.deliverySequence,value:amount,quantity:d.orders.reduce((n,o)=>n+o.want,0)});S.deliveryNext=S.playTime+CONFIG.deliveryInterval;
  toast('Pedido virtual entregue: + {money}',{money:()=>I18n.money(amount)});save();
 }
 function failDelivery(d){

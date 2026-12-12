@@ -18,7 +18,7 @@ Sirva a raiz com `python3 -m http.server 8000`. Rode `node --test tests/architec
 
 Consulte [ARQUITETURA.md](ARQUITETURA.md) para os pontos de extensão e [GAME_DESIGN.md](GAME_DESIGN.md) para as regras do jogo.
 
-Na v0.18.6, preserve os IDs das áreas e reservas de world.js, os corredores entre setores e o formato de save 23. Use CONFIG.width apenas para a sala individual e WorldAreas.width(S) para o limite horizontal da câmera. Verifique uma compra parcial retomada e a coleta no caixa após abrir as duas expansões.
+Na v0.18.7, preserve os IDs das áreas e reservas de world.js, os corredores entre setores e o formato de save 24. Use CONFIG.width apenas para a sala individual e WorldAreas.width(S) para o limite horizontal da câmera. Verifique uma compra parcial retomada e a coleta no caixa após abrir as duas expansões.
 
 ## Regras permanentes da produção avançada
 
@@ -47,3 +47,10 @@ Na v0.18.6, preserve os IDs das áreas e reservas de world.js, os corredores ent
 - Preserve a ordem de cobrança de salários atrasados, aluguéis atrasados, salários novos e aluguel novo. Liquide cada obrigação por inteiro. Preserve o capital mínimo para concluir a primeira linha e o caixa. Nunca permita saldo negativo.
 - Somente a área original alugada gera aluguel. Preserve a compra definitiva, independente das expansões. Um funcionário suspenso mantém cargo, carga e melhorias, não trabalha nem acumula salário pelo intervalo de suspensão.
 - Registre receitas da loja e do VIP apenas quando coletadas. Não derive totais dos históricos limitados. Preserve o primeiro mês completo para saves anteriores à v0.18.6. Rode a simulação de pelo menos 12 meses e confira os eventos após recarga.
+
+## Objetivos e prêmios
+
+- Preserve IDs de objetivos e transações entre idiomas, migrações e recargas. Use GoalConfig e MissionSystem.claim. Grave progresso, saldo e resgates juntos. Nunca credite por abrir um painel ou assistir a um anúncio de missão.
+- Mantenha quatro desafios por mês ativo, compatíveis com a partida. Preserve prêmios vencidos pelo jogador, inclusive o bônus, e expire somente tarefas mensais incompletas.
+- Conte produção nas máquinas e receita comercial no crédito efetivo. Preserve a equivalência entre imóvel próprio e a primeira meta de aluguel. Não exija desafios para avançar.
+- Teste a migração de saves 23, resgates repetidos, falta de armazenamento, troca de idioma e viradas de mês. Preserve os 12 PNG individuais de assets/goals e a execução offline.

@@ -49,8 +49,8 @@ function updatePacking(dt){
  if(target)box.destination=target.c.id;
  p.output.push(box);
  p.input={};p.elapsed=0;
- save();
  GameEvents.emit('packageProduced',{id:box.id,value});
+ save();
  burst(packingOutput.x,packingOutput.y-20,'#ffe662');
  sound(880,.13);
 }

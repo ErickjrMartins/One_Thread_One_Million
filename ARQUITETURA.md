@@ -41,7 +41,7 @@ O perfil do comprador controla o número de produtos, as quantidades, o tempo de
 
 O saldo permanece em `money` e muda por `Economy.post()` durante o jogo. O histórico recente é limitado a 128 registros e mantém identificador, origem, valor, chave de tradução e instante. Pagamentos recebidos pelo caixa permanecem pendentes até a coleta. Um pedido online entra no saldo quando termina a entrega da recompensa em dinheiro. Compras parciais e dinheiro em trânsito continuam no save.
 
-Missões e conquistas poderão consumir os eventos internos e usar `Economy.claimReward(tipo, id, valor)`. A chave estável de resgate é persistida junto com o saldo para impedir duplicatas. A ação completa deve ser gravada com `save()`. As recompensas de missões ficam para a próxima etapa.
+Missões e conquistas consomem eventos internos e usam `Economy.claimReward(tipo, id, valor)`. A chave estável de resgate é persistida junto com o saldo para impedir duplicatas. A ação completa deve ser gravada com `save()`.
 
 A migração preserva o saldo, compras, atores, inventários, aparências, pedidos e contagens anteriores. O save v17 é copiado sob `fashionFactorySave01.backup.v17` antes da migração. Se já houver outro original na chave, uma cópia numerada guarda o novo JSON. Uma versão futura ou arquivo ilegível permanece na chave original até que o jogador escolha reiniciar. Se o armazenamento não aceitar o backup, a partida pode rodar em memória e o arquivo original fica protegido.
 
@@ -49,7 +49,7 @@ A migração preserva o saldo, compras, atores, inventários, aparências, pedid
 
 Cada sala usa CONFIG.width como módulo. WorldAreas.width(S) limita a câmera à parte adquirida. A faixa entre dois pisos só aceita os pés do personagem dentro de passage. A navegação divide caminhos longos nos pontos de acesso e inclui as áreas abertas na chave do cache. Os pisos e paredes são preparados sob demanda e os pilares laterais participam da fila de profundidade.
 
-WorldAreas.definitions contém setores e reservas com box, floor e interaction em coordenadas globais. As reservas são transitáveis. A rota buyers atende os compradores comerciais. CONFIG.expansions centraliza custos e taxa de pagamento. updateExpansion usa Economy.post com areaPurchase e salva S.paid e S.areas antes de emitir areaUnlocked. Na versão 19, unlocked determina ownership, passageOpen e unlockEvent ao restaurar. O carregamento não reproduz eventos.
+WorldAreas.definitions contém setores e reservas com box, floor e interaction em coordenadas globais. As reservas são transitáveis. A rota buyers atende os compradores comerciais. CONFIG.expansions centraliza custos e taxa de pagamento. updateExpansion usa Economy.post com areaPurchase e atualiza S.paid e S.areas, emite areaUnlocked e salva o estado. Na versão 19, unlocked determina ownership, passageOpen e unlockEvent ao restaurar. O carregamento não reproduz eventos.
 
 ## Produção e save 20
 
@@ -67,7 +67,7 @@ S.packing contém empty, refill, input, selection, elapsed, sequence, output, st
 
 A seleção filtra os depósitos pelo ProductCatalog. A entrada permanece intacta até o ciclo atingir a duração configurada. RecipeSystem.complete consome o conjunto completo contra o limite de saída. O objeto de saída recebe ID sequencial, contents, value, preparation, dispatch e contractId. movePackage transfere a mesma referência entre listas. Contratos reservam caixas pelo ID. A bandeja recebe todos os itens antes de qualquer retirada individual.
 
-Os eventos packageProduced, packageStored e packageUnpacked seguem o salvamento da respectiva operação. Só compras e melhorias usam Economy.post neste módulo comercial. O balcão consulta dados sem movimentar dinheiro.
+packageProduced atualiza o progresso antes da gravação. packageStored e packageUnpacked não geram produção. Só compras e melhorias usam Economy.post neste módulo comercial. O balcão consulta dados sem movimentar dinheiro.
 
 ## Contratos e save 22
 
@@ -90,3 +90,11 @@ Cada obrigação tem chave composta por categoria, titular e mês. O pagamento v
 Finance.record atualiza o acumulador mensal por categoria e as estatísticas permanentes. O painel mostra até 400 lançamentos, agrupando parcelas consecutivas de uma mesma compra no mesmo mês. Economy.recent mantém seu limite de 128. Os últimos 12 relatórios são independentes de ambos. O caixa registra o componente VIP em trânsito, no balcão e na coleta. Apenas na chegada do dinheiro ao jogador são lançadas as receitas vip e clothingSale.
 
 GameEvents publica financeCycleCompleted, financialReportGenerated, salaryPaid, salaryOverdue, employeeSuspended, employeeResumed, rentPaid, rentOverdue e propertyPurchased. O evento financeCycle anterior continua disponível.
+
+## Objetivos e save 24
+
+missions.js centraliza GoalConfig, MissionSystem e AchievementSystem. O observador interno de GameEvents.emit marca o progresso antes do save. Os assinantes públicos continuam assíncronos. A simulação consolida mudanças ao fim do passo e antes da gravação. Tempo e deslocamento são verificados uma vez por segundo ativo. A interface em goals-ui.js só monta listas quando aberta.
+
+S.goals contém metas, níveis, contadores cumulativos, identificadores, bases mensais, prêmios pendentes e o último lote expirado. O primeiro carregamento reconstrói marcos comprovados sem notificações retroativas. Receitas usam revenueCollected e o ID da transação. Entregas usam deliverySequence. Produção, caixas, vendas e contratos consultam os totais persistentes. O histórico de cada funcionário permite contar meses com folha paga sem contar meses sem salários.
+
+financeCycleCompleted fecha o lote anterior. missionCompleted e achievementUnlocked sinalizam transições únicas. MissionSystem.claim usa Economy.claimReward, grava um snapshot e só então publica missionRewardClaimed e achievementRewardClaimed. Se a gravação falhar, o estado é restaurado. A chave de cada prêmio deriva da seção, grupo, métrica e meta. O grupo mensal é o mês financeiro.

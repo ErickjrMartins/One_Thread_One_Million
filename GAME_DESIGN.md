@@ -1,4 +1,4 @@
-# Fashion Factory v0.18.6
+# Fashion Factory v0.18.7
 
 O jogador começa com R$ 550 e abre linhas de produção comprando equipamentos e vendendo peças. Cada linha tem estoque de tecido, máquina e expositor. A fábrica produz saias, calças, blusas, bonés e meias, e aceita cargas mistas. Prazos, desbloqueios, preços e capacidades seguem os valores da v0.17.5.
 
@@ -18,7 +18,7 @@ Os controles são WASD, setas, roda do mouse e joystick em tela de toque. O afas
 
 ## Regiões e economia
 
-| Região | Estado na v0.18.6 | Propriedade |
+| Região | Estado na v0.18.7 | Propriedade |
 | --- | --- | --- |
 | Estabelecimento original | Aberto com as mesmas regras de produção e loja | R$ 250 por mês ou compra por R$ 15.000 |
 | Centro de produção avançada | R$ 5.000 após instalar as cinco linhas e o caixa | Compra permanente |
@@ -26,7 +26,7 @@ Os controles são WASD, setas, roda do mouse e joystick em tela de toque. O afas
 
 O jogo continua usando R$ 550 iniciais e os preços da v0.18.0. Equipamentos e contratações são pagos aos poucos. Receitas da loja são adicionadas ao saldo na coleta do balcão. O mês financeiro dura 900 segundos de jogo ativo.
 
-O formato de save interno é o 23. A primeira gravação após a migração de um save do formato 17, 18, 19, 20, 21 ou 22 preserva o JSON original em uma chave de backup do mesmo armazenamento.
+O formato de save interno é o 24. A primeira gravação após a migração de um save do formato 17, 18, 19, 20, 21, 22 ou 23 preserva o JSON original em uma chave de backup do mesmo armazenamento.
 
 Para comprar, permaneça na marcação inferior direita do setor anterior. O investimento cresce a R$ 500 por segundo enquanto houver saldo. Sair interrompe o pagamento e preserva o valor investido. A câmera apresenta a expansão por 2,3 segundos. As duas propriedades são definitivas e não geram cobrança recorrente.
 
@@ -103,3 +103,13 @@ O funcionário continua trabalhando por 120 segundos após o vencimento. Depois 
 O aluguel atrasado impede a compra de expansões, novos equipamentos opcionais, melhorias e contratações. Para preservar a primeira fonte de renda, o jogo separa das cobranças o que falta pagar pelo estoque, máquina e expositor de saias e pelo caixa. O restante pode pagar as contas. Produção, atendimento e coleta continuam disponíveis. A penalidade de pedidos virtuais é limitada ao saldo existente.
 
 Em **Propriedades**, a compra da fábrica exige R$ 15.000 de saldo, aluguel em dia e confirmação. A compra é independente das expansões. O aluguel pago não dá desconto. A economia futura é de R$ 250 por mês. As duas expansões permanecem livres de aluguel.
+
+## Objetivos da v0.18.7
+
+A prancheta lateral pausa o jogo e mostra cinco capítulos, desafios do mês, especiais e troféus. Um ponto indica prêmios disponíveis. O jogador pode receber um prêmio ou todos juntos. Nenhuma conquista altera os requisitos das áreas.
+
+Os capítulos organizam a progressão sem exigir o resgate da etapa anterior. A compra do imóvel satisfaz o primeiro aluguel. Duas áreas compradas dão um troféu. Equipar ambas completa a missão final de expansão. As oito máquinas de produção precisam de todas as melhorias próprias para o troféu de nível máximo.
+
+Cada mês ativo de 900 segundos oferece quatro metas de R$ 25 e um bônus de R$ 200. Objetivos de exploração atendem ao início da partida. A seleção considera instalações, equipe ativa, capacidade, tarefas anteriores e operações disponíveis. As recompensas já ganhas continuam disponíveis após a renovação.
+
+Consulte [objetivos, metas e valores](RELATORIO_V0.18.7.md).
