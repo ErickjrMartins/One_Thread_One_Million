@@ -1,0 +1,44 @@
+FASHION FACTORY — SPRITES DOS CINCO CLIENTES
+
+5 folhas PNG com canal alpha transparente, uma por cliente.
+24 quadros por folha: 6 quadros de caminhada em cada uma das 4 direções.
+Total: 120 quadros.
+
+CADA FOLHA
+Tamanho: 1536 x 1024 pixels.
+Grade regular: 6 colunas x 4 linhas.
+Célula para recorte: 256 x 256 pixels.
+Sem espaçamento adicional entre células: o espaço de segurança está DENTRO
+ de cada célula, ao redor do personagem. Não recorte apenas a silhueta por
+ estimativa; use a grade ou as coordenadas do atlas.
+
+ORDEM DAS LINHAS (de cima para baixo)
+1: baixo / de frente.
+2: esquerda / perfil voltado para a esquerda.
+3: direita / perfil voltado para a direita.
+4: cima / de costas.
+Colunas 1 a 6: quadros da caminhada, da esquerda para a direita.
+
+COMO RECORTAR
+x = coluna x 256; y = linha x 256; largura = 256; altura = 256.
+Nos cálculos, coluna começa em 0 e vai até 5; linha começa em 0 e vai até 3.
+Exemplo: primeiro quadro = (0, 0, 256, 256).
+Último quadro = (1280, 768, 256, 256).
+Use 8 quadros por segundo como ponto de partida para a animação.
+
+VISUALIZAR
+Extraia o ZIP inteiro e abra VISUALIZAR_CLIENTES.html no navegador.
+É possível trocar direção, pausar, avançar quadro e alterar a velocidade.
+As cinco animações usam os PNGs e o atlas incluídos, sem depender de internet.
+
+ATLAS
+atlas.json contém o retângulo de recorte de todos os quadros e a posição dos
+pés (pivotPixels) para alinhar a animação sem deslocamentos laterais do desenho.
+contentBounds informa a silhueta dentro de cada célula. Os PNGs mantêm a grade
+uniforme. atlas.js disponibiliza os mesmos dados ao visualizador local.
+
+CONFERÊNCIA
+Todas as 120 células contêm um personagem completo, com espaço em volta.
+Foram conferidas dimensões, alpha, margens e os retângulos de recorte.
+As roupas e os modelos seguem os cinco clientes existentes no jogo.
+Este é o pacote de arte e visualização dos sprites.

@@ -1,0 +1,6 @@
+#hud{display:flex;flex-wrap:wrap}
+.hudBrand{display:flex;align-items:flex-start;gap:9px;flex-shrink:0}
+.gameLogo{display:block;width:64px;height:64px;object-fit:contain;border:2px solid #fff3b1;border-radius:18px;box-shadow:0 4px 0 #985b2d55;flex-shrink:0}
+@media(max-width:1000px){#hud{flex-wrap:wrap;row-gap:7px}#hint{order:3;flex-basis:100%;margin:0 auto;max-width:440px}.hudbuttons{margin-left:auto}}
+@media(max-width:640px){#hud{align-items:flex-start;gap:5px}.hudBrand{gap:5px}.gameLogo{width:47px;height:47px;border-radius:13px}.hudbuttons{flex:1;justify-content:flex-end;gap:3px}.hudbuttons .hudAction{min-width:42px;padding-left:4px;padding-right:4px}#hint{top:70px;font-size:11px;max-width:none}.money{padding-left:7px;padding-right:7px}}
+@media(max-width:370px){.gameLogo{width:40px;height:40px;border-radius:11px}.hudBrand{gap:3px}.hudbuttons .hudAction{min-width:37px;padding-left:2px;padding-right:2px;font-size:8px}.money{font-size:12px}.hudbuttons{gap:2px}}
