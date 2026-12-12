@@ -18,7 +18,7 @@ Sirva a raiz com `python3 -m http.server 8000`. Rode `node --test tests/architec
 
 Consulte [ARQUITETURA.md](ARQUITETURA.md) para os pontos de extensão e [GAME_DESIGN.md](GAME_DESIGN.md) para as regras do jogo.
 
-Na v0.18.5, preserve os IDs das áreas e reservas de world.js, os corredores entre setores e o formato de save 22. Use CONFIG.width apenas para a sala individual e WorldAreas.width(S) para o limite horizontal da câmera. Verifique uma compra parcial retomada e a coleta no caixa após abrir as duas expansões.
+Na v0.18.6, preserve os IDs das áreas e reservas de world.js, os corredores entre setores e o formato de save 23. Use CONFIG.width apenas para a sala individual e WorldAreas.width(S) para o limite horizontal da câmera. Verifique uma compra parcial retomada e a coleta no caixa após abrir as duas expansões.
 
 ## Regras permanentes da produção avançada
 
@@ -40,3 +40,10 @@ Na v0.18.5, preserve os IDs das áreas e reservas de world.js, os corredores ent
 - Mantenha a caixa com cinco itens como padrão. Permita o saldo menor de uma encomenda específica. Desempacote a quantidade real. Nunca pague por caixas em trânsito ou apenas armazenadas.
 - Após a primeira entrega, bloqueie o cancelamento. Na última, registre uma única transação contract via Economy.post com paymentId como claim. Grave retirada, estado, receita e estatísticas no mesmo snapshot.
 - O VIP de varejo entra na fila da loja e paga no caixa original, inclusive o bônus. Preserve a independência entre VIP, delivery e contratos. Teste uma recarga após a primeira caixa e outra após o pagamento.
+
+## Finanças
+
+- Use CONFIG.finance, Finance e Economy.post. S.playTime é a base do mês e da tolerância. Não use o horário do aparelho para gerar despesas. Registre o fechamento, as obrigações individuais e os débitos no mesmo snapshot.
+- Preserve a ordem de cobrança de salários atrasados, aluguéis atrasados, salários novos e aluguel novo. Liquide cada obrigação por inteiro. Preserve o capital mínimo para concluir a primeira linha e o caixa. Nunca permita saldo negativo.
+- Somente a área original alugada gera aluguel. Preserve a compra definitiva, independente das expansões. Um funcionário suspenso mantém cargo, carga e melhorias, não trabalha nem acumula salário pelo intervalo de suspensão.
+- Registre receitas da loja e do VIP apenas quando coletadas. Não derive totais dos históricos limitados. Preserve o primeiro mês completo para saves anteriores à v0.18.6. Rode a simulação de pelo menos 12 meses e confira os eventos após recarga.

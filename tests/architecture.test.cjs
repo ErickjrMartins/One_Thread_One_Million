@@ -18,7 +18,7 @@ function loadGame(storage = new Map()) {
   });
   const run = source => vm.runInContext(source, context);
   const modules = [
-    'config', 'world', 'catalog', 'events', 'economy', 'equipment', 'production', 'packaging', 'contracts', 'inventory',
+    'config', 'world', 'catalog', 'events', 'economy','finance', 'equipment', 'production', 'packaging', 'contracts', 'inventory',
     'movement', 'employees', 'customers', 'player', 'extras', 'progression', 'save', 'ads', 'delivery'
   ];
   for (const name of modules) {
@@ -115,7 +115,7 @@ test('migration creates an exact version 17 backup and preserves pending balance
   ({run} = loadGame(storage));
   run('S=SaveSystem.load();');
   assert.equal(storage.get('fashionFactorySave01.backup.v17'), raw);
-  assert.equal(run('S.version'), 22);
+  assert.equal(run('S.version'), 23);
   assert.equal(run('S.money'), 720);
   assert.equal(run('S.paid.skirt_rack'), 27);
   assert.equal(run('S.counterCash'), 20);
@@ -364,7 +364,7 @@ test('v20 migration retains stock, active recipe and expansions without inventin
  const {run}=packingGame();
  run(`S.version=20;delete S.packing;delete S.player.packages;delete S.player.emptyBoxes;
  S.lines.sneakers.job="sandals";S.lines.backpack.shop=2;reload()`);
- assert.ok(run('S.version===22 && S.lines.sneakers.job==="sandals" && S.lines.backpack.shop===2 && !S.player.packages.length && S.packing.empty===0 && S.areas[distribution.id].unlocked'));
+ assert.ok(run('S.version===23 && S.lines.sneakers.job==="sandals" && S.lines.backpack.shop===2 && !S.player.packages.length && S.packing.empty===0 && S.areas[distribution.id].unlocked'));
 });
 
 test('recipe filter and two-slot cartons respect all four player capacities',()=>{
@@ -509,7 +509,7 @@ test('save 21 retains stored and carried boxes and starts the commercial clock o
  const {run}=commerceGame();
  run(`batch();batch("handbag");at(packingOutput);packTransfer();at(packingNodes[2]);storePackage("box-1");
  at(packingOutput);packTransfer();S.version=21;delete S.commerce;reload()`);
- assert.ok(run('S.version===22 && S.commerce.next===null && !S.commerce.records.length && S.packing.stored[0].id==="box-1" && S.player.packages[0].contents.handbag===5'));
+ assert.ok(run('S.version===23 && S.commerce.next===null && !S.commerce.records.length && S.packing.stored[0].id==="box-1" && S.player.packages[0].contents.handbag===5'));
  run('advance(25);const next=S.commerce.next;reload()');
  assert.ok(run('S.commerce.next===next && !S.commerce.buyer'));
 });
@@ -520,4 +520,144 @@ test('unrelated and excess products cannot be reserved, VIP commercial deadline 
  assert.ok(run('!c.boxes.length && c.duration>=300 && c.duration<=480 && c.bonus===40 && S.commerce.stats.vip===0'));
  run(`const item=c.items.find(i=>i.qty<5);const box=S.packing.stored[0];box.contents={[item.id]:5}`);
  assert.ok(run('!api.reserve(c,box) && box.contractId===null'));
+});
+
+function financeGame(balance=5000){
+ const game=loadGame();
+ game.run(fs.readFileSync(path.join(__dirname,'..','cash.js'),'utf8'));
+ Object.assign(game.context,{sound(){},floatLabel(){},GameAudio:{register(){}},
+  counterBlocks:()=>[],Character:{direction(){}},I18n:{money:n=>String(n),number:n=>String(n)}});
+ game.run(`
+  S.money=${balance};S.built.checkout=true;
+  function hire(id){
+   S[id]=employeeState(id,id==='cashier'?{...cashierPosition(),variant:'male'}:actor('female',700,500));
+  }
+  function tickTo(t){S.playTime=t;Economy.updateCycle(S)}
+  function reload(){save();S=SaveSystem.load()}
+ `);
+ return game;
+}
+
+test('commercial clock, wages for actual hires and a proportional first month',()=>{
+ for(const n of [0,1,2,3]){
+  const {run}=financeGame();
+  run(`tickTo(450);['helper','helper2','cashier'].slice(0,${n}).forEach(hire);tickTo(780);reload();tickTo(870);reload()`);
+  assert.equal(run('Finance.due(S)-S.playTime'),30);
+  assert.equal(run('S.finance.cycle.warned.length'),2);
+  run('tickTo(900);reload();tickTo(900)');
+  assert.equal(run('S.money'),4750-[0,75,150,240][n]);
+  assert.equal(run('S.finance.stats.rent'),250);
+  assert.equal(run('S.finance.recent.filter(t=>t.type==="salary").length'),n);
+ }
+});
+
+test('twelve full cycles, grace, suspension and oldest obligations first',()=>{
+ const {run}=financeGame(0);
+ run(`hire('helper');hire('cashier');tickTo(900);tickTo(1019);reload()`);
+ assert.ok(run('S.helper.active && S.helper.pending===150 && S.cashier.pending===180 && S.areas.original.pending===250'));
+ run('tickTo(1020);reload()');
+ assert.ok(run('!S.helper.active && !S.cashier.active && !Finance.settle(S.finance.bills.map(b=>b.id))'));
+ run('S.money=150;tickTo(1800)');
+ assert.equal(run('S.money'),0);
+ assert.equal(run('S.helper.pending'),20);
+ assert.equal(run('S.cashier.pending'),204);
+ assert.equal(run('S.areas.original.pending'),500);
+ run('tickTo(2700);S.money=500;tickTo(3600)');
+ assert.equal(run('S.finance.recent.map(t=>t.origin).join()'),'salary:helper:1,salary:cashier:1,salary:helper:2,salary:cashier:2,rent:original:1');
+ assert.ok(run('S.helper.active&&S.cashier.active&&S.cashier.pending===0'));
+ run('S.money=20000;for(let m=5;m<=12;m++){tickTo(900*m);reload()}');
+ assert.equal(run('S.finance.reports.length'),12);
+ assert.equal(run('S.finance.stats.months'),12);
+ assert.equal(run('S.finance.stats.rent'),3000);
+ assert.equal(run('S.finance.stats.salary'),330+44+8*330);
+ assert.equal(run('S.finance.bills.length'),0);
+ run('tickTo(11700)');
+ assert.equal(run('S.finance.reports.at(-1).month'),2);
+});
+
+test('late rent restricts investment, individual and combined payments, original purchase once',()=>{
+ const {run}=financeGame(0);
+ run('hire("helper");tickTo(1020);S.money=16000');
+ assert.ok(run('!Finance.buy()&&!Economy.post(S,"areaPurchase",-5,"advanced-production")&&!Economy.post(S,"upgrade",-1,"test")'));
+ assert.ok(run('Finance.settle(["salary:helper:1"])&&S.helper.active&&!Finance.settle(["salary:helper:1"])'));
+ assert.ok(run('Finance.settle(S.finance.bills.map(b=>b.id))&&Finance.buy()'));
+ run('reload();tickTo(1800);reload()');
+ assert.ok(run('!Finance.buy()&&S.areas.original.ownership==="purchased"&&S.areas.original.nextDue===null'));
+ assert.equal(run('S.finance.stats.rent'),250);
+ assert.equal(run('S.finance.stats.properties'),1);
+ assert.equal(run('S.money'),450);
+});
+
+test('old save receives a fresh month with properties and staff, without retroactive charges',()=>{
+ const {run}=financeGame(450);
+ run(`S.version=22;S.playTime=80000;hire("helper");S.helper.paymentStatus=null;
+ S.finance={sequence:1,recent:[],claims:{},cycle:{interval:null,lastAt:0}};
+ for(const a of WorldAreas.expansions)S.areas[a.id].unlocked=true;
+ reload();tickTo(80899)`);
+ assert.equal(run('S.money'),450);
+ assert.equal(run('S.finance.stats.properties'),2);
+ run('tickTo(80900);reload()');
+ assert.equal(run('S.money'),50);
+ assert.equal(run('S.finance.stats.rent'),250);
+ assert.equal(run('S.helper.history.length'),1);
+});
+
+test('monthly totals survive recent history eviction and failed delivery cannot create debt',()=>{
+ const {run}=financeGame(0);
+ run(`for(let i=0;i<600;i++)Economy.post(S,'contract',10,'C'+i);
+ reload();tickTo(900);S.money=2;failDelivery({orders:[{type:'skirt',want:3}],x:0,y:0})`);
+ assert.equal(run('S.finance.recent.length'),128);
+ assert.equal(run('S.finance.reports[0].income'),6000);
+ assert.equal(run('S.finance.reports[0].profit'),5750);
+ assert.equal(run('S.money'),0);
+ assert.equal(run('S.finance.current.expenses'),2);
+});
+
+test('suspended cashier permits manual service, VIP and regular cash only count after collection',()=>{
+ const {run}=financeGame(0);
+ run(`hire('cashier');S.customerTimer=999;S.counterCash=30;tickTo(1020);
+ S.customers=[normalizeCustomer({id:2,mode:'queue',...queueTarget(0),ticket:1,pose:{},orders:[{type:'shirt',taken:1,want:1,scanned:0}]})];
+ updateCustomers(1);CashFlow.sale({retailVIP:true,x:10,y:10},20);CashFlow.update(1)`);
+ assert.ok(run('!S.customers[0].paid && S.counterCash===50 && S.money===0 && S.finance.stats.income===0'));
+ run('Object.assign(S.player,{x:1980,y:480});updateCustomers(1);CashFlow.update(1);reload();for(let i=0;i<50;i++)CashFlow.update(.1)');
+ assert.ok(run('S.money===60 && S.finance.current.categories.vip===20 && S.finance.current.categories.clothingSale===40'));
+});
+
+test('opening capital covers essential equipment even after a late start',()=>{
+ const {run}=loadGame();
+ run('S.playTime=900;Economy.updateCycle(S)');
+ assert.ok(run('S.money===550 && S.areas.original.pending===250 && Economy.post(S,"equipment",-100,"skirt_rack")'));
+});
+
+test('no duplicate close, overdue, suspension, resumption or acquisition events on reload',async()=>{
+ const {run,context}=financeGame(0),events=[];
+ context.track=e=>events.push(e.type);
+ run(`const eventTypes=['financeCycleCompleted','salaryPaid','salaryOverdue','employeeSuspended','employeeResumed','rentPaid','rentOverdue','propertyPurchased','financialReportGenerated'];
+ eventTypes.forEach(name=>GameEvents.subscribe(name,track));
+ hire('helper');tickTo(900);reload();tickTo(900);tickTo(1020);reload();tickTo(1020);
+ S.money=15400;Finance.settle(S.finance.bills.map(b=>b.id));Finance.buy();reload();Finance.buy();`);
+ await Promise.resolve();
+ assert.equal(events.length,9);
+ assert.equal(new Set(events).size,9);
+ assert.equal(run('S.money'),0);
+});
+
+test('a paid bill has one transaction, grace counts as work and suspended time is excluded',()=>{
+ const {run}=financeGame(0);
+ run(`hire('helper');tickTo(900);tickTo(1300);S.money=900;
+ Finance.settle(['salary:helper:1']);reload();tickTo(1800)`);
+ assert.equal(run('S.helper.history.length'),2);
+ assert.equal(run('S.helper.history[1].amount'),103.33);
+ assert.equal(run('S.finance.stats.salary'),253.33);
+ assert.equal(run('S.finance.stats.rent'),500);
+});
+
+test('old rent precedes new wages and salary payments are never partial',()=>{
+ const {run}=financeGame(0);
+ run("tickTo(900);hire('helper');S.money=300;tickTo(1800)");
+ assert.equal(run('S.money'),50);
+ assert.equal(run('S.helper.pending'),150);
+ assert.equal(run('S.areas.original.history[0].month'),1);
+ assert.equal(run('S.areas.original.pending'),250);
+ assert.equal(run('Finance.settle(S.finance.bills.map(b=>b.id))'),false);
 });

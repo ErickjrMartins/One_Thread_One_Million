@@ -70,7 +70,7 @@ function updateCustomers(dt){
    }
   }else if(c.mode==='queue'){
    const i=queue.indexOf(c);if(i<0)continue;const arrived=navigate(c,queueTarget(i),dt,BuyerProfiles.customer.speed);if(arrived){c.pose.direction='right';c.pose.moving=false;}
-   if(i===0&&arrived&&(S.cashier?.variant||atCheckout())){c.scan+=dt;while(c.scan>=CONFIG.scanSeconds&&c.scanned<c.taken){c.scan-=CONFIG.scanSeconds;scanCustomer(c);}}
+   if(i===0&&arrived&&((S.cashier?.variant&&S.cashier.active!==false)||atCheckout())){c.scan+=dt;while(c.scan>=CONFIG.scanSeconds&&c.scanned<c.taken){c.scan-=CONFIG.scanSeconds;scanCustomer(c);}}
   }else if(c.mode==='leave'){
    if(c.exitWaypoint){if(navigate(c,c.exitWaypoint,dt,BuyerProfiles.customer.speed)){c.exitWaypoint=null;c.pathStamp=null;}}
    else if(!c.reachedFoyer){if(navigate(c,DOOR_FOYER,dt,BuyerProfiles.customer.speed)){c.reachedFoyer=true;c.pathStamp=null;}}

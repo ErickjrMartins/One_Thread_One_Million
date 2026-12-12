@@ -1,14 +1,14 @@
 'use strict';
 
 const EmployeeRoles = {
- helper: {role: 'production', area: 'original', price: CONFIG.helperPrice, salary: null, speed: CONFIG.helperSpeed, capacity: CONFIG.capacity},
- helper2: {role: 'production', area: 'original', price: CONFIG.helper2Price, salary: null, speed: CONFIG.helperSpeed, capacity: CONFIG.capacity},
- cashier: {role: 'checkout', area: 'original', price: CONFIG.cashierPrice, salary: null, speed: [0], capacity: [0]}
+ helper: {role: 'production', area: 'original', price: CONFIG.helperPrice, name:'Ajudante 1',salary:CONFIG.finance.wages.helper, speed: CONFIG.helperSpeed, capacity: CONFIG.capacity},
+ helper2: {role: 'production', area: 'original', price: CONFIG.helper2Price, name:'Ajudante 2',salary:CONFIG.finance.wages.helper2, speed: CONFIG.helperSpeed, capacity: CONFIG.capacity},
+ cashier: {role: 'checkout', area: 'original', price: CONFIG.cashierPrice, name:'Atendente',salary:CONFIG.finance.wages.cashier, speed: [0], capacity: [0]}
 };
 
-function employeeState(id, employee){
+function employeeState(id, employee,state=S){
  const profile=EmployeeRoles[id];
- return {id,role:profile.role,area:profile.area,active:true,paymentStatus:null,...employee};
+ return {id,role:profile.role,area:profile.area,active:true,name:profile.name,salary:profile.salary,hiredAt:state.playTime,hiredMonth:state.finance.cycle.month,workFrom:state.playTime,worked:0,pending:0,graceUntil:null,nextDue:Finance.due(state),history:[],paymentStatus:'current',...employee};
 }
 
 const helpers=()=>[S.helper,S.helper2].filter(Boolean);
@@ -21,10 +21,10 @@ function helperNode(){return {id:'helper',kind:'helper',label:tr('AJUDANTE'),pri
 function cashierNode(){return {id:'cashier',kind:'cashier',label:tr('ATENDENTE DO CAIXA'),price:EmployeeRoles.cashier.price,...CASHIER_PAD};}
 
 function helperNeed(a,p){
- const sites=displaySites(p),min=Math.min(...sites.map(displayStock)),total=sites.reduce((n,s)=>n+displayStock(s),0),other=helpers().filter(h=>h!==a&&h.taskType===p.id).length;
+ const sites=displaySites(p),min=Math.min(...sites.map(displayStock)),total=sites.reduce((n,s)=>n+displayStock(s),0),other=helpers().filter(h=>h.active!==false&&h!==a&&h.taskType===p.id).length;
  return {p,min,total,score:(min===0?0:100)+min*10+other*28+(a.taskType===p.id?-4:0)+distance(a,point(p,'machine'))/500};
 }
-function updateHelper(dt){for(const a of helpers())updateOneHelper(a,dt);}
+function updateHelper(dt){for(const a of helpers())if(a.active!==false)updateOneHelper(a,dt);}
 function updateOneHelper(a,dt){
  syncClothes(a);syncRolls(a);
  const jobs=PRODUCTS.filter(p=>isBuilt(p.id,'machine')&&displaySites(p).some(s=>displayStock(s)<displayCapacity(s))).map(p=>helperNeed(a,p)).sort((u,v)=>u.score-v.score);

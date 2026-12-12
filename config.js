@@ -61,3 +61,8 @@ CONFIG.contracts={
    types:['handbag','backpack','printed_shirt','sneakers','dress_shoes','sandals']}
  }
 };
+
+CONFIG.finance={
+ interval:900,grace:120,warnings:[120,30],reports:12,rent:250,purchase:15000,
+ wages:{helper:150,helper2:150,cashier:180}
+};

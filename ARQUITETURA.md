@@ -37,11 +37,11 @@ O perfil do comprador controla o número de produtos, as quantidades, o tempo de
 
 ## Eventos, finanças e saves
 
-`GameEvents.subscribe(tipo, listener)` retorna uma função de cancelamento. As notificações são entregues após o passo síncrono da simulação e incluem o tempo de jogo. Os produtores atuais publicam `productProduced`, `productSold`, `equipmentBought`, `equipmentUpgraded`, `employeeHired` e `orderDelivered`. Uma configuração futura do relógio também pode publicar `financeCycle`.
+`GameEvents.subscribe(tipo, listener)` retorna uma função de cancelamento. As notificações são entregues após o passo síncrono da simulação e incluem o tempo de jogo. Os produtores atuais publicam `productProduced`, `productSold`, `equipmentBought`, `equipmentUpgraded`, `employeeHired` e `orderDelivered`. Os fechamentos também publicam `financeCycle`.
 
 O saldo permanece em `money` e muda por `Economy.post()` durante o jogo. O histórico recente é limitado a 128 registros e mantém identificador, origem, valor, chave de tradução e instante. Pagamentos recebidos pelo caixa permanecem pendentes até a coleta. Um pedido online entra no saldo quando termina a entrega da recompensa em dinheiro. Compras parciais e dinheiro em trânsito continuam no save.
 
-Missões e conquistas poderão consumir os eventos internos e usar `Economy.claimReward(tipo, id, valor)`. A chave estável de resgate é persistida junto com o saldo para impedir duplicatas. A ação completa deve ser gravada com `save()`. Recompensas e cobranças futuras ainda não têm fluxo de jogo ativo.
+Missões e conquistas poderão consumir os eventos internos e usar `Economy.claimReward(tipo, id, valor)`. A chave estável de resgate é persistida junto com o saldo para impedir duplicatas. A ação completa deve ser gravada com `save()`. As recompensas de missões ficam para a próxima etapa.
 
 A migração preserva o saldo, compras, atores, inventários, aparências, pedidos e contagens anteriores. O save v17 é copiado sob `fashionFactorySave01.backup.v17` antes da migração. Se já houver outro original na chave, uma cópia numerada guarda o novo JSON. Uma versão futura ou arquivo ilegível permanece na chave original até que o jogador escolha reiniciar. Se o armazenamento não aceitar o backup, a partida pode rodar em memória e o arquivo original fica protegido.
 
@@ -78,3 +78,15 @@ A embaladora usa destination para indicar o destino de caixas em trânsito. Cont
 handoff valida o comprador, a distância e o ID da caixa. Na entrega final, paymentId protege Economy.post contra repetição. O mesmo save inclui registro financeiro, retirada, histórico e estatísticas. GameEvents publica contractOffered, contractAccepted, contractRejected, contractReady, contractCompleted, contractExpired, commercialRevenueReceived e vipCustomerServed. O VIP de varejo vive em S.customers e recebe tratamento de caixa em scanCustomer. O entregador permanece em S.delivery.
 
 trade-ui.js renderiza as quatro abas e o relógio compacto. render.js seleciona a vista dos visitantes pela direção e articula as pernas em função da distância percorrida. CONFIG.contracts controla perfis, prazos, velocidades e bônus.
+
+## Finanças e save 23
+
+Finance.update roda no início do passo ativo, após o avanço de playTime. Os vencimentos são lastAt + interval. Os avisos emitidos ficam em cycle.warned. A página reinicia a referência do quadro ao retomar e descarta intervalos de quadro superiores a meio segundo. A migração dos formatos anteriores mantém saldo não negativo, propriedades, funcionários e dados de jogo. O primeiro mês começa no tempo ativo salvo. Não se reconstrói faturamento histórico a partir de transações incompletas.
+
+EmployeeRoles fornece salário e função. employeeState registra contratação, início do trecho ativo, segundos já trabalhados, histórico, pendência, tolerância, atividade e vencimento. Finance.work limita o trecho ao fim da tolerância. Finance.suspend consolida os segundos e Finance.pay reabre o trecho ao quitar a última conta. A área original mantém as informações do imóvel e do aluguel. O tipo purchased persiste na migração e elimina o vencimento.
+
+Cada obrigação tem chave composta por categoria, titular e mês. O pagamento valida a presença da obrigação, registra a transação por Economy.post e remove a conta. O fechamento avança o mês antes de salvar. O histórico de cada titular guarda o identificador da transação. O fluxo manual salva depois de liquidar o conjunto escolhido. A compra confirma propriedade e débito antes da gravação.
+
+Finance.record atualiza o acumulador mensal por categoria e as estatísticas permanentes. O painel mostra até 400 lançamentos, agrupando parcelas consecutivas de uma mesma compra no mesmo mês. Economy.recent mantém seu limite de 128. Os últimos 12 relatórios são independentes de ambos. O caixa registra o componente VIP em trânsito, no balcão e na coleta. Apenas na chegada do dinheiro ao jogador são lançadas as receitas vip e clothingSale.
+
+GameEvents publica financeCycleCompleted, financialReportGenerated, salaryPaid, salaryOverdue, employeeSuspended, employeeResumed, rentPaid, rentOverdue e propertyPurchased. O evento financeCycle anterior continua disponível.

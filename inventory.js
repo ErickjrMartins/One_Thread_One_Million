@@ -45,7 +45,7 @@ function rollCount(a,type){return rollCounts(a)[type]||0;}
 function syncRolls(a,counts=rollCounts(a)){a.rolls.counts=Object.fromEntries(Object.entries(counts).filter(([,n])=>n>0));a.rolls.qty=Object.values(a.rolls.counts).reduce((n,v)=>n+v,0);a.rolls.type=Object.keys(a.rolls.counts)[0]||null;}
 function addRoll(a,type){const counts=rollCounts(a);counts[type]=(counts[type]||0)+1;syncRolls(a,counts);a.cargo.push({kind:'roll',type});}
 function takeRoll(a,type){const counts=rollCounts(a);if(!counts[type])return false;a.cargo=cargoItems(a);counts[type]--;removeCargo(a,'roll',type);syncRolls(a,counts);return true;}
-function garmentDemand(type){const p=ProductCatalog.get(type);return displaySites(p).reduce((n,site)=>n+displayCapacity(site)-displayStock(site),0)-helpers().reduce((n,h)=>n+garmentCount(h,type),0);}
+function garmentDemand(type){const p=ProductCatalog.get(type);return displaySites(p).reduce((n,site)=>n+displayCapacity(site)-displayStock(site),0)-helpers().filter(h=>h.active!==false).reduce((n,h)=>n+garmentCount(h,type),0);}
 function interactActor(a,dt){
  syncClothes(a);syncRolls(a);a.cargo=cargoItems(a);a.cooldown=(a.cooldown||0)-dt;if(a.cooldown>0)return;
  if(a===S.player && a.x>=distribution.bounds.x){packTransfer();return;}

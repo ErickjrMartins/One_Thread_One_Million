@@ -1,4 +1,4 @@
-# Fashion Factory v0.18.5
+# Fashion Factory v0.18.6
 
 O jogador começa com R$ 550 e abre linhas de produção comprando equipamentos e vendendo peças. Cada linha tem estoque de tecido, máquina e expositor. A fábrica produz saias, calças, blusas, bonés e meias, e aceita cargas mistas. Prazos, desbloqueios, preços e capacidades seguem os valores da v0.17.5.
 
@@ -18,15 +18,15 @@ Os controles são WASD, setas, roda do mouse e joystick em tela de toque. O afas
 
 ## Regiões e economia
 
-| Região | Estado na v0.18.5 | Propriedade |
+| Região | Estado na v0.18.6 | Propriedade |
 | --- | --- | --- |
-| Estabelecimento original | Aberto com as mesmas regras de produção e loja | Aluguel e opção de compra definitiva em etapa futura |
+| Estabelecimento original | Aberto com as mesmas regras de produção e loja | R$ 250 por mês ou compra por R$ 15.000 |
 | Centro de produção avançada | R$ 5.000 após instalar as cinco linhas e o caixa | Compra permanente |
 | Centro comercial e distribuição | R$ 8.000 após comprar a produção avançada | Compra permanente |
 
-O jogo continua usando R$ 550 iniciais e os preços da v0.18.0. Equipamentos e contratações são pagos aos poucos. Receitas da loja são adicionadas ao saldo na coleta do balcão. O tempo financeiro acompanha o tempo de jogo ativo, e o ciclo permanece desativado até que as cobranças sejam implementadas.
+O jogo continua usando R$ 550 iniciais e os preços da v0.18.0. Equipamentos e contratações são pagos aos poucos. Receitas da loja são adicionadas ao saldo na coleta do balcão. O mês financeiro dura 900 segundos de jogo ativo.
 
-O formato de save interno é o 22. A primeira gravação após a migração de um save do formato 17, 18, 19, 20 ou 21 preserva o JSON original em uma chave de backup do mesmo armazenamento.
+O formato de save interno é o 23. A primeira gravação após a migração de um save do formato 17, 18, 19, 20, 21 ou 22 preserva o JSON original em uma chave de backup do mesmo armazenamento.
 
 Para comprar, permaneça na marcação inferior direita do setor anterior. O investimento cresce a R$ 500 por segundo enquanto houver saldo. Sair interrompe o pagamento e preserva o valor investido. A câmera apresenta a expansão por 2,3 segundos. As duas propriedades são definitivas e não geram cobrança recorrente.
 
@@ -82,3 +82,24 @@ O primeiro aceite define a prioridade da embaladora. Em **Contratos ativos**, us
 Guarde as caixas na expedição. Use **Reservar caixas** para aproveitar estoque compatível e **Liberar caixas** para reorganizar um pedido em produção. Se o estoque estiver dividido entre dois pedidos, libere espaço para terminar um deles. A reserva completa encerra o prazo. Aguarde o retorno do comprador na expedição e fique perto dele até entregar todas as caixas. A primeira entrega bloqueia o cancelamento e a última paga o total. O histórico conserva o resultado.
 
 O VIP de varejo usa uma estrela dourada e o caixa original. A visita pode ocorrer a cada 180 segundos após liberar uma linha premium, com mercadoria exposta e vaga na loja. Atender o pedido completo em até 120 segundos rende bônus de 25% no balcão. A coleta do dinheiro continua manual.
+
+## Gestão financeira
+
+A carteira na lateral esquerda mostra mês e tempo restante. Abra o painel para pausar e consultar o saldo, as contas e os últimos 12 relatórios. O relógio começa com o personagem e para durante anúncios, menus e suspensão. Há avisos a dois minutos e a 30 segundos do fechamento.
+
+| Despesa | Custo por mês |
+| --- | ---: |
+| Ajudante 1 | R$ 150 |
+| Ajudante 2 | R$ 150 |
+| Atendente | R$ 180 |
+| Aluguel da fábrica original | R$ 250 |
+
+A contratação continua tendo taxa própria. O primeiro salário é proporcional aos segundos de trabalho. Os três funcionários e o aluguel custam R$ 730 por mês completo.
+
+No fechamento, o jogo tenta pagar salários antigos em ordem de vencimento, aluguéis antigos, salários do mês e aluguel do mês. Em empate entre salários, a ordem é ajudante 1, ajudante 2 e atendente. Se faltar dinheiro para uma conta, ela permanece inteira e o jogo tenta a próxima. Não há juros. Em **Pendências**, escolha uma conta ou pague todas. Em **Funcionários**, quite os atrasos de uma pessoa.
+
+O funcionário continua trabalhando por 120 segundos após o vencimento. Depois disso, aguarda o pagamento com um alerta sobre a cabeça. Esse período de suspensão não gera salário. O pagamento integral reativa o funcionário. Durante a suspensão do atendente, fique no caixa para atender. Dinheiro no balcão continua disponível para coleta manual e não é usado para pagar contas.
+
+O aluguel atrasado impede a compra de expansões, novos equipamentos opcionais, melhorias e contratações. Para preservar a primeira fonte de renda, o jogo separa das cobranças o que falta pagar pelo estoque, máquina e expositor de saias e pelo caixa. O restante pode pagar as contas. Produção, atendimento e coleta continuam disponíveis. A penalidade de pedidos virtuais é limitada ao saldo existente.
+
+Em **Propriedades**, a compra da fábrica exige R$ 15.000 de saldo, aluguel em dia e confirmação. A compra é independente das expansões. O aluguel pago não dá desconto. A economia futura é de R$ 250 por mês. As duas expansões permanecem livres de aluguel.

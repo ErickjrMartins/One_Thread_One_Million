@@ -8,7 +8,7 @@ const CashFlow={shownMoney:0,bounces:[0,0,0,0,0,0],popup:null,
  },
  sale(customer,amount){
   const reserved=S.counterCash+S.cashIncoming.reduce((sum,n)=>sum+n.amount,0),slot=Math.ceil(reserved/CONFIG.cashUnit)%6;
-  S.cashIncoming.push({id:this.nextId(),amount,slot,x:customer.x+14,y:customer.y-43,life:0,duration:.42});
+  S.cashIncoming.push({id:this.nextId(),amount,slot,vip:!!customer.retailVIP,x:customer.x+14,y:customer.y-43,life:0,duration:.42});
  },
  direct(amount,source,type){
   S.cashOutgoing.push({id:this.nextId(),amount,type,x:source.x,y:source.y,life:0,duration:.54});GameAudio.register();
@@ -16,13 +16,15 @@ const CashFlow={shownMoney:0,bounces:[0,0,0,0,0,0],popup:null,
  requestCollection(){
   if(!atCheckout()||S.counterCash<=0||S.cashCollection)return false;
   const packet=Math.max(CONFIG.cashUnit,Math.ceil(S.counterCash/(10*CONFIG.cashUnit))*CONFIG.cashUnit),packets=Math.ceil(S.counterCash/packet);
-  S.cashCollection={remaining:S.counterCash,packet,interval:Math.max(.06,Math.min(.09,.95/packets)),clock:0,slotCursor:(Math.ceil(S.counterCash/CONFIG.cashUnit)-1)%6};save();return true;
+  S.cashCollection={remaining:S.counterCash,vip:S.counterVIP||0,packet,interval:Math.max(.06,Math.min(.09,.95/packets)),clock:0,slotCursor:(Math.ceil(S.counterCash/CONFIG.cashUnit)-1)%6};save();return true;
  },
  isCollecting(){return S.cashOutgoing.length>0||!!S.cashCollection;},
  update(dt){
   let dirty=false;
-  for(let i=S.cashIncoming.length-1;i>=0;i--){const n=S.cashIncoming[i];n.life+=dt;if(n.life+1e-8>=n.duration){S.counterCash+=n.amount;this.bounces[n.slot]=.28;S.cashIncoming.splice(i,1);dirty=true;}}
-  for(let i=S.cashOutgoing.length-1;i>=0;i--){const n=S.cashOutgoing[i];n.life+=dt;if(n.life+1e-8>=n.duration){Economy.post(S,n.type??'legacyCredit',n.amount,n.type==='onlineOrder'?'online':'checkout');S.cashOutgoing.splice(i,1);this.popup={amount:(this.popup?.amount||0)+n.amount,remaining:1.1};dirty=true;}}
+  for(let i=S.cashIncoming.length-1;i>=0;i--){const n=S.cashIncoming[i];n.life+=dt;if(n.life+1e-8>=n.duration){S.counterCash+=n.amount;if(n.vip)S.counterVIP=(S.counterVIP||0)+n.amount;this.bounces[n.slot]=.28;S.cashIncoming.splice(i,1);dirty=true;}}
+  for(let i=S.cashOutgoing.length-1;i>=0;i--){const n=S.cashOutgoing[i];n.life+=dt;if(n.life+1e-8>=n.duration){if(n.vip)Economy.post(S,'vip',n.vip,'checkout');
+    if(n.amount>(n.vip||0))Economy.post(S,n.type??'legacyCredit',n.amount-(n.vip||0),n.type==='onlineOrder'?'online':'checkout');
+    S.cashOutgoing.splice(i,1);this.popup={amount:(this.popup?.amount||0)+n.amount,remaining:1.1};dirty=true;}}
   if(atCheckout()&&!S.cashCollection&&S.counterCash>0)this.requestCollection();
   const collection=S.cashCollection;
   if(collection){
@@ -33,7 +35,9 @@ const CashFlow={shownMoney:0,bounces:[0,0,0,0,0,0],popup:null,
     for(let i=0;i<6&&!available.includes(slot);i++)slot=(slot+5)%6;
     const origin=this.slotPosition(slot);collection.slotCursor=(slot+5)%6;
     S.counterCash-=amount;collection.remaining-=amount;
-    S.cashOutgoing.push({id:this.nextId(),amount,type:'clothingSale',x:origin.x,y:origin.y,life:0,duration:.44+(S.cashSequence%3)*.035});dirty=true;
+    const vip=Math.min(collection.vip||0,amount);
+    collection.vip=(collection.vip||0)-vip;S.counterVIP=(S.counterVIP||0)-vip;
+    S.cashOutgoing.push({id:this.nextId(),amount,vip,type:'clothingSale',x:origin.x,y:origin.y,life:0,duration:.44+(S.cashSequence%3)*.035});dirty=true;
    }
    if(collection.remaining<=0||S.counterCash<=0){S.cashCollection=null;dirty=true;}
   }

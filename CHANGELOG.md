@@ -1,5 +1,11 @@
 # Mudanças da Fashion Factory
 
+## v0.18.6
+
+- Carteira com resumo, funcionários, propriedades, histórico e pendências. Meses de 15 minutos ativos e 12 relatórios.
+- Salários proporcionais, tolerância e retomada, aluguel e compra definitiva da fábrica. Proteção de saldo e coleta VIP separada.
+- Save 23 sem cobranças retroativas. [Relatório e capturas](RELATORIO_V0.18.6.md).
+
 ## v0.18.5
 
 - Contratos comerciais, quatro compradores, prancheta, reservas exclusivas, caixas finais parciais e pagamento protegido.

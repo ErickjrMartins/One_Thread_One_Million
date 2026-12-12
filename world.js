@@ -10,9 +10,9 @@ const WorldAreas = {
    exit: DOOR_ENTRY,
    foyer: DOOR_FOYER,
    initiallyUnlocked: true,
-   ownership: 'operating',
+   ownership: 'rented',
    ownershipOptions: ['rental', 'purchase'],
-   price: null,
+   price: CONFIG.finance.purchase,
    scene: 'factory-shop'
   },
   expansion(1, 'advanced-production', 'Centro de produção avançada', CONFIG.expansions.production,
@@ -33,9 +33,11 @@ const WorldAreas = {
   return CONFIG.width * (1 + this.expansions.filter(a => state.areas[a.id].unlocked).length);
  },
  initialState() {
-  return Object.fromEntries(this.definitions.map(area => [
+  const areas=Object.fromEntries(this.definitions.map(area => [
    area.id, {unlocked: area.initiallyUnlocked, ownership: area.ownership, passageOpen: area.initiallyUnlocked, unlockEvent: false}
   ]));
+  Object.assign(areas.original,{id:'original',rent:CONFIG.finance.rent,nextDue:CONFIG.finance.interval,pending:0,totalPaid:0,history:[]});
+  return areas;
  },
  containsWalkable(x, y, state) {
   return this.definitions.some(area => {

@@ -10,9 +10,22 @@ let toastRecord=null;
 function toast(message,params={}){toastRecord={message,params};const el=document.getElementById('toast');el.textContent=tr(message,params);el.style.opacity=message?1:0;toastTimer=3;}
 function resize(){DPR=Math.min(2,devicePixelRatio||1);CW=innerWidth;CH=innerHeight;canvas.width=Math.round(CW*DPR);canvas.height=Math.round(CH*DPR);ctx.setTransform(DPR,0,0,DPR,0,0);zoom=ViewZoom.effective();}
 window.addEventListener('resize',resize);resize();ViewZoom.bind(canvas);
+let suspended=false;
+function suspendGame(){
+ suspended=true;stopInputs();last=performance.now();
+ if(S.sex&&!Ads.busy)save();
+}
+function resumeGame(){
+ suspended=false;last=performance.now();
+}
+document.addEventListener('freeze',suspendGame);
+document.addEventListener('resume',resumeGame);
+window.addEventListener('pagehide',suspendGame);
+window.addEventListener('pageshow',resumeGame);
 function update(dt){
- if(!S.sex||paused||document.hidden)return;
+ if(!S.sex||paused||suspended||Ads.busy||document.hidden)return;
  S.playTime+=dt;
+ Economy.updateCycle(S);
  updatePlayer(dt);
  updatePurchases(dt);
  Extras.update(dt);
@@ -25,12 +38,11 @@ function update(dt){
  updateDelivery(dt);
  CashFlow.update(dt);
  Ads.update(dt);
- Economy.updateCycle(S);
  updateEffects(dt);
  if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)document.getElementById('toast').style.opacity=0;}
  refreshHUD();
 }
-function tick(now){const dt=Math.min(.05,(now-last)/1000||0);last=now;if(!paused){ViewZoom.update(dt);zoom=ViewZoom.effective();Camera.update(dt);if(!Camera.active)update(dt);}GameAudio.update(dt);draw();Skins.preview(now);requestAnimationFrame(tick);}
+function tick(now){const dt=now-last>500?0:Math.max(0,Math.min(.05,(now-last)/1000||0));last=now;if(!paused&&!suspended&&!document.hidden){ViewZoom.update(dt);zoom=ViewZoom.effective();Camera.update(dt);if(!Camera.active)update(dt);}GameAudio.update(dt);draw();Skins.preview(now);requestAnimationFrame(tick);}
 const pad=document.getElementById('joystick'),stick=document.getElementById('stick');
 function joystick(e){const b=pad.getBoundingClientRect(),x=e.clientX-(b.left+b.width/2),y=e.clientY-(b.top+b.height/2),l=Math.hypot(x,y)||1;joy.x=Math.min(1,l/50)*x/l;joy.y=Math.min(1,l/50)*y/l;stick.style.transform=`translate(${joy.x*35}px,${joy.y*35}px)`;}
 function stopInputs(){keys.clear();joy={x:0,y:0};stick.style.transform='';}
@@ -54,11 +66,11 @@ document.querySelectorAll('[data-seller]').forEach(el=>el.onclick=()=>{
 const loaded=SaveSystem.load();if(loaded){S=loaded;move(S.player,0,0);for(const h of helpers())move(h,0,0);overlay.classList.add('hidden');save();if(S.sellerSelectionPending)openSellerChoice();}
 bindExtraPanels();GameAudio.init();audioOn=GameAudio.enabled;updateAudioButton();CashFlow.resetVisual();
 for(const name of ['pointerdown','keydown'])document.addEventListener(name,e=>{if(S.sex||e.target.closest?.('[data-sex]'))GameAudio.unlock();},{capture:true,passive:true});
-window.addEventListener('pagehide',()=>{if(S.sex&&!Ads.busy)save();});
+
 setInterval(()=>{if(S.sex&&!Ads.busy)save();},5000);Ads.init();Intro.start();requestAnimationFrame(tick);
 
 function refreshHUD(){
- updateTradeButton();
+ updateTradeButton();refreshWallet();
  refreshPackButton();
  const a=S.player;moneyEl.textContent=I18n.number(Math.round(CashFlow.shownMoney*100)/100,{maximumFractionDigits:2});
  hintEl.textContent=Camera.active?tr('Novo espaço: {label}',{label:I18n.nodeLabel(Camera.active)}):S.sex?progressionHint():tr('Use WASD / setas para andar');
@@ -67,6 +79,7 @@ function refreshHUD(){
  document.getElementById('boostSeconds').textContent=tr('{n}s',{n:Math.ceil(S.bootsRemaining)});
 }
 I18n.onChange=()=>{
+ if(!bank.classList.contains("hidden"))renderBank();
  if(!document.getElementById("tradeScreen").classList.contains("hidden"))renderTrade();
  if(!document.getElementById("packScreen").classList.contains("hidden"))renderPacking();
  updateAudioButton();refreshHUD();
