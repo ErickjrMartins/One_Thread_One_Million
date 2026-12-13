@@ -8,7 +8,7 @@ from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "0.18.8"
+VERSION = "0.19.0"
 MIME_TYPES = {".mp3": "audio/mpeg", ".svg": "image/svg+xml", ".webp": "image/webp"}
 
 
@@ -59,13 +59,7 @@ def main():
     with ZipFile(args.destination, "w", compression=ZIP_DEFLATED, compresslevel=4) as archive:
         archive.writestr("JOGAR.html", build_html())
         archive.write(ROOT / "INICIAR_JOGO.bat", "INICIAR_JOGO.bat")
-        archive.writestr(
-            "LEIA-ME_PC.txt",
-            f"FASHION FACTORY v{VERSION} — PC OFFLINE\r\n\r\n"
-            "Extraia todos os arquivos. Abra JOGAR.html em um navegador recente ou use INICIAR_JOGO.bat no Windows.\r\n"
-            "Para continuar um save local, faça uma cópia do HTML anterior e mantenha o mesmo caminho e navegador.\r\n"
-            "WASD ou setas para andar, roda do mouse para ajustar o zoom e R para devolver tecidos.\r\n",
-        )
+        archive.write(ROOT / "LEIA-ME_PC.txt", "LEIA-ME_PC.txt")
 
 
 if __name__ == "__main__":

@@ -259,7 +259,7 @@ function compactMarker(node,point,label,locked,view){
  ctx.beginPath();ctx.roundRect(-81,0,162,65,15);ctx.fill();ctx.stroke();
  text(label,0,20,15,color,148);
  const remaining=I18n.money(Math.ceil(node.price-paid));
- const line=locked?'🔒 '+locked:near && paid>0?remaining+' / '+I18n.money(node.price):remaining;
+ const line=locked?"🔒 "+locked:remaining;
  text(line,0,43,17,color,144);
  ctx.fillStyle='#ebcfb0';ctx.fillRect(-65,51,130,6);
  ctx.fillStyle='#3bbb6a';ctx.fillRect(-65,51,130*paid/node.price,6);
@@ -371,8 +371,11 @@ function drawCommercialVisitor(b){
     sign<0?-w*.4:-w*.1,0,w/2,leg);
    ctx.restore();
   }
+  // Keep the hip joint anchored while the shoulders counter the stride.
   const lift=Math.abs(step)*1.8;
-  ctx.drawImage(sprite,0,0,sprite.naturalWidth,source+2,-w/2,-h-lift,w,h*hem+lift+1);
+  ctx.save();ctx.translate(0,-leg);ctx.rotate(-step*(side ? .032 : .018));
+  ctx.drawImage(sprite,0,0,sprite.naturalWidth,source+2,-w/2,-h*hem-lift,w,h*hem+2);
+  ctx.restore();
  }
  if(b.profile==='vip_buyer')text('★',-w*.56,-h+8,22,'#eda405');
  if(b.phase==='wait'){
