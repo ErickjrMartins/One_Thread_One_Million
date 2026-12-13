@@ -13,6 +13,6 @@
 - [ ] Confirmar direitos de redistribuição de imagens, fontes e áudio. Arquivar licenças e créditos.
 - [ ] Testar o BAT e a abertura direta por arquivo em Windows limpo com Edge e Chrome, som e permissões de download. Repetir o backup entre perfis.
 - [ ] Na web, testar HTTPS, cache, tamanho inicial, persistência por origem, Firefox e Safari. Servir apenas a pasta gerada por tools/build_web.py.
-- [ ] Em Android, empacotar os arquivos web com origem local estável, implementar seletor de arquivos e download de Blob no WebView, testar recortes, rotação, áudio, memória, retomada e multitoque em aparelhos físicos. Gerar e assinar APK ou AAB apenas após aprovação.
+- [ ] Em Android, seguir [o guia](android/README.md), validar a assinatura original e testar atualização, seletor de arquivos, recortes, rotação, áudio, memória, retomada e multitoque em aparelhos físicos antes de distribuir.
 - [ ] Validar sessões humanas prolongadas, acessórios em todas as direções e jogadores com ritmos diferentes. Acompanhar crescimento dos históricos e espaço local.
 - [ ] Antes de qualquer SDK, revisar consentimento, privacidade, classificação etária e regras da loja. A candidata não requer rede publicitária e não foi enviada a plataformas.

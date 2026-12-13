@@ -65,6 +65,7 @@ const Settings={
    }catch{status.textContent=tr(tips.storage);}
   }
   if(S.sex)button('export',()=>{
+   if(window.FashionAndroid?.exportSave){window.FashionAndroid.exportSave(SaveBackup.encode(S));return;}
    const a=document.createElement('a');a.download='FashionFactory-'+S.finance.cycle.month+'.json';
    a.href=URL.createObjectURL(new Blob([SaveBackup.encode(S)],{type:'application/json'}));
    a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
