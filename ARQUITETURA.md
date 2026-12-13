@@ -108,3 +108,11 @@ Team.step mantém uma tarefa com origem, destino, mercadoria, quantidade, titula
 ContractSystem.need considera a carga do expedidor. A troca de prioridade libera a entrada vinculada para a bandeja de devoluções. A máquina produz somente com receita válida. A transferência para o estoque tenta reservar o lote. Apenas o encontro do jogador com o comprador permite handoff.
 
 movement.js reutiliza até 128 rotas por coordenadas, equipamentos e passagens. team-ui.js mantém as vistas em memória, desenha a marcha no plano de profundidade do ator e amplia a aba financeira. CONFIG.demand mantém limites por etapa. Os eventos de produção e reposição incluem source. workerTransferred identifica a transferência e employeeUpgraded a melhoria. appendTeamGoals acrescenta apenas métricas ausentes na migração.
+
+## v0.19.0 • Save 26
+
+SaveBackup em save.js limita o arquivo a 4 MiB, verifica o envelope FashionFactory/1, a soma de verificação, a estrutura e os totais. A soma detecta corrupção acidental e não autentica o jogador. A leitura usa JSON.parse. Migrações preservam o original em fashionFactorySave01.backup.vN. A substituição guarda a cópia anterior em fashionFactorySave01.beforeImport.N antes da gravação. Em caso de erro, o menu permite selecionar outro arquivo.
+
+settings.js controla dicas, pausa, exportação e confirmação. O HUD é atualizado a aproximadamente 10 Hz durante o jogo. Canvas e controles continuam no relógio de animação. movement.js compartilha até 384 rotas por geometria, origem e destino, com cópias independentes dos pontos. As coleções de partículas e transações recentes permanecem limitadas. Os históricos persistentes crescem com a partida.
+
+tools/build_web.py prepara apenas os arquivos de execução para um diretório vazio. tools/build_pc.py incorpora os recursos no HTML e inclui o lançador e as instruções. Os roteiros em tests não fazem parte do jogo distribuído.

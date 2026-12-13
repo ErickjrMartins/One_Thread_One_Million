@@ -32,11 +32,11 @@ function pathClear(a,b){
 // Cache stationary routes only. Each actor consumes its own waypoint array.
 const workerPaths=new Map();
 function findPath(a,target){
- if(!teamIDs.includes(a.id))return buildRoute(a,target);
+ if(!teamIDs.includes(a.id)&&a!==S.helper&&a!==S.helper2&&!a.orders)return buildRoute(a,target);
  const key=[a.x,a.y,target.x,target.y,WorldAreas.navigationKey(S),Object.keys(S.built).sort().join(',')].join(':');
  if(workerPaths.has(key))return workerPaths.get(key).slice();
  const path=buildRoute(a,target);
- if(workerPaths.size>=128)workerPaths.clear();
+ if(workerPaths.size>=384)workerPaths.clear();
  if(path.length)workerPaths.set(key,path.slice());
  return path;
 }

@@ -46,12 +46,14 @@ function offerTeamHire(r){
  S.hiringConsent=ok?r.id:'skip:'+r.id;stopInputs();last=performance.now();
 }
 function renderTeam({body,card,row,button,money,pay,due}){
+ if(!S.areas["advanced-production"].unlocked&&!teamIDs.some(id=>S[id])){if(!Finance.staff(S).length)card("Nenhum funcionário","👥");return;}
  const top=card(teamStrings[6],'⚙');
  const select=uiElement('select');
  for(const key of ['balanced','retail','commercial'])select.add(new Option(teamText(key),key));
  select.value=S.priorityMode;select.onchange=()=>{S.priorityMode=select.value;save();};top.append(select);
  const redraw=fn=>()=>{const scroll=body.scrollTop;fn();save();renderBank();body.scrollTop=scroll;refreshHUD();};
  for(const id of teamIDs){
+  if(!S[id]&&!S.areas[EmployeeRoles[id].area].unlocked)continue;
   const e=S[id],r=EmployeeRoles[id],el=card(r.name);
   const portrait=uiElement('img');portrait.src=teamSprites[id].down.src;el.prepend(portrait);
   el.append(uiElement('small','',r.person+' · '+goalLabel(r.area===distribution.id?'4':'3')));

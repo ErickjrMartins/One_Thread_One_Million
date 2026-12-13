@@ -1,5 +1,11 @@
 # Mudanças da Fashion Factory
 
+## v0.19.0 — Release Candidate
+
+- Ajuda progressiva, backup local, confirmação, restauração e save 26.
+- Ajustes de joystick, renderização, cache de rotas, áudio e menus. Vídeos apenas simulados.
+- [Relatório final e capturas](RELATORIO_FINAL_V0.19.0.md).
+
 ## v0.18.8
 
 - Quatro especialistas, cinco níveis, prioridades, pausa remunerada e parcelas no mapa.

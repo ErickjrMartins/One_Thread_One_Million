@@ -8,7 +8,7 @@ function measureFactory(mode,limit=4){
  const open=i=>Object.assign(S.areas[WorldAreas.definitions[i].id],{ownership:'purchased',unlocked:true,passageOpen:true});
  const at=target=>Object.assign(S.player,{x:target.x,y:target.y});
  const checkout={x:1980,y:490};
- const duration={A:90,B:900,C:900,stages:900,D:900,E:900,F:720}[mode];
+ const duration={A:90,one:900,two:900,owned:900,B:900,C:900,stages:900,D:900,E:900,F:720}[mode];
  const initial=mode==='A',commercial=mode==='D',failure=mode==='F';
  const demand=CONFIG.demand;
  const saved={...demand};
@@ -43,9 +43,10 @@ function measureFactory(mode,limit=4){
    for(const p of PRODUCTS)Object.assign(S.lines[p.id],{stock:4,rawUnits:9,shop:8,ready:3});
    if(!commercial){
     S.helper=employeeState('helper',actor('female',710,500));
-    S.helper2=employeeState('helper2',actor('male',1000,1020));
-    S.cashier=employeeState('cashier',{...cashierPosition(),variant:'male'});
+    if(mode!=="one")S.helper2=employeeState('helper2',actor('male',1000,1020));
+    if(!["one","two"].includes(mode))S.cashier=employeeState('cashier',{...cashierPosition(),variant:'male'});
    }
+   if(mode==='owned')S.areas.original.ownership='purchased';
    MissionSystem.start();
    for(const id of teamIDs)if(Team.eligible(id))Team.pay(id,2000);
    S.finance.current=Finance.period(1);S.money=10000;
