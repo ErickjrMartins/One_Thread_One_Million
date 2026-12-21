@@ -18,7 +18,7 @@ Sirva a raiz com `python3 -m http.server 8000`. Rode `node --test tests/architec
 
 Consulte [ARQUITETURA.md](ARQUITETURA.md) para os pontos de extensão e [GAME_DESIGN.md](GAME_DESIGN.md) para as regras do jogo.
 
-Na v0.18.8, preserve os IDs das áreas e reservas de world.js, os corredores entre setores e o formato de save 25. Use CONFIG.width apenas para a sala individual e WorldAreas.width(S) para o limite horizontal da câmera. Verifique uma compra parcial retomada e a coleta no caixa após abrir as duas expansões.
+Na v0.19.0, preserve os IDs das áreas e reservas de world.js, os corredores entre setores e o formato de save 26. Use CONFIG.width apenas para a sala individual e WorldAreas.width(S) para o limite horizontal da câmera. Verifique uma compra parcial retomada e a coleta no caixa após abrir as duas expansões.
 
 ## Regras permanentes da produção avançada
 
@@ -61,3 +61,14 @@ Na v0.18.8, preserve os IDs das áreas e reservas de world.js, os corredores ent
 - Revalide origem e destino em cada transferência. Conte caixas em trânsito no cálculo do saldo do contrato e preserve a reserva até a entrega. Mantenha a seleção de receitas e as decisões de aceitar, entregar e recolher dinheiro com o jogador.
 - Use os PNG de assets/team, animação articulada e SceneDepth. Não mova personagens entre salas sem percorrer o corredor.
 - Preserve os resgates do save 24. Confira prioridade, pausa, recuperação salarial e recarga durante transporte. Use os cenários de tests/economy-scenarios.js somente em perfil descartável. Não amplie demanda sem medir filas e produção.
+
+## Candidata v0.19.0
+
+- Preserve a validação antes e depois da migração. Nunca substitua uma partida ilegível sem confirmação. Exija backup anterior à importação e valide os dados sem avaliar código.
+- Use perfis descartáveis nos testes que alteram o armazenamento. Confira os onze produtos até a coleta, a recarga mensal e a integridade do ZIP.
+- Mantenha a publicidade simulada. Qualquer integração externa, distribuição ou publicação requer autorização do proprietário.
+
+## Android 1.0.0
+
+- Preserve o applicationId de produção, a origem do WebView, as chaves de armazenamento e o código crescente de versão. Leia ANDROID_BUILD.md. Compile com o Gradle Wrapper em android e compare os recursos com tools/build_android.py --verify.
+- Mantenha a loja simulada e os SDKs de demonstração restritos às variantes de teste. Nunca inclua segredos, chaves de assinatura ou senhas no Git. Valide o AAB com bundletool e confira o manifesto final.

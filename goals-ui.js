@@ -78,6 +78,7 @@ const GoalUI={
    tabs.append(this.action(key,()=>{this.section=key;this.draw();},key===this.section));
   book.replaceChildren(header,tabs);
   let rows=d[this.section];
+  if(this.section==='main')rows=rows.filter(r=>r.state!=='locked'||r.group<=2||S.areas['advanced-production'].unlocked);
   if(this.section==='monthly')rows=[...rows,d.bonus,...d.pending];
   if(this.section==='special')rows=rows.filter(r=>r.state!=='locked');
   if(this.section==='awards'){

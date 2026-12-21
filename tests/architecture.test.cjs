@@ -115,7 +115,7 @@ test('migration creates an exact version 17 backup and preserves pending balance
   ({run} = loadGame(storage));
   run('S=SaveSystem.load();');
   assert.equal(storage.get('fashionFactorySave01.backup.v17'), raw);
-  assert.equal(run('S.version'), 25);
+  assert.equal(run('S.version'), 26);
   assert.equal(run('S.money'), 720);
   assert.equal(run('S.paid.skirt_rack'), 27);
   assert.equal(run('S.counterCash'), 20);
@@ -364,7 +364,7 @@ test('v20 migration retains stock, active recipe and expansions without inventin
  const {run}=packingGame();
  run(`S.version=20;delete S.packing;delete S.player.packages;delete S.player.emptyBoxes;
  S.lines.sneakers.job="sandals";S.lines.backpack.shop=2;reload()`);
- assert.ok(run('S.version===25 && S.lines.sneakers.job==="sandals" && S.lines.backpack.shop===2 && !S.player.packages.length && S.packing.empty===0 && S.areas[distribution.id].unlocked'));
+ assert.ok(run('S.version===26 && S.lines.sneakers.job==="sandals" && S.lines.backpack.shop===2 && !S.player.packages.length && S.packing.empty===0 && S.areas[distribution.id].unlocked'));
 });
 
 test('recipe filter and two-slot cartons respect all four player capacities',()=>{
@@ -509,7 +509,7 @@ test('save 21 retains stored and carried boxes and starts the commercial clock o
  const {run}=commerceGame();
  run(`batch();batch("handbag");at(packingOutput);packTransfer();at(packingNodes[2]);storePackage("box-1");
  at(packingOutput);packTransfer();S.version=21;delete S.commerce;reload()`);
- assert.ok(run('S.version===25 && S.commerce.next===null && !S.commerce.records.length && S.packing.stored[0].id==="box-1" && S.player.packages[0].contents.handbag===5'));
+ assert.ok(run('S.version===26 && S.commerce.next===null && !S.commerce.records.length && S.packing.stored[0].id==="box-1" && S.player.packages[0].contents.handbag===5'));
  run('advance(25);const next=S.commerce.next;reload()');
  assert.ok(run('S.commerce.next===next && !S.commerce.buyer'));
 });
@@ -716,7 +716,7 @@ test('tiers, delivery IDs, buyer profiles and revenue ignore replay and inventor
  run(`MissionSystem.start();S.lines.sandals.produced=49;S.lines.dress_shoes.produced=201;
  S.lines.handbag.produced=950;S.lines.backpack.produced=50;
  S.lines.printed_shirt.produced=50;
- S.commerce.records=[{id:'C1',profile:'store',paid:true}];S.commerce.stats.completed=1;
+ S.commerce.records=[{id:'C1',profile:'corporate_buyer',paid:true,status:'completed',items:[],boxes:[]}];S.commerce.stats.completed=1;
  for(let i=0;i<2;i++){
  GameEvents.emit('contractCompleted',{id:'C1'});GameEvents.emit('productProduced',{quantity:300});
  GameEvents.emit('orderDelivered',{id:1});GameEvents.emit('packageUnpacked');
@@ -890,7 +890,7 @@ test('save 24 keeps original claims, six new missions and four new trophies surv
  run(`MissionSystem.dirty=true;MissionSystem.sync();const gift=S.goals.main[0].id;MissionSystem.claim(gift);
  S.goals.main=S.goals.main.slice(0,32);S.goals.awards=S.goals.awards.slice(0,45);
  S.version=24;delete S.priorityMode;reload();reload();`);
- assert.ok(run('S.version===25&&S.goals.main.length===38&&S.goals.awards.length===49&&!MissionSystem.claim(gift)'));
+ assert.ok(run('S.version===26&&S.goals.main.length===38&&S.goals.awards.length===49&&!MissionSystem.claim(gift)'));
  run(`for(const id of teamIDs)Team.pay(id,2000);Team.upgrade(packerID);reload()`);
  assert.ok(run('S.goals.main.slice(32,37).every(r=>r.state==="done")'));
 });
@@ -900,4 +900,70 @@ test('no increased customer limit without active cashier, full store earns fourt
  assert.equal(run('commonLimit()'),3);
  assert.equal(run('S.cashier=employeeState("cashier",{variant:"male"});commonLimit()'),4);
  assert.equal(run('S.cashier.active=false;commonLimit()'),3);
+});
+
+test('portable backup rejects impossible inventory, damaged data, unsafe keys and future versions',()=>{
+ const {run}=teamGame();
+ run(`save();const portable=SaveBackup.encode(S);const clone=SaveBackup.parse(portable)`);
+ assert.ok(run('clone.money===S.money&&clone.version===26'));
+ for(const change of ['v.version=100','v.lines.skirt.shop=-1','v.finance.cycle.interval=0',
+  'v.finance.cycle.interval=.001','v.money=null','v.lines.sneakers.job="shirt"',
+  'v.packing.output=[{id:"x",contents:{cap:1}},{id:"x",contents:{cap:1}}]',
+  'v.cashCollection={remaining:2,packet:0,interval:0}','v.player.constructor="bad"']){
+  assert.throws(()=>run(`{const v=JSON.parse(JSON.stringify(S));${change};SaveBackup.parse(SaveBackup.encode(v))}`));
+ }
+ assert.throws(()=>run("SaveBackup.parse(portable.replace('male','female'))"));
+});
+
+test('restore preserves the previous raw save and cannot replay a reward or duplicate counter packets',()=>{
+ const {run}=financeGame();
+ run(`MissionSystem.start();S.lines.skirt.produced=100;GameEvents.emit("productProduced");save();
+ const previous=localStorage.getItem(SAVE_KEY);MissionSystem.claim();
+ const paid=S.money;S.cashOutgoing=[{id:1,amount:30,type:'clothingSale',life:.15,duration:.5}];
+ const file=SaveBackup.encode(S);localStorage.setItem(SAVE_KEY,previous);
+ SaveBackup.replace(SaveBackup.parse(file));S=SaveSystem.load();CashFlow.update(.4);reload();CashFlow.update(.6)`);
+ assert.ok(run("localStorage.getItem(SAVE_KEY+'.beforeImport.1')===previous&&S.money===paid+30&&!MissionSystem.claim()"));
+});
+
+test('all eleven recipes reach their correct display, customer, physical counter and ledger',()=>{
+ const {run,context}=teamGame();
+ run(fs.readFileSync(path.join(__dirname,'..','cash.js'),'utf8'));
+ Object.assign(context,{counterBlocks:()=>[],floatLabel(){}});
+ run(`let revenue=0;const initialMoney=S.money;
+ for(const p of ProductCatalog.values()){
+  const g=p.group,key=g?.id||p.id;
+  const l=S.lines[p.id],base=S.lines[key];
+  function visitSite(site){at(site.interaction);S.player.cooldown=0;interactActor(S.player,.4)}
+  if(p.id==='printed_shirt'){
+   const before=S.lines.shirt.ready;
+   S.lines.shirt.rawUnits=1;updateProduction(2);
+   visitSite(EquipmentCatalog.get('shirt_machine'));
+   if(S.lines.shirt.ready!==before||garmentCount(S.player,'shirt')!==1)throw Error('shirt needed');
+  }else{
+   const rack=equipmentFor(p,'rack');base.stock=1;visitSite(rack);
+   if(!rollCount(S.player,key))throw Error('rack '+p.id);
+  }
+  if(g)base.selection=p.id;
+  visitSite(equipmentFor(p,'machine'));
+  const duration=machineSeconds(key);
+  updateProduction(duration);
+  if(l.ready!==1)throw Error('machine '+p.id);
+  if(g){at(equipmentFor(p,'machine').pickup);interactWorkshop(S.player);}
+  else visitSite(equipmentFor(p,'machine'));
+  visitSite(equipmentFor(p,'display'));
+  if(l.shop!==1)throw Error('display '+p.id);
+  const c=normalizeCustomer({id:S.nextId++,model:1,orders:[{type:p.id,want:1,taken:0,scanned:0}],mode:'shop',path:[],pose:{},...equipmentFor(p,'display').interaction});
+  S.customers=[c];S.customerTimer=999;S.commerce.vipNext=999;
+  for(let i=0;i<20&&c.mode==='shop';i++)updateCustomers(.1);
+  if(l.shop!==0||c.taken!==1)throw Error('shop '+p.id);
+  Object.assign(c,queueTarget(0));updateCustomers(.8);
+  if(c.scanned)throw Error('unattended');
+  at({x:1980,y:490});updateCustomers(.8);at({x:800,y:420});CashFlow.update(.6);
+  if(S.money!==initialMoney+revenue||S.counterCash!==p.salePrice)throw Error('cash '+p.id);
+  at({x:1980,y:490});for(let i=0;i<30;i++)CashFlow.update(.1);
+  revenue+=p.salePrice;
+  if(S.money!==initialMoney+revenue)throw Error('ledger '+p.id);
+  S.customers=[];base.rawUnits=0;base.sewTick=0;
+ }`);
+ assert.equal(run('revenue'),265);
 });

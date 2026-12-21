@@ -1,0 +1,18 @@
+FASHION FACTORY v0.19.0 — RELEASE CANDIDATE
+
+Extraia os três arquivos juntos. Abra JOGAR.html em um navegador recente
+ou use INICIAR_JOGO.bat no Windows. A partida funciona sem internet.
+
+Escolha o idioma e o personagem. Use WASD ou setas para andar e a roda
+do mouse para ajustar a câmera. Pressione R para devolver rolos.
+Fique no marcador de compra para pagar. Use a engrenagem para rever dicas.
+
+O salvamento local depende do navegador, perfil e caminho do arquivo.
+Antes de atualizar ou trocar de computador, use a engrenagem e escolha
+Exportar progresso. Guarde o JSON. No novo jogo, use Importar backup e
+confirme a troca. A cópia anterior permanece no navegador se houver espaço.
+Se a versão antiga não oferecer exportação, preserve o HTML original e
+mantenha o caminho e o navegador ao testar a atualização.
+
+Não limpe os dados do navegador sem exportar. O modo privado pode apagar
+dados ao fechar. Os vídeos com recompensa são simulações locais.

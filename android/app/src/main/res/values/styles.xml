@@ -1,0 +1,10 @@
+<resources>
+    <color name="splash">#FF9E34</color>
+    <style name="GameBase" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@drawable/launch</item>
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowActionModeOverlay">true</item>
+    </style>
+    <style name="GameTheme" parent="GameBase"/>
+</resources>

@@ -1,0 +1,23 @@
+One Thread One Million 1.0.0 | Android 8 ou mais recente | código 21
+
+Esta pasta contém o pacote de atualização SEM assinatura. Não instale update.apk.
+A chave privada não fica dentro do APK antigo. É necessário ter o arquivo de
+assinatura usado na compilação original e a senha, ou recorrer a quem a gerou.
+Não envie a chave ou a senha por chat e não as publique no repositório.
+
+1. Extraia o ZIP em uma pasta no computador que tem a chave. Instale Python 3.10+,
+   Java 17+ e Android SDK Build Tools pelo Android Studio. Deixe java no PATH.
+   No Windows o script procura o SDK na pasta padrão. Em outro local, configure
+   ANDROID_HOME com o caminho do SDK.
+2. Execute ASSINAR.bat no Windows ou python3 assinar.py no Linux ou macOS.
+   Informe o caminho do APK original instalado, o arquivo da chave e, se necessário,
+   o alias. O apksigner solicitará a senha no próprio computador.
+3. O script confere o identificador, o código e a assinatura dos dois aplicativos.
+   Só copie Fashion_Factory_Atualizacao.apk após receber a confirmação de sucesso.
+4. Faça backup da partida se a versão instalada permitir. Abra o novo APK no
+   celular. Prossiga somente se o Android oferecer Atualizar. Se houver conflito,
+   cancele e conserve o aplicativo original e seus dados. Não desinstale, nem
+   limpe o armazenamento. Confira o saldo ao entrar e exporte um backup no menu
+   de configurações.
+
+O aplicativo de teste é separado, sem acesso aos dados da instalação original.

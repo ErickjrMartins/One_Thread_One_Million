@@ -3,10 +3,7 @@ const Ads={ready:false,busy:false,token:0,progress:0,
  interval(){return CONFIG.adIntervalMin+Math.random()*(CONFIG.adInterval-CONFIG.adIntervalMin);},
  schedule(){S.adNext=S.playTime+this.interval();},
  endBoost(){S.bootsNext=S.playTime+this.interval();if(S.adPad?.kind==="speed")S.adPad=null;save();},
- async init(){
-  if(location.protocol==='file:'||new URLSearchParams(location.search).get('poki')!=='1')return;
-  try{if(!window.PokiSDK)await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='https://game-cdn.poki.com/scripts/v2/poki-sdk.js';s.onload=resolve;s.onerror=reject;document.head.append(s);});await PokiSDK.init();PokiSDK.gameLoadingFinished();this.ready=true;if(S.sex&&!paused)PokiSDK.gameplayStart();}catch{this.ready=false;}
- },
+ async init(){this.ready=false;},
  visibleSpot(){
   const center=Camera.bound(Camera.follow()),halfW=CW/zoom/2,halfH=CH/zoom/2;
   const rect={left:center.x-halfW+78,right:center.x+halfW-78,top:center.y-halfH+120/zoom+75,bottom:center.y+halfH-72/zoom-30};
@@ -65,13 +62,14 @@ const Ads={ready:false,busy:false,token:0,progress:0,
  setProgress(value){this.progress=value;const percent=Math.round(Math.max(0,Math.min(1,value))*100);document.getElementById('videoProgressFill').style.width=percent+'%';document.querySelector('.videoProgressTrack').setAttribute('aria-valuenow',String(percent));},
  close(){clearTimeout(this.offerTimer);this.token++;this.busy=false;this.progress=0;document.getElementById('adScreen').classList.add('hidden');document.getElementById('adScreen').classList.remove('watching');paused=false;stopInputs();},
  async watch(){
-  if(this.busy)return;clearTimeout(this.offerTimer);this.busy=true;const token=++this.token;let success=false;
+  if(this.busy||document.getElementById("adScreen").classList.contains("hidden"))return;clearTimeout(this.offerTimer);this.busy=true;const token=++this.token;let success=false;
   document.getElementById('watchAd').disabled=true;document.getElementById('adScreen').classList.add('watching');document.getElementById('videoProgress').classList.remove('hidden');this.setProgress(0);this.remaining=5;this.refreshText();
   try{
-   if(this.ready){GameAudio.pauseAll();PokiSDK.gameplayStop();if(audioCtx)await audioCtx.suspend();success=await PokiSDK.rewardedBreak(()=>{});}
+   if(this.ready&&this.rewardedProvider){GameAudio.pauseAll();success=await this.rewardedProvider();}
+   else if(this.ready){GameAudio.pauseAll();PokiSDK.gameplayStop();if(audioCtx)await audioCtx.suspend();success=await PokiSDK.rewardedBreak(()=>{});}
    else{for(let i=0;i<5;i++){if(token!==this.token)return;this.setProgress(i/5);this.remaining=5-i;this.refreshText();await new Promise(r=>setTimeout(r,1000));}this.setProgress(1);success=true;}
   }catch{success=false;}
-  finally{if(this.ready){if(audioCtx)await audioCtx.resume();PokiSDK.gameplayStart();}}
+  finally{if(this.ready&&!this.rewardedProvider){if(audioCtx)await audioCtx.resume();PokiSDK.gameplayStart();}}
   if(token!==this.token)return;
   if(success){if(this.offerKind==='speed'){S.bootsRemaining=CONFIG.bootSeconds;toast('Bota turbo ativada por 90 segundos!');}else{Economy.post(S,'adReward',this.offerReward,'rewardedVideo');toast('Recompensa: + {money}',{money:()=>I18n.money(this.offerReward)});}save();}
   else toast('Vídeo indisponível ou não concluído. Nenhuma recompensa.');

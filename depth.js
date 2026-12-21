@@ -8,7 +8,7 @@ const SceneDepth = {
   };
  },
  actor(a, draw, opacity = 1) {
-  return { x: a.x, y: a.y, depth: actorDepth(a), width: 112, height: 125, draw,
+  return { x: a.x, y: a.y, depth: actorDepth(a), width: 196, height: 225, draw,
    shadow: { x: a.x, y: a.y + 2, rx: 26, ry: 10, alpha: opacity }
   };
  },

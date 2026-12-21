@@ -9,14 +9,14 @@ const GameAudio={
   this.puffPool=Array.from({length:2},()=>{const a=new Audio(AssetURL(AUDIO_CONFIG.puff));a.preload='auto';a.volume=AUDIO_CONFIG.puffVolume;return a;});
   this.countAudio=new Audio(AssetURL(AUDIO_CONFIG.count));this.countAudio.preload='auto';this.countAudio.loop=true;this.countAudio.volume=0;
  },
- allowed(){return this.enabled&&this.unlocked&&!document.hidden&&!paused&&!!S.sex;},
+ allowed(){return this.enabled&&this.unlocked&&!suspended&&!document.hidden&&!paused&&!!S.sex;},
  safePlay(a){
   if(!a||!a.paused||a._starting)return;a._starting=true;
   try{const p=a.play();if(p?.then)p.then(()=>{a._starting=false;}).catch(()=>{a._starting=false;});else a._starting=false;}catch{a._starting=false;}
  },
  unlock(){
   this.init();this.unlocked=true;
-  if(this.enabled&&!document.hidden&&!paused){const a=this.music[this.current];a.volume=AUDIO_CONFIG.musicVolume;this.safePlay(a);}
+  if(this.allowed()){const a=this.music[this.current];a.volume=AUDIO_CONFIG.musicVolume;this.safePlay(a);}
  },
  setEnabled(enabled){
   this.enabled=enabled;try{localStorage.setItem('fashionFactoryAudio01',enabled?'enabled':'muted');}catch{}
@@ -57,7 +57,7 @@ const GameAudio={
  },
  update(dt){
   if(!this.ready)return;this.paymentRemaining=Math.max(0,this.paymentRemaining-dt);
-  if(!this.allowed()){this.pauseAll();return;}
+  if(!this.allowed()){if(!this.quiet)this.pauseAll();this.quiet=true;return;}this.quiet=false;
   const active=this.music[this.current];this.safePlay(active);
   if(!this.fade&&Number.isFinite(active.duration)&&active.duration-active.currentTime<=AUDIO_CONFIG.crossfadeSeconds)this.beginFade();
   const counting=((typeof CashFlow!=='undefined'&&CashFlow.isCollecting())||this.paymentRemaining>0)&&!Camera.active;

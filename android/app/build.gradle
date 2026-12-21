@@ -1,0 +1,74 @@
+plugins { id 'com.android.application' }
+
+def game = rootDir.parentFile
+def packaged = layout.buildDirectory.dir('generated/gameAssets')
+def stageWeb = tasks.register('stageWeb', Sync) {
+    def page = new File(game, 'index.html')
+    def files = (page.getText('UTF-8') =~ /(?:src|href)="([\w.-]+\.(?:js|css))"/).collect { it[1] }
+    from(game) {
+        include 'index.html', 'assets/**'
+        include files
+        into 'web'
+    }
+    into packaged
+    doFirst {
+        files.each { if (!new File(game, it).isFile()) throw new GradleException("Missing game file: " + it) }
+    }
+}
+
+android {
+    namespace 'com.onethreadonemillion.game'
+    compileSdk 36
+    buildToolsVersion '35.0.0'
+    defaultConfig {
+        applicationId 'com.onethreadonemillion.game'
+        minSdk 26
+        targetSdk 36
+        versionCode 21
+        versionName '1.0.0'
+    }
+    buildFeatures { buildConfig true }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    sourceSets.main.assets.srcDir packaged
+    androidResources { noCompress += ['mp3','webp','png'] }
+    signingConfigs {
+        debug {
+            if (System.getenv('FF_TEST_KEYSTORE')) {
+                storeFile file(System.getenv('FF_TEST_KEYSTORE'))
+                storePassword file(System.getenv('FF_TEST_PASSWORD_FILE')).text.trim()
+                keyAlias 'preview'
+                keyPassword storePassword
+            }
+        }
+    }
+    buildTypes {
+        debug {
+            applicationIdSuffix '.preview'
+            resValue 'string', 'app_name', 'Fashion Factory Teste'
+        }
+        release {
+            resValue 'string', 'app_name', 'One Thread One Million'
+            minifyEnabled false
+        }
+    }
+}
+tasks.named('preBuild').configure { dependsOn stageWeb }
+
+// Opt-in lab. The Play release has neither the adapters nor their SDKs.
+def googleLab = providers.gradleProperty('googleSandbox').getOrElse('false').toBoolean()
+android.sourceSets.debug.java.srcDir(googleLab ? 'src/googleLab/java' : 'src/localLab/java')
+if (googleLab) {
+    android.sourceSets.debug.manifest.srcFile 'src/googleLab/AndroidManifest.xml'
+    dependencies {
+        debugImplementation 'com.google.android.gms:play-services-ads:24.9.0'
+        debugImplementation 'com.android.billingclient:billing:8.3.0'
+    }
+}
+
+dependencies {
+    implementation 'androidx.activity:activity:1.10.1'
+    testImplementation 'junit:junit:4.13.2'
+}
