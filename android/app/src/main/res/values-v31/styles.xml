@@ -1,0 +1,6 @@
+<resources>
+    <style name="GameTheme" parent="GameBase">
+        <item name="android:windowSplashScreenBackground">@color/splash</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/launcher</item>
+    </style>
+</resources>

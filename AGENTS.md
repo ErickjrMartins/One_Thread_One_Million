@@ -67,3 +67,8 @@ Na v0.19.0, preserve os IDs das áreas e reservas de world.js, os corredores ent
 - Preserve a validação antes e depois da migração. Nunca substitua uma partida ilegível sem confirmação. Exija backup anterior à importação e valide os dados sem avaliar código.
 - Use perfis descartáveis nos testes que alteram o armazenamento. Confira os onze produtos até a coleta, a recarga mensal e a integridade do ZIP.
 - Mantenha a publicidade simulada. Qualquer integração externa, distribuição ou publicação requer autorização do proprietário.
+
+## Android 1.0.0
+
+- Preserve o applicationId de produção, a origem do WebView, as chaves de armazenamento e o código crescente de versão. Leia ANDROID_BUILD.md. Compile com o Gradle Wrapper em android e compare os recursos com tools/build_android.py --verify.
+- Mantenha a loja simulada e os SDKs de demonstração restritos às variantes de teste. Nunca inclua segredos, chaves de assinatura ou senhas no Git. Valide o AAB com bundletool e confira o manifesto final.

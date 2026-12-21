@@ -4,7 +4,7 @@
 const TRANSACTION_TYPES = {
  clothingSale: 'Venda de roupas', legacyCredit: 'Crédito pendente', onlineOrder: 'Pedido virtual',
  deliveryPenalty: 'Prazo da loja online esgotado', adReward: 'Recompensa de vídeo',
- premiumSale: 'Venda de produto premium', contract: 'Contrato comercial', vip: 'Compra VIP',
+ virtualCash: 'Dinheiro virtual', premiumSale: 'Venda de produto premium', contract: 'Contrato comercial', vip: 'Compra VIP',
  missionReward: 'Recompensa de missão', achievementReward: 'Recompensa de conquista',
  equipment: 'Compra de equipamento', upgrade: 'Melhoria', hiring: 'Contratação',
  refund: 'Reembolso', salary: 'Salário', rent: 'Aluguel', factoryPurchase: 'Compra da fábrica',

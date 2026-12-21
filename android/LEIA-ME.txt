@@ -1,4 +1,4 @@
-Fashion Factory 0.19.0 | Android 8 ou mais recente | código 20
+One Thread One Million 1.0.0 | Android 8 ou mais recente | código 21
 
 Esta pasta contém o pacote de atualização SEM assinatura. Não instale update.apk.
 A chave privada não fica dentro do APK antigo. É necessário ter o arquivo de

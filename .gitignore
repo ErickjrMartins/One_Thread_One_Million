@@ -10,3 +10,13 @@
 local.properties
 key.properties
 __pycache__/
+.gradle/
+.idea/
+*.iml
+build/
+dist/
+*.pfx
+.env
+.env.*
+keystore.properties
+signing.properties

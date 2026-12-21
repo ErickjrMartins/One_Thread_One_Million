@@ -1,60 +1,60 @@
-"""Build an aligned unsigned Android APK. Signing keys stay outside the project."""
+"""Build with the Android Studio project and verify packaged game assets."""
 import argparse
 import os
 from pathlib import Path
+import shutil
 import subprocess
-import sys
 import tempfile
 import zipfile
+import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT / "android"
+PROJECT = ROOT / 'android'
+OUTPUT = PROJECT / 'app/build/outputs'
 
 
-def run(*args):
-    subprocess.run([str(x) for x in args], check=True)
+def verify(path, debug=False):
+    prefix = ('base/' if path.suffix == '.aab' else '') + 'assets/web/'
+    with tempfile.TemporaryDirectory() as temp, zipfile.ZipFile(path) as package:
+        subprocess.run([sys.executable, str(ROOT / 'tools/build_web.py'), temp], check=True)
+        expected = {prefix + f.relative_to(temp).as_posix(): f for f in Path(temp).rglob('*') if f.is_file()}
+        if debug:
+            expected[prefix + 'shop-lab.js'] = PROJECT / 'app/src/debug/assets/web/shop-lab.js'
+        packaged = {f for f in package.namelist() if f.startswith(prefix) and not f.endswith('/')}
+        if packaged != set(expected):
+            raise ValueError('Unexpected or missing game files: ' + str(packaged ^ set(expected)))
+        for name, source in expected.items():
+            if package.read(name) != source.read_bytes():
+                raise ValueError('Game file differs: ' + name)
+        if any(name.endswith('.so') for name in package.namelist()):
+            raise ValueError('Native libraries added. Review ABI and 16 KB alignment before release.')
+        print(f'{path.name}: {len(expected)} web files checked, no native libraries')
 
 
-def build(dest, test):
-    sdk = Path(os.environ.get("ANDROID_HOME", "."))
-    jar = Path(os.environ.get("ANDROID_JAR", sdk / "platforms/android-36/android.jar")).resolve()
-    tools = Path(os.environ.get("ANDROID_BUILD_TOOLS", sdk / "build-tools/35.0.0")).resolve()
-    if not jar.is_file() or not (tools / "aapt").is_file():
-        sys.exit("Install Android SDK platform 36 and Build Tools 35.0.0 or set ANDROID_JAR and ANDROID_BUILD_TOOLS")
-    if dest.exists():
-        sys.exit("Destination already exists")
-    dest.parent.mkdir(exist_ok=True, parents=True)
-    with tempfile.TemporaryDirectory() as directory:
-        work = Path(directory)
-        web = work / "assets/web"
-        run(sys.executable, ROOT / "tools/build_web.py", web)
-        manifest = (SOURCE / "AndroidManifest.xml").read_text()
-        if test:
-            manifest = manifest.replace('package="com.onethreadonemillion.game"',
-                                        'package="com.onethreadonemillion.game.preview"')
-            manifest = manifest.replace('label="Fashion Factory"', 'label="Fashion Factory Teste"')
-        (work / "AndroidManifest.xml").write_text(manifest)
-        classes = work / "classes"
-        compiler = ["java", "-jar", os.environ["ECJ_JAR"]] if os.getenv("ECJ_JAR") else ["javac"]
-        run(*compiler, "-source", "8", "-target", "8", "-proc:none", "-encoding", "UTF-8",
-            "-classpath", jar, "-d", classes, SOURCE / "MainActivity.java")
-        run(tools / "d8", "--release", "--min-api", "26", "--lib", jar, "--output", work,
-            *sorted(classes.rglob("*.class")))
-        apk = work / "base.apk"
-        run(tools / "aapt", "package", "-f", "-M", work / "AndroidManifest.xml",
-            "-S", SOURCE / "res", "-A", web.parent, "-I", jar, "-F", apk)
-        with zipfile.ZipFile(apk, "a") as package:
-            package.write(work / "classes.dex", "classes.dex")
-            for file in web.rglob("*"):
-                if file.is_file() and package.read(file.relative_to(work).as_posix()) != file.read_bytes():
-                    raise ValueError(file)
-        run(tools / "zipalign", "4", apk, dest)
-        run(tools / "zipalign", "-c", "4", dest)
-
-
-if __name__ == "__main__":
+def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("dest", type=Path)
-    parser.add_argument("--test", action="store_true", help="Separate install with its own storage")
+    parser.add_argument('dest', type=Path)
+    parser.add_argument('--verify', action='store_true', help='Inspect an existing build only')
+    parser.add_argument('--test', action='store_true', help='Installable, isolated .preview APK')
     args = parser.parse_args()
-    build(args.dest.resolve(), args.test)
+    path = args.dest.resolve()
+    bundle = path.suffix == '.aab'
+    if path.suffix not in ('.apk', '.aab') or (bundle and args.test):
+        parser.error('Use .apk for test and .apk or .aab for release')
+    if args.verify:
+        verify(path, args.test)
+        return
+    if path.exists():
+        parser.error('Destination already exists')
+    wrapper = PROJECT / ('gradlew.bat' if os.name == 'nt' else 'gradlew')
+    task, source = ('bundleRelease', 'bundle/release/app-release.aab') if bundle else (
+        ('assembleDebug', 'apk/debug/app-debug.apk') if args.test else
+        ('assembleRelease', 'apk/release/app-release-unsigned.apk'))
+    subprocess.run([str(wrapper), '-PgoogleSandbox=false', ':app:' + task], cwd=PROJECT, check=True)
+    verify(OUTPUT / source, args.test)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(OUTPUT / source, path)
+
+
+if __name__ == '__main__':
+    main()

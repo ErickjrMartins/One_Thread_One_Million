@@ -4,13 +4,23 @@ const moneyEl=document.getElementById('money'),hintEl=document.getElementById('h
 const W=CONFIG.width,H=CONFIG.height;
 let S=fresh(),last=performance.now(),keys=new Set(),joy={x:0,y:0},audioOn=true,audioCtx,paused=false,toastTimer=0;
 let CW=innerWidth,CH=innerHeight,DPR=1,zoom=1.5;
+const androidGame=!!window.FashionAndroid;
 loadSceneImages();
 const toneTimes=new Map();
 function sound(freq=700,dur=.06){if(!audioOn||paused||suspended||document.hidden)return;
  const now=performance.now();if(now-(toneTimes.get(freq)??-Infinity)<90)return;toneTimes.set(freq,now);try{audioCtx??=new(window.AudioContext||window.webkitAudioContext)();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.frequency.value=freq;g.gain.setValueAtTime(.045,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+dur);o.connect(g).connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+dur);}catch{}}
 let toastRecord=null;
 function toast(message,params={}){toastRecord={message,params};const el=document.getElementById('toast');el.textContent=tr(message,params);el.style.opacity=message?1:0;toastTimer=3;}
-function resize(){DPR=Math.min(2,devicePixelRatio||1);CW=innerWidth;CH=innerHeight;canvas.width=Math.round(CW*DPR);canvas.height=Math.round(CH*DPR);ctx.setTransform(DPR,0,0,DPR,0,0);zoom=ViewZoom.effective();}
+function resize(){
+ CW=innerWidth;CH=innerHeight;
+ DPR=Math.min(2,devicePixelRatio||1);
+ // Cap only the backing buffer. Camera and pointer coordinates stay in CSS pixels.
+ if(androidGame)DPR=Math.min(DPR,Math.sqrt(2560000/Math.max(1,CW*CH)));
+ const w=Math.round(CW*DPR),h=Math.round(CH*DPR);
+ if(canvas.width!==w)canvas.width=w;
+ if(canvas.height!==h)canvas.height=h;
+ ctx.setTransform(DPR,0,0,DPR,0,0);zoom=ViewZoom.effective();
+}
 window.addEventListener('resize',resize);resize();ViewZoom.bind(canvas);
 let suspended=false;
 function suspendGame(){
@@ -50,7 +60,9 @@ function update(dt){
  if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)document.getElementById('toast').style.opacity=0;}
  if(S.playTime>=nextHUD){nextHUD=S.playTime+.1;refreshHUD();}
 }
-function tick(now){const dt=now-last>500?0:Math.max(0,Math.min(.05,(now-last)/1000||0));last=now;if(!paused&&!suspended&&!document.hidden){ViewZoom.update(dt);zoom=ViewZoom.effective();Camera.update(dt);if(!Camera.active)update(dt);}GameAudio.update(dt);draw();Skins.preview(now);requestAnimationFrame(tick);}
+function tick(now){
+ if(androidGame&&(suspended||document.hidden)){last=now;requestAnimationFrame(tick);return;}
+ const dt=now-last>500?0:Math.max(0,Math.min(.05,(now-last)/1000||0));last=now;if(!paused&&!suspended&&!document.hidden){ViewZoom.update(dt);zoom=ViewZoom.effective();Camera.update(dt);if(!Camera.active)update(dt);}GameAudio.update(dt);draw();Skins.preview(now);requestAnimationFrame(tick);}
 let joyPointer=null;
 const pad=document.getElementById('joystick'),stick=document.getElementById('stick');
 function joystick(e){const b=pad.getBoundingClientRect(),x=e.clientX-(b.left+b.width/2),y=e.clientY-(b.top+b.height/2),l=Math.hypot(x,y)||1;joy.x=Math.min(1,l/50)*x/l;joy.y=Math.min(1,l/50)*y/l;stick.style.transform=`translate(${joy.x*35}px,${joy.y*35}px)`;}

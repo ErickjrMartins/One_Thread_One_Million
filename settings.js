@@ -90,7 +90,7 @@ const Settings={
    }
   }catch{status.textContent=tr(tips.storage);}
   for(const id of this.available())body.append(uiElement('p','',tr(tips[id])));
-  body.append(uiElement('small','','Fashion Factory v0.19.0 · Release Candidate'));
+  body.append(uiElement('small','',window.FashionAndroid?.version ? 'One Thread One Million v'+window.FashionAndroid.version() : 'Fashion Factory v0.19.0 · Release Candidate'));
  },
  close(){this.panel.classList.add('hidden');paused=false;stopInputs();last=performance.now();}
 };

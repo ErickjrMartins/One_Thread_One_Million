@@ -2,6 +2,7 @@
 
 // EN, DE, FR, ZH, JA, ES. The keys supply the Portuguese text.
 I18n.addTranslations({
+ 'Dinheiro virtual': ['Virtual cash','Spielgeld','Argent virtuel','虚拟货币','ゲーム内通貨','Dinero virtual'],
  'Venda de roupas': ['Clothing sale', 'Kleidungsverkauf', 'Vente de vêtements', '服装销售', '衣料品の販売', 'Venta de ropa'],
  'Crédito pendente': ['Pending credit', 'Ausstehende Gutschrift', 'Crédit en attente', '待入账款项', '入金待ち', 'Abono pendiente'],
  'Pedido virtual': ['Online order', 'Onlinebestellung', 'Commande en ligne', '线上订单', 'オンライン注文', 'Pedido en línea'],

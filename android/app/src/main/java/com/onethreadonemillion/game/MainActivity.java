@@ -1,6 +1,7 @@
 package com.onethreadonemillion.game;
 
-import android.app.Activity;
+import androidx.activity.ComponentActivity;
+import androidx.activity.OnBackPressedCallback;
 import android.app.AlertDialog;
 import android.content.Intent;
 import android.content.ActivityNotFoundException;
@@ -17,7 +18,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
 
-public final class MainActivity extends Activity {
+public final class MainActivity extends ComponentActivity {
     // Android 0.18/0.19 used this origin for localStorage.
     private static final String ROOT = "https://appassets.androidplatform.net/assets/";
     private static final String ENTRY = ROOT + "index.html";
@@ -26,6 +27,7 @@ public final class MainActivity extends Activity {
     private ValueCallback<Uri[]> chooser;
     private String pending;
     private AlertDialog exit;
+    private Sandbox services;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -44,7 +46,15 @@ public final class MainActivity extends Activity {
         settings.setUseWideViewPort(true);
         settings.setSupportZoom(false);
 
+        services = new Sandbox(this, game);
         game.setWebViewClient(new WebViewClient() {
+            @Override public void onPageFinished(WebView view, String url) {
+                if (BuildConfig.DEBUG && ENTRY.equals(url)) {
+                    view.evaluateJavascript("if(!window.ShopLab){" +
+                            "const script=document.createElement('script');script.src='shop-lab.js';" +
+                            "document.head.append(script);}", null);
+                }
+            }
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 return !ENTRY.equals(request.getUrl().toString());
             }
@@ -62,6 +72,7 @@ public final class MainActivity extends Activity {
             }
         });
         game.addJavascriptInterface(new Object() {
+            @JavascriptInterface public String version() { return BuildConfig.VERSION_NAME; }
             @JavascriptInterface public void exportSave(String data) {
                 runOnUiThread(() -> {
                     if (game == null || !ENTRY.equals(game.getUrl()) || pending != null || chooser != null) return;
@@ -83,7 +94,9 @@ public final class MainActivity extends Activity {
                 return insets;
             });
         }
-        if (Build.VERSION.SDK_INT >= 33) getOnBackInvokedDispatcher().registerOnBackInvokedCallback(0, this::goBack);
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override public void handleOnBackPressed() { goBack(); }
+        });
         setContentView(game);
         game.loadUrl(ENTRY);
         fullscreen();
@@ -150,19 +163,27 @@ public final class MainActivity extends Activity {
         try {
             InputStream stream = getAssets().open("web/" + file);
             if (!file.endsWith(".mp3")) return new WebResourceResponse(mime, "UTF-8", 200, "OK", headers, stream);
-            try (InputStream audio = stream) {
-                return audioResponse(audio, headers, request.getRequestHeaders().get("Range"));
+            try {
+                return audioResponse(stream, headers, request.getRequestHeaders().get("Range"));
+            } catch (IOException | RuntimeException e) {
+                stream.close();
+                throw e;
             }
         } catch (IOException e) { return error(404, "Not Found"); }
     }
 
-    // Support WebView seeking. The packaged tracks are small, and only the requested interval is returned.
+    private static WebResourceResponse invalidRange(InputStream stream) throws IOException {
+        stream.close();
+        return error(416, "Invalid Range");
+    }
+
+    // AssetManager streams report the exact size. WebView closes the response.
     private WebResourceResponse audioResponse(InputStream audio, Map<String,String> headers, String range)
             throws IOException {
         int size = audio.available(), from = 0, to = size - 1;
         headers.put("Accept-Ranges", "bytes");
         if (range != null) {
-            if (!range.matches("bytes=[0-9]*-[0-9]*")) return error(416, "Invalid Range");
+            if (!range.matches("bytes=[0-9]*-[0-9]*")) return invalidRange(audio);
             String[] pair = range.substring(6).split("-", -1);
             try {
                 if (pair[0].isEmpty()) from = Math.max(0, size - Integer.parseInt(pair[1]));
@@ -170,17 +191,16 @@ public final class MainActivity extends Activity {
                     from = Integer.parseInt(pair[0]);
                     if (!pair[1].isEmpty()) to = Math.min(to, Integer.parseInt(pair[1]));
                 }
-            } catch (NumberFormatException e) { return error(416, "Invalid Range"); }
-            if (from > to) return error(416, "Invalid Range");
+            } catch (NumberFormatException e) { return invalidRange(audio); }
+            if (from > to) return invalidRange(audio);
             headers.put("Content-Range", "bytes " + from + "-" + to + "/" + size);
         }
         DataInputStream input = new DataInputStream(audio);
         if (input.skipBytes(from) != from) throw new EOFException();
-        byte[] bytes = new byte[to - from + 1];
-        input.readFully(bytes);
-        headers.put("Content-Length", String.valueOf(bytes.length));
+        int length = to - from + 1;
+        headers.put("Content-Length", Integer.toString(length));
         return new WebResourceResponse("audio/mpeg", null, range == null ? 200 : 206,
-                range == null ? "OK" : "Partial Content", headers, new ByteArrayInputStream(bytes));
+                range == null ? "OK" : "Partial Content", headers, new AudioSlice(input, length));
     }
 
     private void fullscreen() {
@@ -212,7 +232,6 @@ public final class MainActivity extends Activity {
         game.onResume();
         if (exit == null || !exit.isShowing()) resume();
     }
-    @Override public void onBackPressed() { goBack(); }
     private void goBack() {
         if (exit != null && exit.isShowing()) return;
         game.evaluateJavascript("(() => {const b=document.querySelector('.overlay:not(.hidden) .toyClose');" +
@@ -226,6 +245,7 @@ public final class MainActivity extends Activity {
     }
     @Override protected void onDestroy() {
         if (chooser != null) chooser.onReceiveValue(null);
+        services.close();
         game.removeJavascriptInterface("FashionAndroid");
         game.destroy();
         game = null;

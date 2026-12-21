@@ -8,6 +8,7 @@ function loadSceneImages(){
  for(const [key,asset] of Object.entries(ASSET_MANIFEST)){
   if(key==='background')continue;
   const image=new Image();
+  if(androidGame)image.decoding='async';
   image.src=AssetURL(asset.src);
   images[key]=image;
  }
