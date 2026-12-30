@@ -38,13 +38,61 @@ const BlueBoots=(()=>{
  // right-facing mirrors and camera scaling without sliding over the leg.
  const profiles={
   side:[[[ -3,-17,0],[9,-16,0]],[[-10,-18,24],[14,-18,-25]],[[-3,-17,0],[16,-20,-55]],[[-3,-17,0],[7,-17,0]],[[-11,-18,24],[15,-18,-25]],[[-4,-17,0],[15,-20,-58]]],
-  female:[[[-11,-19,0],[3,-17,0]],[[-16,-20,24],[4,-17,0]],[[-10,-17,0],[8,-20,-25]],[[-7,-17,0],[2,-20,-55]],[[-6,-21,-28],[3,-17,0]],[[-15,-20,24],[6,-20,-25]],[[-9,-17,0],[6,-20,-55]],[[-3,-17,0],[-2,-21,-35]]],
   carry_side_male:[[[-10,-19,22],[10,-21,-28]],[[-5,-18,0],[1,-21,-35]],[[-10,-19,22],[10,-21,-28]],[[-3,-18,0],[0,-21,-35]],[[-2.5,-18,0],[6,-18,0]]],
-  carry_side_female:[[[-11,-19,22],[10,-21,-28]],[[-6,-18,0],[0,-21,-35]],[[-11,-19,22],[10,-21,-28]],[[-4,-18,0],[-1,-21,-35]],[[-4,-18,0],[5,-18,0]]]
  };
+ // Local ankle pivots in the 106-unit female rig. The sheet includes overlapping
+ // heels and stray pixels on the row boundary. Never detect ankles from shoe colour.
+ const ankles={
+  down:[
+   [[-4.5,-17],[3.3,-18]], [[-4.5,-17],[2.8,-17.5]], [[-4,-16],[3,-19]],
+   [[-3.8,-17],[4,-20]], [[-3.6,-18],[3.6,-17]], [[-4,-19],[3.2,-16]],
+   [[-4.8,-21],[3.1,-17]]
+  ],
+  up:[
+   [[-4,-21],[4,-18]], [[-4,-20],[4,-17]], [[-3,-18.5],[4.5,-17]],
+   [[-3.5,-18],[4,-21]], [[-3.6,-18],[4.2,-22]], [[-4,-17],[3.2,-18.5]],
+   [[-4.5,-21],[3.5,-18]]
+  ],
+  left:[
+   [[-10,-17],[2,-16]], [[-15,-18,21],[5,-16]], [[-13,-17],[8,-17,-21]],
+   [[-7,-16],[3,-19,-48]], [[-8,-18,-18],[1,-16]], [[-14,-18,22],[8,-17,-22]],
+   [[-10,-16],[7,-19,-48]], [[-2,-16],[0,-20,-38]]
+  ],
+  cargo:[
+   [[-10,-17,20],[11,-18,-25]], [[-4,-16],[4,-19,-40]],
+   [[-10,-17,20],[13,-18,-23]], [[-3,-16],[4,-19,-40]], [[-5,-17],[6,-16]]
+  ]
+ };
+ function femalePlan(group,index,view){
+  const points=ankles[group==='carry_side_female'?'cargo':view][index];
+  const shape=shapes[view],r=GEAR_DATA.art['boot-views.webp'].rects[columns[view]];
+  const width=view==='left'?16.6:11.5,height=width*r[3]/r[2];
+  const ox=width*shape.cx,oy=height*shape.cy;
+  return points.map(([x,y,angle=0],order)=>({
+   x:x-ox,y:y-oy,width,height,order,rotation:angle*Math.PI/180,pivot:{x,y,ox,oy},
+   cuff:{x,y,width:width*shape.inner},mirror:view==='up'&&order===0,
+   foot:{bottom:y+height-oy,left:x-ox,width,height}
+  })).sort((a,b)=>a.pivot.y-b.pivot.y);
+ }
+ function drawFemale(context,items,view,draw){
+  // Clip each trouser leg to its own collar, including when one foot is lifted.
+  const [a,b]=items.map(i=>i.pivot).sort((l,r)=>l.x-r.x),split=(a.x+b.x)/2;
+  context.save();context.beginPath();
+  context.rect(-80,-130,80+split,131+a.y);context.rect(split,-130,80-split,131+b.y);
+  context.clip();draw(context);context.restore();
+  for(const item of items){
+   boot(context,item,view);
+   const p=item.pivot;
+   context.save();context.translate(p.x,p.y);context.rotate(item.rotation);
+   context.beginPath();context.roundRect(-3.1,-2.3,6.2,4.5,1.5);
+   context.fillStyle='#263647';context.fill();context.restore();
+   boot(context,item,view,true);
+  }
+ }
  function plan(group,row,index,view,box,dest,draw){
   const key=[draw.bootFitKey||'normal',group,row,index,view,box.x,box.y,box.w,box.h,dest.x,dest.y,dest.w,dest.h].join(':');if(fits.has(key))return fits.get(key);
-  const raw=group==='female'?GEAR_DATA.feet.female[row]?.[index]:GEAR_DATA.feet[group]?.[index];if(!raw)return [];
+  if(group==='female'||group==='carry_side_female'){const items=femalePlan(group,index,view);fits.set(key,items);return items;}
+  const raw=GEAR_DATA.feet[group]?.[index];if(!raw)return [];
   const sx=dest.w/box.w,sy=dest.h/box.h,side=view==='left'||view==='right',shape=shapes[view],r=GEAR_DATA.art['boot-views.webp'].rects[columns[view]],aspect=r[3]/r[2];let pixels=null;
   try{reader.setTransform(1,0,0,1,0,0);reader.clearRect(0,0,512,480);reader.setTransform(4,0,0,4,256,440);draw(reader);pixels=reader.getImageData(0,0,512,480).data;}catch{}
   const items=raw.map((f,order)=>{
@@ -65,9 +113,9 @@ const BlueBoots=(()=>{
    return {x:calf.x-width*shape.cx,y:foot.bottom-height,width,height,cuff:{x:calf.x,y:cuffY,width:calf.width},foot,order,mirror:view==='up'&&order===0};
   });
   if(side){
-   const anchors=(group==='female'?profiles.female:profiles[group])?.[index];
+   const anchors=profiles[group]?.[index];
    if(anchors){items.length=0;for(let n=0;n<anchors.length;n++){
-    const [cx,cy,degrees]=anchors[n],width=group==='female'||group==='carry_side_female'?16:17,height=width*aspect,rotation=degrees*Math.PI/180;
+    const [cx,cy,degrees]=anchors[n],width=17,height=width*aspect,rotation=degrees*Math.PI/180;
     // The opening centre is the pivot; the boot swings with the ankle.
     const ox=width*shape.cx,oy=height*shape.cy;
     items.push({x:cx-ox,y:cy-oy,width,height,rotation,pivot:{x:cx,y:cy,ox,oy},cuff:{x:cx,y:cy,width:width*shape.inner},foot:{left:cx-12,width:25,bottom:cy+21,height:28},order:n});
@@ -84,6 +132,7 @@ const BlueBoots=(()=>{
  function drawBody(context,group,row,index,view,box,dest,draw){
   if(!image.complete||!image.naturalWidth){draw(context);return;}
   const items=plan(group,row,index,view,box,dest,draw);if(!items.length){draw(context);return;}
+  if(group==='female'||group==='carry_side_female')return drawFemale(context,items,view,draw);
   for(const item of items)boot(context,item,view);
   context.save();context.beginPath();context.rect(-250,-250,500,500);
   const holes=items.map(item=>{const f=item.foot,cut=Math.max(f.height,Math.min(item.height*.85,18));return {left:Math.min(f.left,item.x)-2,right:Math.max(f.left+f.width,item.x+item.width)+2,top:f.bottom-cut,bottom:f.bottom+2};});
