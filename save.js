@@ -1,5 +1,6 @@
 'use strict';
 
+function gameStorage(){return typeof GamePlatform==='undefined'?localStorage:GamePlatform.storage();}
 const SAVE_VERSION=26;
 const SAVE_KEY='fashionFactorySave01';
 function fresh(){return {version:SAVE_VERSION,priorityMode:"balanced",commerce:freshCommerce(),packing:freshPacking(),areas:WorldAreas.initialState(),finance:Economy.initialState(),sex:null,money:CONFIG.initialMoney,playTime:0,player:actor(null,735,430),helper:null,helper2:null,extraDisplays:{},extraOffer:null,extraSeen:[],extraNext:CONFIG.extraOfferFirst,cashier:null,counterCash:0,cashIncoming:[],cashOutgoing:[],cashCollection:null,cashSequence:1,delivery:null,deliveryNext:CONFIG.deliveryFirst,sellerSelectionPending:false,skills:{male:{speed:0,carry:0},female:{speed:0,carry:0},helper2:{speed:0,carry:0}},built:{},paid:{},revealed:{'skirt_rack':true},bootsNext:0,lines:Object.fromEntries([...ProductCatalog.values()].map(p=>[p.id,freshLine()])),customers:[],customerReturnAt:{},nextCustomerModel:0,customerTimer:0,nextId:1,served:0,adNext:CONFIG.adFirst,adPad:null,adNextKind:'speed',adCashBag:[],bootsRemaining:0,skinState:freshStyleState()};}
@@ -93,7 +94,7 @@ const SaveSystem = {
  load() {
   let raw, old;
   try {
-   raw = localStorage.getItem(SAVE_KEY);
+   raw = gameStorage().getItem(SAVE_KEY);
    if (raw === null) return null;
    old = JSON.parse(raw);
    if (!old || typeof old !== 'object' || Array.isArray(old)) throw new Error('Invalid save');
@@ -109,9 +110,9 @@ const SaveSystem = {
     const backupKey = SAVE_KEY + '.backup.v' + (Number.isInteger(old.version) ? old.version : 'legacy');
     try {
      let key = backupKey, index = 1;
-     for (let previous = localStorage.getItem(key); previous !== raw; previous = localStorage.getItem(key)) {
+     for (let previous = gameStorage().getItem(key); previous !== raw; previous = gameStorage().getItem(key)) {
       if (previous === null) {
-       localStorage.setItem(key, raw);
+       gameStorage().setItem(key, raw);
        break;
       }
       key = backupKey + '.' + (++index);
@@ -134,7 +135,7 @@ const SaveSystem = {
  write(state) {
   if (!this.writable || !state.sex) return false;
   try {
-   localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+   gameStorage().setItem(SAVE_KEY, JSON.stringify(state));
    return true;
   } catch {
    return false;
@@ -142,7 +143,7 @@ const SaveSystem = {
  },
  clear() {
   try {
-   localStorage.removeItem(SAVE_KEY);
+   gameStorage().removeItem(SAVE_KEY);
    this.writable = true;
   } catch {}
  }
@@ -281,14 +282,14 @@ const SaveBackup={
  preserve(raw){
   if(raw==null)return;
   let i=0,key;
-  do{key=SAVE_KEY+'.beforeImport.'+(++i);}while(localStorage.getItem(key)!==null);
-  localStorage.setItem(key,raw);
+  do{key=SAVE_KEY+'.beforeImport.'+(++i);}while(gameStorage().getItem(key)!==null);
+  gameStorage().setItem(key,raw);
   return key;
  },
  replace(state){
   this.validate(state);
-  this.preserve(localStorage.getItem(SAVE_KEY));
-  localStorage.setItem(SAVE_KEY,JSON.stringify(state));
+  this.preserve(gameStorage().getItem(SAVE_KEY));
+  gameStorage().setItem(SAVE_KEY,JSON.stringify(state));
   SaveSystem.writable=true;
  }
 };

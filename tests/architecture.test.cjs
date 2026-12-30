@@ -967,3 +967,15 @@ test('all eleven recipes reach their correct display, customer, physical counter
  }`);
  assert.equal(run('revenue'),265);
 });
+
+test('wardrobe charges once across characters and protects owned items and failed saves',()=>{
+ const {run,context}=loadGame();
+ context.I18n.addTranslations=()=>{};
+ run("const ACCESSORY_INDEX=new Map(['palha_faixa','bone_vermelho','coroa_real','tiara_real','pirata','cowboy'].map(id=>[id,{slot:'head'}])); normalizeStyleState=x=>JSON.parse(JSON.stringify(x)); S.skinState={owned:['cowboy'],equipped:{male:{},female:{}}};");
+ run(fs.readFileSync(path.join(__dirname,'..','styles-shop.js'),'utf8'));
+ assert.ok(run("['palha_faixa','bone_vermelho','coroa_real','tiara_real','pirata'].every(id=>StyleShop.price(id)===1500)&&StyleShop.price('cowboy')===1000"));
+ assert.ok(run("StyleShop.equip(S,'female','cowboy') && S.money===550 && !StyleShop.equip(S,'male','pirata')"));
+ assert.ok(run("S.money=1500; SaveSystem.writable=false; !StyleShop.equip(S,'male','pirata') && S.money===1500 && !S.skinState.owned.includes('pirata')"));
+ assert.ok(run("SaveSystem.writable=true;StyleShop.equip(S,'male','pirata') && S.money===0 && StyleShop.equip(S,'female','pirata') && S.finance.recent.length===1"));
+ assert.ok(run("S=SaveSystem.load(); S.money===0 && S.skinState.equipped.female.head==='pirata' && StyleShop.equip(S,'male','pirata')"));
+});

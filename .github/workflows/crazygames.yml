@@ -1,0 +1,27 @@
+name: CrazyGames Basic
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    if: github.head_ref == 'release/crazygames' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install WebP tools
+        run: sudo apt-get update && sudo apt-get install -y imagemagick
+      - name: Build and verify the static package
+        run: |
+          npm test
+          npm run build:crazygames
+          python3 -m zipfile -t dist/One_Thread_One_Million_CrazyGames_Basic.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CrazyGames-Basic
+          path: dist/crazygames/
+          if-no-files-found: error

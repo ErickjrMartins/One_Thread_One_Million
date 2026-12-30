@@ -81,7 +81,9 @@ function renderTrade(){
   }
   if(tradeTab===2)actions.append(uiElement('span','',tr('Expedição')+' · '+c.delivered+'/'+c.count));
   if(tradeTab===1||c.status==='ready'){
-   action('Cancelar',()=>confirm(tr('Cancelar contrato?'))&&api.close(c));
+   action('Cancelar',()=>{GamePlatform.confirm(tr('Cancelar contrato?'),ok=>{
+    if(ok&&api.close(c)){save();renderTrade();refreshHUD();}
+   });});
   }
   card.append(actions);cards.append(card);
  }

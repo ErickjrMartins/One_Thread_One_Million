@@ -1,0 +1,9 @@
+{
+  "name": "one-thread-one-million",
+  "private": true,
+  "scripts": {
+    "build:crazygames": "python3 tools/build_crazygames.py",
+    "preview:crazygames": "python3 -m http.server 8292 --bind 127.0.0.1 --directory dist/crazygames",
+    "test": "node --test tests/architecture.test.cjs"
+  }
+}

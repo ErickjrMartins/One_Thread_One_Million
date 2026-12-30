@@ -3,7 +3,7 @@ const GameAudio={
  enabled:true,unlocked:false,ready:false,music:[],registerPool:[],puffPool:[],countAudio:null,current:0,track:0,fade:null,duck:1,paymentRemaining:0,
  init(){
   if(this.ready)return;this.ready=true;
-  try{this.enabled=localStorage.getItem('fashionFactoryAudio01')!=='muted';}catch{}
+  try{this.enabled=GamePlatform.storage().getItem('fashionFactoryAudio01')!=='muted';}catch{}
   this.music=[0,1].map(i=>{const a=new Audio(AssetURL(AUDIO_CONFIG.music[i]));a.preload='auto';a.volume=0;a.addEventListener('ended',()=>this.onEnded(i));return a;});
   this.registerPool=Array.from({length:3},()=>{const a=new Audio(AssetURL(AUDIO_CONFIG.register));a.preload='auto';a.volume=AUDIO_CONFIG.registerVolume;return a;});
   this.puffPool=Array.from({length:2},()=>{const a=new Audio(AssetURL(AUDIO_CONFIG.puff));a.preload='auto';a.volume=AUDIO_CONFIG.puffVolume;return a;});
@@ -19,7 +19,7 @@ const GameAudio={
   if(this.allowed()){const a=this.music[this.current];a.volume=AUDIO_CONFIG.musicVolume;this.safePlay(a);}
  },
  setEnabled(enabled){
-  this.enabled=enabled;try{localStorage.setItem('fashionFactoryAudio01',enabled?'enabled':'muted');}catch{}
+  this.enabled=enabled;try{GamePlatform.storage().setItem('fashionFactoryAudio01',enabled?'enabled':'muted');}catch{}
   if(enabled)this.unlock();else this.pauseAll();this.update(0);
  },
  pauseAll(){for(const a of [...this.music,...this.registerPool,...this.puffPool,this.countAudio].filter(Boolean))a.pause();},

@@ -31,11 +31,14 @@ const Settings={
   if(!SaveSystem.writable)startSettings.textContent+=' · '+tr(tips.blocked);
  },
  refresh(){preferences.hidden=!S.sex;},
- allowNew(){
-  if(SaveSystem.writable)return true;
-  if(!confirm(tr(tips.confirm)))return false;
-  try{SaveBackup.preserve(localStorage.getItem(SAVE_KEY));SaveSystem.writable=true;return true;}
-  catch{alert(tr(tips.storage));return false;}
+ allowNew(start){
+  if(SaveSystem.writable)return start();
+  GamePlatform.confirm(tr(tips.confirm),ok=>{
+   if(!ok)return;
+   try{SaveBackup.preserve(GamePlatform.storage().getItem(SAVE_KEY));SaveSystem.writable=true;}
+   catch{GamePlatform.failure(tr(tips.storage));return;}
+   start();
+  });
  },
  available(){
   const list=['move','make','sell','goals'];
@@ -58,11 +61,18 @@ const Settings={
   function restore(read){
    let next;
    try{next=read();}catch{status.textContent=tr(tips.invalid);return;}
-   if(!confirm(tr(tips.confirm)))return;
-   try{
-    if(S.sex&&!save())throw Error();
-    SaveBackup.replace(next);S.sex=null;location.reload();
-   }catch{status.textContent=tr(tips.storage);}
+   const prompt=GamePlatform.temporary?'Substituir a partida nesta sessão temporária?':tips.confirm;
+   GamePlatform.confirm(tr(prompt),ok=>{
+    if(!ok)return;
+    try{
+     if(S.sex&&!save())throw Error();
+     SaveBackup.replace(next);
+    }catch{status.textContent=tr(tips.storage);return;}
+    if(!GamePlatform.temporary){S.sex=null;location.reload();return;}
+    // A reload would discard both the imported state and its in-memory backup.
+    Settings.close();effects.length=0;InstallationFX.reset();CashFlow.resetVisual();
+    restoreGame(next);Camera.reset();refreshHUD();
+   });
   }
   if(S.sex)button('export',()=>{
    if(window.FashionAndroid?.exportSave){window.FashionAndroid.exportSave(SaveBackup.encode(S));return;}
@@ -82,9 +92,9 @@ const Settings={
   };
   try{
    const prefix=SAVE_KEY+'.beforeImport.';
-   const previous=Object.keys(localStorage).filter(k=>k.startsWith(prefix)).sort((a,b)=>Number(b.slice(prefix.length))-Number(a.slice(prefix.length)));
+   const previous=Object.keys(GamePlatform.storage()).filter(k=>k.startsWith(prefix)).sort((a,b)=>Number(b.slice(prefix.length))-Number(a.slice(prefix.length)));
    for(const key of previous){
-    const raw=localStorage.getItem(key);
+    const raw=GamePlatform.storage().getItem(key);
     try{SaveBackup.parse(SaveBackup.encode(JSON.parse(raw)));}catch{continue;}
     button('restore',()=>restore(()=>SaveBackup.parse(SaveBackup.encode(JSON.parse(raw)))));break;
    }
