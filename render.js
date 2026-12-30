@@ -8,7 +8,8 @@ function loadSceneImages(){
  for(const [key,asset] of Object.entries(ASSET_MANIFEST)){
   if(key==='background')continue;
   const image=new Image();
-  if(androidGame)image.decoding='async';
+  if(Ads.disabled&&key==='ad_video')continue;
+  if(androidGame||GamePlatform.name==='crazygames')image.decoding='async';
   image.src=AssetURL(asset.src);
   images[key]=image;
  }
@@ -199,7 +200,7 @@ function draw(){
   if(S.packing.output.length)img("sealed_box",x-22,y-37,44,42);
   else text("↓",x,y+6,22);
  }
- drawAdPad();
+ if(!Ads.disabled)drawAdPad();
  for(const n of workshopNodes){
   const site=EquipmentCatalog.get(n.id),p=site.pickup;
   if(!p||!isInstalled(site)||p.x<view.left-50||p.x>view.right+50)continue;

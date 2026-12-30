@@ -5,7 +5,7 @@ const I18n=(()=>{
  const locales={en:'en-US',pt:'pt-BR',de:'de-DE',fr:'fr-FR',zh:'zh-CN',ja:'ja-JP',es:'es-ES'};
  const key='fashionFactoryLanguage01',records=[],formatters=new Map(),missing=new Set();
  const supported=code=>Object.hasOwn(names,code);
- let lang='en';try{const saved=localStorage.getItem(key);lang=supported(saved)?saved:(navigator.languages||[navigator.language]).map(s=>String(s).split('-')[0]).find(supported)||'en';}catch{}
+ let lang='en';try{const saved=GamePlatform.storage().getItem(key);lang=supported(saved)?saved:(navigator.languages||[navigator.language]).map(s=>String(s).split('-')[0]).find(supported)||'en';}catch{}
  function t(source,params={}){
   const entry=LANGUAGE_DATA[source];if(!entry&&source)missing.add(source);
   const value=lang==='pt'?source:entry?.[lang]??source;
@@ -27,7 +27,7 @@ const I18n=(()=>{
   for(const r of records){if(!r.node.isConnected)continue;if(r.attr)r.node.setAttribute(r.attr,t(r.source));else r.node.nodeValue=t(r.source);}
   document.querySelectorAll('[data-language-select]').forEach(el=>{el.value=lang;el.setAttribute('aria-label',t('Idioma'));});
  }
- function setLanguage(code){if(!supported(code))return false;lang=code;try{localStorage.setItem(key,lang);}catch{}refreshDOM();api.onChange?.();return true;}
+ function setLanguage(code){if(!supported(code))return false;lang=code;try{GamePlatform.storage().setItem(key,lang);}catch{}refreshDOM();api.onChange?.();return true;}
  function init(){
   const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let node;
   while(node=walker.nextNode()){

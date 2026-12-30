@@ -2,8 +2,8 @@
 I18n.addTranslations({
  'Acessórios':['Accessories','Accessoires','Accessoires','配饰','アクセサリー','Accesorios'],
  'USAR':['WEAR','TRAGEN','PORTER','佩戴','装着','USAR'],
- 'Saldo: {value}':['Balance: {value}','Guthaben: {value}','Solde : {value}','余额：{value}','残高：{value}','Saldo: {value}'],
- 'Comprar {name} por {price}?':['Buy {name} for {price}?','{name} für {price} kaufen?','Acheter {name} pour {price} ?','花费{price}购买{name}？','{name}を{price}で購入しますか？','¿Comprar {name} por {price}?']
+ 'Dinheiro do jogo: {value}':['In-game cash: {value}','Spielgeld: {value}','Argent du jeu : {value}','游戏币：{value}','ゲーム内通貨：{value}','Dinero del juego: {value}'],
+ 'Comprar {name} por {price} com dinheiro do jogo?':['Buy {name} for {price} using in-game cash?','{name} für {price} mit Spielgeld kaufen?','Acheter {name} pour {price} avec l’argent du jeu ?','使用 {price} 游戏币购买{name}？','ゲーム内通貨 {price} で{name}を購入しますか？','¿Comprar {name} por {price} con dinero del juego?']
 });
 
 const StyleShop=(()=>{

@@ -46,13 +46,16 @@ const Skins={sex:null,direction:'down',walking:true,filter:'all',
  equip(id,sex=this.sex||S.sex){
   const item=ACCESSORY_INDEX.get(id);if(!item||!['male','female'].includes(sex))return false;
   const info=document.querySelector('#skinScreen .freeNotice');
+  const apply=()=>{
+   if(!StyleShop.equip(S,sex,id)){info.textContent=tr(tips.storage);return false;}
+   this.render();refreshHUD();return true;
+  };
   if(!S.skinState.owned.includes(id)){
    const cost=StyleShop.price(id);
-   if(S.money<cost){info.textContent=tr('Faltam {sum}',{sum:I18n.money(cost-S.money)});return false;}
-   if(!confirm(tr('Comprar {name} por {price}?',{name:item.name,price:I18n.money(cost)})))return false;
+   if(S.money<cost){info.textContent=tr('Faltam {sum}',{sum:I18n.number(cost-S.money)});return false;}
+   return GamePlatform.confirm(tr('Comprar {name} por {price} com dinheiro do jogo?',{name:item.name,price:I18n.number(cost)}),ok=>{if(ok)apply();});
   }
-  if(!StyleShop.equip(S,sex,id)){info.textContent=tr(tips.storage);return false;}
-  this.render();refreshHUD();return true;
+  return apply();
  },
  clear(){const sex=this.sex||S.sex;S.skinState.equipped[sex]={head:null,beard:null,eyes:null};save();this.render();},
  refreshControls(){
@@ -65,13 +68,13 @@ const Skins={sex:null,direction:'down',walking:true,filter:'all',
   this.sex||=S.sex;const list=document.getElementById('skinContent'),scroll=list.scrollTop;list.replaceChildren();
   for(const item of ACCESSORY_ITEMS){if(this.filter==='head'&&item.slot!=='head'||this.filter==='face'&&item.slot==='head')continue;
    const selected=S.skinState.equipped[this.sex][item.slot]===item.id,owned=S.skinState.owned.includes(item.id),card=uiElement('button','skinCard'+(selected?' selected':''));card.id='accessory-'+item.id;card.setAttribute('aria-pressed',String(selected));
-   const price=I18n.money(StyleShop.price(item.id));
+   const price=I18n.number(StyleShop.price(item.id));
    const badge=selected?tr('✓ USANDO'):owned?tr('USAR'):price;
    card.append(StyleAccessories.thumbnail(item),uiElement('strong','',item.name),uiElement('span','skinFreeBadge',badge));
-   card.title=selected?tr('Retirar {item}',{item:item.name}):owned?tr('USAR'):tr('Comprar {name} por {price}?',{name:item.name,price});
+   card.title=selected?tr('Retirar {item}',{item:item.name}):owned?tr('USAR'):tr('Comprar {name} por {price} com dinheiro do jogo?',{name:item.name,price});
    card.onclick=()=>this.equip(item.id);list.append(card);
   }
-  document.querySelector('#skinScreen .freeNotice').textContent=tr('Saldo: {value}',{value:I18n.money(S.money)});
+  document.querySelector('#skinScreen .freeNotice').textContent=tr('Dinheiro do jogo: {value}',{value:I18n.number(S.money)});
   list.scrollTop=scroll;this.refreshControls();
  },
  preview(now){

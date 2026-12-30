@@ -42,8 +42,9 @@ confirm|Contratar por proximidade?|Hire by proximity?|In der Nähe einstellen?|R
 }
 const teamText=key=>tr(teamStrings[key]);
 function offerTeamHire(r){
- const ok=confirm(teamText('confirm')+'\n'+tr(r.name)+' · '+tradeMoney(r.price)+'\n'+tr('Salário')+' · '+tradeMoney(r.salary)+' / '+tr('Mês'));
- S.hiringConsent=ok?r.id:'skip:'+r.id;stopInputs();last=performance.now();
+ GamePlatform.confirm(teamText('confirm')+'\n'+tr(r.name)+' · '+tradeMoney(r.price)+'\n'+tr('Salário')+' · '+tradeMoney(r.salary)+' / '+tr('Mês'),ok=>{
+  S.hiringConsent=ok?r.id:'skip:'+r.id;stopInputs();last=performance.now();
+ });
 }
 function renderTeam({body,card,row,button,money,pay,due}){
  if(!S.areas["advanced-production"].unlocked&&!teamIDs.some(id=>S[id])){if(!Finance.staff(S).length)card("Nenhum funcionário","👥");return;}
